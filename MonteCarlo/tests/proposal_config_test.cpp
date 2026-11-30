@@ -23,7 +23,7 @@ static void reject(std::initializer_list<const char*> lines, bool staged = false
 int main()
 {
     HEPfitProposalConfig config;
-    check(!config.Enabled() && config.warmup == 1000 && !config.resumeAdaptation);
+    check(!config.Enabled() && config.warmup == 1000 && !config.resumeAdaptation && !config.resumeRValueHistory);
     config.ValidateRun(false, false, false, false, false);
     check(!config.ParseLine("PrerunMaxIter 12"));
     check(config.ParseLine(" ProposalWarmup 7 # discard"));
@@ -39,13 +39,22 @@ int main()
     save.ParseLine("SaveProposal tuned.txt");
     save.ValidateRun(true, true, false, false, false);
     HEPfitProposalConfig resume;
+    check(resume.ParseLine("ResumeRValueHistory true"));
     check(resume.ParseLine("ResumeProposalAdaptation true # use the loaded kernel"));
     check(resume.ParseLine("LoadProposal tuned.txt"));
-    check(resume.resumeAdaptation);
+    check(resume.resumeAdaptation && resume.resumeRValueHistory);
     resume.ValidateRun(true, true, false, false, false);
     resume.ValidateRun(false, false, false, false, false);
+    resume.ParseLine("ResumeRValueHistory false");
     resume.ParseLine("ResumeProposalAdaptation false");
-    check(!resume.resumeAdaptation);
+    check(!resume.resumeAdaptation && !resume.resumeRValueHistory);
+    reject({"ResumeRValueHistory true"});
+    reject({"ResumeRValueHistory true", "LoadProposal in"});
+    reject({"ResumeRValueHistory true", "ResumeProposalAdaptation true"});
+    reject({"ResumeRValueHistory true", "ResumeProposalAdaptation false", "LoadProposal in"});
+    reject({"ResumeRValueHistory"});
+    reject({"ResumeRValueHistory 1"});
+    reject({"ResumeRValueHistory false true"});
     reject({"ResumeProposalAdaptation true"});
     reject({"ResumeProposalAdaptation yes"});
     reject({"ResumeProposalAdaptation"});

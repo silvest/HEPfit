@@ -172,6 +172,7 @@ multivariate proposals.
 | `SaveProposal tuned_proposal.txt` | Save the tuned proposal and starting positions after warmup, before production. Optional; no cache is written unless requested. |
 | `LoadProposal tuned_proposal.txt` | Restore the proposal and positions for every replica. By default the proposal stays fixed through warmup and production. |
 | `ResumeProposalAdaptation true` | Continue tuning the loaded proposal during the new pre-run. Requires `LoadProposal` and a BAT build with adaptive reload support. Defaults to false. |
+| `ResumeRValueHistory true` | Also report a pre-run R-value calculated across the saved and current diagnostic windows. Requires `ResumeProposalAdaptation true` and a cache with R-value history. Defaults to false. |
 | `ProposalWarmup 1000` | Discard this many sweeps on a fixed reload. Defaults to 1000 and accepts values from 0 to INT_MAX. |
 
 Paths are relative to the process's working directory, rather than the
@@ -257,6 +258,39 @@ The covariance update count carries over, as do the diminishing-gain counters
 for smooth scale tuning in caches written by the updated BAT. Older v1/v2
 caches can seed either reload mode. Their smooth gain counters start at zero
 because those formats stored only the covariance update count.
+
+### Comparing pre-run R-values across runs
+
+BAT's pre-run R-value uses the means and variances of each chain for one
+parameter. With a joint proposal, BAT still reports one R-value per free
+parameter. On reload the BAT log (`log<JobTag>.txt`) identifies the saved diagnostic, when available,
+and gives the sample count per cold chain. The first new check can give a
+much larger R because the chains have taken only one check interval's worth
+of new steps.
+
+For example, an ordinary multivariate fit can continue its proposal and
+report the R-value across both runs with these settings:
+
+```text
+MultivariateProposal true
+LoadProposal tuned.txt
+ResumeProposalAdaptation true
+ResumeRValueHistory true
+```
+
+Use this option when the likelihood, data, priors and sampling coordinates
+match the training run. BAT displays the current-run R alongside the
+combined R. Legacy stopping uses the current-run estimate. The proposal
+learns from the current run's samples, and a staged pre-run still uses the
+configured adaptation budget.
+
+The updated BAT automatically writes version 4 when a pre-run R-value was
+measured using at least two cold chains. It saves the counts, means and
+within-chain sums of squared deviations from the last adaptation check.
+Settling and production draws are excluded. Versions 1–3 support proposal
+reuse. To obtain a version 4 cache from one of these files, resume proposal
+adaptation with `SaveProposal` and leave `ResumeRValueHistory` at its
+default. The next run can continue the diagnostic from that new pre-run.
 
 Both cache options reject `--loadRun`, `ReadPreRunData`, `RunMinuitOnly` and
 `ComputeHessianOnly`, avoiding mixed restoration paths or silently unused cache

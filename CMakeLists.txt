@@ -398,6 +398,7 @@ unset(HEPFIT_BAT_HAS_STAGED_WARMUP CACHE)
 unset(HEPFIT_BAT_HAS_SMOOTH_ADAPTATION CACHE)
 unset(HEPFIT_BAT_HAS_PROPOSAL_CACHE CACHE)
 unset(HEPFIT_BAT_HAS_PROPOSAL_RESUME CACHE)
+unset(HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY CACHE)
 unset(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION CACHE)
 if(BAT_INSTALL)
   # The bundled download is legacy BAT even if the current prefix has a PT API.
@@ -408,6 +409,7 @@ if(BAT_INSTALL)
   set(HEPFIT_BAT_HAS_SMOOTH_ADAPTATION FALSE)
   set(HEPFIT_BAT_HAS_PROPOSAL_CACHE FALSE)
   set(HEPFIT_BAT_HAS_PROPOSAL_RESUME FALSE)
+  set(HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY FALSE)
   set(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION FALSE)
 else()
 check_cxx_source_compiles("#include <BAT/BCDisjointFlatPrior.h>
@@ -449,6 +451,9 @@ check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
 int main() { auto resume = &BCEngineMCMC::ResumeProposalFunction; (void)resume; }
 " HEPFIT_BAT_HAS_PROPOSAL_RESUME)
 check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+int main() { auto history = &BCEngineMCMC::SetResumeRValueHistory; (void)history; }
+" HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY)
+check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
 int main() {
     auto configure = &BCEngineMCMC::SetPTTemperatureAdaptation;
     auto output = &BCEngineMCMC::SetPTTemperatureAdaptationOutput;
@@ -469,6 +474,7 @@ else()
 endif()
 message(STATUS "BAT staged warmup: ${HEPFIT_BAT_HAS_STAGED_WARMUP}; smooth adaptation: ${HEPFIT_BAT_HAS_SMOOTH_ADAPTATION}")
 message(STATUS "BAT proposal cache: ${HEPFIT_BAT_HAS_PROPOSAL_CACHE}; resume adaptation: ${HEPFIT_BAT_HAS_PROPOSAL_RESUME}")
+message(STATUS "BAT supports resuming R-value history: ${HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY}")
 message(STATUS "BAT PT temperature adaptation: ${HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION}")
 
 unset(IBAT CACHE)
@@ -844,6 +850,10 @@ if(HEPFIT_BUILD_PT_TESTS)
   if(HEPFIT_BAT_HAS_PROPOSAL_RESUME)
     set(_proposal_resume_test_option --expect-resume)
   endif()
+  set(_rvalue_history_test_option "")
+  if(HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY)
+    set(_rvalue_history_test_option --expect-rvalue-history)
+  endif()
   add_executable(HEPfitFlatIntervalsConfigTest InputParser/tests/flat_intervals_config_test.cpp
     Observables/src/ModelParameter.cpp)
   target_include_directories(HEPfitFlatIntervalsConfigTest PRIVATE Observables/src ${BOOST_INC})
@@ -894,7 +904,7 @@ if(HEPFIT_BUILD_PT_TESTS)
         add_test(NAME HEPfit_proposal_integration COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
           ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_proposal_integration.py
           --analysis $<TARGET_FILE:analysis> --bat-source ${HEPFIT_BAT_SOURCE_DIR}
-          --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_pt_streaming_test_option} ${_proposal_resume_test_option})
+          --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_pt_streaming_test_option} ${_proposal_resume_test_option} ${_rvalue_history_test_option})
         set_tests_properties(HEPfit_proposal_integration PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE
           ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
       endif()
