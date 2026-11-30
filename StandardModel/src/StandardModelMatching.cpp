@@ -909,24 +909,30 @@ const double StandardModelMatching::phi1(double z) const {
 
 const double StandardModelMatching::phi2(double x, double y) const{
     
+    /* The Davydychev-Tausk function, symmetric in x and y. Its expressions below cover
+       sqrt(x) + sqrt(y) <= 1 and the region where lambda(1,x,y) < 0. For |sqrt(x) - sqrt(y)| >= 1
+       it follows from phi2(x,y) = phi2(x/y,1/y)/y = phi2(y/x,1/x)/x, which maps the arguments
+       into the first region; e.g. mt(mut) >= MH + MW in Xewt(). */
+    if (!(x > 0.) || !(y > 0.) || !std::isfinite(x) || !std::isfinite(y)) {
+        std::cout << "Error in StandardModelMatching::phi2(double x, double y): wrong input x = " << x << ", y = " << y << std::endl;
+        SM.setSMSuccess(false);
+        return (0.);
+    }
+    if (sqrt(y) >= 1. + sqrt(x))
+        return (phi2(x / y, 1. / y) / y);
+    if (sqrt(x) >= 1. + sqrt(y))
+        return (phi2(y / x, 1. / x) / x);
+
     double l2 = (1. - x - y) * (1. - x - y) - 4. * x * y;
     
-    if ( l2 >= 0. and (sqrt(x) + sqrt(y)) <= 1.){
-        double l = sqrt(l2);
+    if ((sqrt(x) + sqrt(y)) <= 1.){
+        double l = sqrt(l2 > 0. ? l2 : 0.);
         return( 1. / l * (M_PI * M_PI/3. + 2. * log(0.5 * (1. + x - y - l)) * log(0.5 * (1. - x + y - l)) - log(x) * log(y) - 2. * gslpp_special_functions::dilog(0.5 * (1. + x - y - l)) - 2. * gslpp_special_functions::dilog(0.5 * (1. -x + y - l))));
     }
-    else if(l2 < 0. and (sqrt(x) + sqrt(y)) > 1.){
-        return(2./sqrt( -l2) * (gslpp_special_functions::clausen(2. * acos((-1. + x + y)/(2. * sqrt(x * y))))
-                +gslpp_special_functions::clausen(2. * acos((1. + x - y) / (2. * sqrt(x))))
-                +gslpp_special_functions::clausen(2. * acos((1. - x + y) / (2. * sqrt(y))))));
-    }
-    else{
-        std::stringstream out;
-        out << x;
-        std::cout << "Error in StandardModelMatching::phi2(double x, double y): wrong input " << out.str() << std::endl;
-        SM.setSMSuccess(false);
-    }
-    return (0.);
+    /* Here |sqrt(x) - sqrt(y)| < 1 < sqrt(x) + sqrt(y), hence lambda(1,x,y) < 0 */
+    return(2./sqrt( -l2) * (gslpp_special_functions::clausen(2. * acos((-1. + x + y)/(2. * sqrt(x * y))))
+            +gslpp_special_functions::clausen(2. * acos((1. + x - y) / (2. * sqrt(x))))
+            +gslpp_special_functions::clausen(2. * acos((1. - x + y) / (2. * sqrt(y))))));
 }
 
 const double StandardModelMatching::phi_z(double z) const {
