@@ -23,7 +23,7 @@ eps'/eps is not used: the CMFV shifts do not enter the Delta S = 1 matching of K
 ## Run directories
 
 ```sh
-Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions]
+Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm]
 cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 ```
 
@@ -34,6 +34,8 @@ cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 | `--zdom` | Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance), dC = CMFV_dX in [-3, 1.5] |
 | `--zdom --smlike` | Z0-penguin dominance, SM-like solution: dC in [-0.95, 1.5], dC7 < 0.5 |
 | `--predictions` | rare decays as noMCMC predictions only (for a likelihood computed outside HEPfit) |
+| `--fix-irrelevant` | hold the parameters of `irrelevant_parameters.list` at their central values (they enter neither the likelihood nor the predictions): 71 sampled parameters instead of 145 in the free fit |
+| `--sm` | SM: all shifts (Ftt, CMFV_dX/dY/dZ/dC7) fixed to zero and the rare-decay measurements as noMCMC predictions, so that only the UTfit inputs and the theory factors are constrained: SM predictions of the rare decays |
 
 The free fit has separated sign-flipped solutions of X, Y and C7 (C7 together with C9), hence parallel tempering:
 `MonteCarlo_PT.conf` is a starting point (4 ladders x 6 temperatures, pilot length). Check the mixing between

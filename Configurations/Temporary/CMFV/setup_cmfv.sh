@@ -1,12 +1,14 @@
 #!/bin/bash
 # Assemble a run directory for the CMFV fit: the UTfit Winter27/Current configuration of this repository with the
 # model CMFV, plus the files of this directory.
-#   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant]
+#   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm]
 #   (default) all five shifts dS (Ftt), dX, dY, dZ, dC7 free, rare-decay measurements in the likelihood
 #   --zdom        Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance; dC is CMFV_dX, on the
 #                 overlap [-3, 1.5] of the dX, dY, dZ ranges; CMFV_dY and CMFV_dZ are fixed and ignored)
 #   --smlike      only the SM-like solution, no flipped sign: dX > -2, dY > -0.95, dC7 < 0.5; with --zdom, dC > -0.95
 #   --predictions rare decays as noMCMC predictions only (likelihood computed outside HEPfit)
+#   --sm          SM predictions: all shifts fixed to 0, rare decays computed but not in the likelihood (noMCMC
+#                 weight), theory factors sampled
 #   --fix-irrelevant  hold the parameters of irrelevant_parameters.list at their central values (they enter neither the
 #                 likelihood nor the predictions; fewer sampled dimensions)
 # then: cd <output dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
@@ -14,13 +16,14 @@ set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
 [ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
-ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0
+ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0
 for a in "$@"; do
   case $a in
     --zdom) ZDOM=1 ;;
     --smlike) SMLIKE=1 ;;
     --predictions) PRED=1 ;;
     --fix-irrelevant) FIXIRR=1 ;;
+    --sm) SM=1 ;;
     *) echo "unknown option $a"; exit 1 ;;
   esac
 done
@@ -54,6 +57,10 @@ elif [ $SMLIKE = 1 ]; then
   setflat CMFV_dX -2 3; setflat CMFV_dY -0.95 1.5
 fi
 if [ $SMLIKE = 1 ]; then setflat CMFV_dC7 -0.6 0.5; fi
+if [ $SM = 1 ]; then
+  for p in Ftt CMFV_dX CMFV_dY CMFV_dZ CMFV_dC7; do setflat $p 0 0; done
+  sed -i -E 's/\bMCMC(\s+)weight/noMCMC\1weight/' Observables_CMFV.conf
+fi
 if [ $FIXIRR = 1 ]; then
 python3 - $HERE/irrelevant_parameters.list *.conf <<'PYEOF'
 # zero the widths of the listed parameters; replace the listed CorrelatedGaussianParameters blocks by fixed parameters
