@@ -1428,6 +1428,15 @@ const Expanded<gslpp::matrix<double> >& EvolDF1::DF1Evol(double mu, double M, sc
             throw std::runtime_error("EvolDF1::Df1Evol(): scheme " + out.str() + " not implemented ");
     }
 
+    // Checked before the cache keys are updated: a point rejected for this reason must not leave
+    // the keys describing a matrix that was never computed.
+    if (M < mu)
+    {
+        std::stringstream out;
+        out << "M = " << M << " < mu = " << mu;
+        throw std::runtime_error("EvolDF1::Df1Evol(): " + out.str() + ".");
+    }
+
     double alsM = model.getAlsM();
     double MAls = model.getMAls();
     if (alsM == alsM_cache && MAls == MAls_cache)
@@ -1437,13 +1446,6 @@ const Expanded<gslpp::matrix<double> >& EvolDF1::DF1Evol(double mu, double M, sc
     }
     alsM_cache = alsM;
     MAls_cache = MAls;
-
-    if (M < mu)
-    {
-        std::stringstream out;
-        out << "M = " << M << " < mu = " << mu;
-        throw std::runtime_error("EvolDF1::Df1Evol(): " + out.str() + ".");
-    }
 
     setScales(mu, M); // also assign evol to identity
 

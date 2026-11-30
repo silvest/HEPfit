@@ -173,6 +173,8 @@ public:
      * function for the observables, Weight(const Observable2D&, const double&, const double& ) for 
      * the observable2D and Weight(const CorrelatedGaussianObservables& ) for the correlated Gaussian
      * observables. Overloaded from BCEngineMCMC in <a href="https://www.mppmu.mpg.de/bat/?page=home" target=blank>BAT</a>.
+     * If the model throws an exception while it is updated or while the observables are computed,
+     * the point is rejected and counted as a discarded event as well, instead of ending the run.
      * @param[in] parameters the vector of the parameters that are being varied in the Monte Carlo
      * @return the loglikelihood
      */
@@ -702,7 +704,25 @@ public:
     }
     
 private:
-    
+
+    /**
+     * @brief The body of LogLikelihood(), which may throw if the model does.
+     * @param[in] parameters the vector of the parameters that are being varied in the Monte Carlo
+     * @return the loglikelihood
+     */
+    double ComputeLogLikelihood(const std::vector<double>& parameters);
+
+    /**
+     * @brief Counts a point rejected because the model threw. Prints the first few such points,
+     * then a warning each time their number grows by a factor of ten. Each report gives the
+     * message of the exception, what was being computed (the model update, an observable or the
+     * prior) and the values of the varied parameters at the point.
+     * @param[in] message the message of the exception
+     * @param[in] inPrior true if the prior threw, false if the likelihood did
+     * @param[in] pars the varied parameters at the point
+     */
+    void rejectThrowingPoint(const std::string& message, bool inPrior, const std::map<std::string, double>& pars);
+
     /**
      * @brief A get method to calculate the precision of the numbers in the Statistics file based on the rms.
      * @param[in] value the mean value
@@ -750,6 +770,10 @@ private:
     std::ostringstream HistoLog; ///< A stream to store the output messages from printing and checking histograms.
     int NumOfUsedEvents; ///< The number of events for which the model is successfully updated and hence used for the MCMC run.
     int NumOfDiscardedEvents; ///< The number of events for which the update of the model fails and these events are not used for the MCMC run.
+    int NumOfThrowingEvents; ///< The number of discarded events for which the model threw an exception.
+    int NextThrowingWarning; ///< The value of NumOfThrowingEvents at which the next warning is printed (0 while each message is still printed).
+    const Observable* ObservableBeingComputed; ///< The observable whose weight ComputeLogLikelihood() is computing, NULL outside the loop over the observables.
+    const CorrelatedGaussianObservables* CGOBeingComputed; ///< The correlated Gaussian observables whose weight ComputeLogLikelihood() is computing, NULL outside that loop.
     int rank; ///< Rank of the process for a MPI run. Value is 0 for a serial run.
     std::vector<double> derivativeSteps; ///< The finite-difference step of each parameter in the last call to computeHessian().
     std::vector<int> derivativeStepStatus; ///< The outcome of the last step calibration, per parameter.
