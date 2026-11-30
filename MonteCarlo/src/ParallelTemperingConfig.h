@@ -94,13 +94,13 @@ struct HEPfitPTConfig {
                 throw std::runtime_error("PTTemperatures must be finite and strictly increasing from 1.");
     }
 
-    void ValidateAdaptation(bool staged, bool loadProposal, unsigned settling, unsigned budget,
+    void ValidateAdaptation(bool staged, bool fixedProposal, unsigned settling, unsigned budget,
                             unsigned factorized, unsigned check, bool joint) const
     {
         Validate();
         if (!adaptTemperatures) return;
-        if (!staged || loadProposal || !settling)
-            throw std::runtime_error("PTAdaptTemperatures requires PreRunPolicy staged, positive SettlingSweeps and no LoadProposal.");
+        if (!staged || fixedProposal || !settling)
+            throw std::runtime_error("PTAdaptTemperatures requires PreRunPolicy staged, positive SettlingSweeps and an adaptive prerun.");
         const unsigned long long total = static_cast<unsigned long long>(adaptInterval)*((1ULL << adaptRounds)-1);
         const unsigned long long last = total > (joint ? factorized : 0) ? total : (joint ? factorized : 0);
         if (!check || last+check > budget || adaptInterval < swapInterval)

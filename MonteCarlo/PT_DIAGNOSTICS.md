@@ -163,14 +163,16 @@ file. Use the full proposal-cache interface below to reuse a tuned kernel.
 ## Saving and reloading full proposals through MonteCarlo.conf
 
 Reconfigure and rebuild HEPfit against an updated external `bat_MPI` installation.
-CMake reports `BAT proposal cache: 1` when the API is present. These options work
-in ordinary MCMC and PT, with coordinate or multivariate proposals:
+CMake reports `BAT proposal cache: 1; resume adaptation: 1` when both reload
+modes are available. They work in ordinary MCMC and PT, with coordinate or
+multivariate proposals.
 
 | Option | Meaning |
 | --- | --- |
 | `SaveProposal tuned_proposal.txt` | Save the tuned proposal and starting positions after warmup, before production. Optional; no cache is written unless requested. |
-| `LoadProposal tuned_proposal.txt` | Restore the proposal/positions, skip all adaptation, then perform discarded fixed-proposal warmup before production. |
-| `ProposalWarmup 1000` | Discard this many full sweeps on reload; default 1000, zero allowed, maximum INT_MAX. Specifying it requires `LoadProposal`. |
+| `LoadProposal tuned_proposal.txt` | Restore the proposal and positions for every replica. By default the proposal stays fixed through warmup and production. |
+| `ResumeProposalAdaptation true` | Continue tuning the loaded proposal during the new pre-run. Requires `LoadProposal` and a BAT build with adaptive reload support. Defaults to false. |
+| `ProposalWarmup 1000` | Discard this many sweeps on a fixed reload. Defaults to 1000 and accepts values from 0 to INT_MAX. |
 
 Paths are relative to the process's working directory, rather than the
 configuration file's directory. Absolute paths are also accepted. Quote paths
@@ -189,9 +191,32 @@ SaveProposal fit_proposal.txt
 Iterations 100000
 ```
 
-For a subsequent longer production fit, retain the same model/prior, chains,
-temperatures and `MultivariateProposal` settings. Replace the fresh adaptation
-options above with:
+To continue tuning in a second run, keep the same model, priors, replica layout
+and proposal type. For example, this spends another 10,000 sweeps adapting the
+saved proposal, settles for 2,000 sweeps, then saves the updated proposal and
+starts production.
+
+```text
+LoadProposal fit_proposal.txt
+ResumeProposalAdaptation true
+PreRunPolicy staged
+PrerunMaxIter 10000
+SettlingSweeps 2000
+SmoothAdaptation true
+SaveProposal refined_proposal.txt
+Iterations 100000
+```
+
+A resumed pre-run follows the selected stopping policy. Under the default
+legacy policy, `PrerunMaxIter` is an upper bound. Under the staged policy,
+it is an additional adaptation budget. A loaded multivariate proposal uses
+its saved joint kernel from the first sweep and skips
+`NIterationsPreRunFactorized`. For PT, BAT tunes the proposal in every cold
+and hot slot. With `PTAdaptTemperatures true` it also starts the configured
+temperature-tuning batches from the restored grid.
+
+For a longer production fit using the fixed proposal, use the following options
+in place of the adaptation settings.
 
 ```text
 LoadProposal fit_proposal.txt
@@ -199,37 +224,37 @@ ProposalWarmup 20000
 Iterations 1000000
 ```
 
-The numerical lengths are examples, not convergence requirements. On reload,
-omit `PreRunPolicy staged`, `SettlingSweeps` and `SmoothAdaptation true`: the
-loaded proposal is already fixed, so these settings are rejected. Explicit
-`PreRunPolicy legacy` and `SmoothAdaptation false` are allowed. Prerun iteration
-settings do not trigger fresh adaptation after a successful load. Use a new ROOT
-prefix or job directory for the new production output.
+Use `ProposalWarmup` only for fixed reloads. For these runs, omit
+`PreRunPolicy staged`, `SettlingSweeps`, `SmoothAdaptation true` and
+temperature tuning. Use a new ROOT prefix or job directory for the new production
+output.
 
 The cache retains coordinate scales or the full multivariate covariance and
 actual Cholesky transform, proposal distribution settings, replica temperatures,
-parameter metadata and positions. BAT validates sampling parameter names/order,
-bounds/fixed values, proposal type, replica counts and temperature ordering;
-incompatible or malformed files produce errors. With PT, `NChains` must describe
-the same ladder layout as the cache. MPI worker count may change. Preserve the
-physical model, likelihood, priors and any correlated-parameter definitions:
-the file is not a complete HEPfit model configuration or a model fingerprint.
+parameter metadata and positions. Before initializing a chain, BAT compares
+the total and free parameter counts, then checks each sampling parameter's
+name, order, bounds and fixed status/value. Names must be unique. A count
+mismatch reports both counts. A name mismatch identifies the index and both
+names. Reordering parameters with identical bounds also fails this check
+because it would assign the saved scales and covariance axes to different
+parameters. BAT also checks the proposal type, replica count and temperature
+ordering. With PT, `NChains` must describe the saved ladder layout. MPI worker
+count may change. For correlated HEPfit parameter groups, the names refer to
+the sampled coordinates. Use the same group definitions in both fits.
 
-Saved log probabilities, histograms, convergence flags and random-generator
-state are not restored. The current likelihood/prior are evaluated at the
-loaded positions. This is proposal reuse with a new production run, not an exact
-continuation from the previous production endpoint. The cache is saved after
-adaptation/settling; it is not refreshed with the final production position.
+BAT reevaluates the likelihood and prior at the saved positions. Each run
+starts with fresh sampling statistics, convergence checks and RNG state.
+`SaveProposal` writes the kernel and positions at the end of the new pre-run,
+before production. It can be combined with either reload mode. BAT replaces
+the output cache atomically after a successful write.
 
-`SaveProposal` can also accompany `LoadProposal` to export the unchanged kernel
-with positions reached after the new discarded warmup. BAT replaces the output
-cache atomically after a successful write; use distinct paths for concurrent
-writers. The warmup status records `proposal_loaded=true`, zero adaptation sweeps,
-the actual discarded sweep count and `stop_reason=loaded_proposal`. Scale-method
-settings on reload describe the current run; the cache does not record which
-adaptation method originally trained the proposal. PT exports have `warmup` and
-`production` phases, and no adaptive `prerun` phase. All saved chains and
-histograms still exclude discarded warmup.
+Both reload modes report `proposal_loaded` in the warmup status. A fixed
+reload reports zero adaptation sweeps and `stop_reason=loaded_proposal`. An
+adaptive reload reports the new pre-run's sweep counts and stopping reason.
+The covariance update count carries over, as do the diminishing-gain counters
+for smooth scale tuning in caches written by the updated BAT. Older v1/v2
+caches can seed either reload mode. Their smooth gain counters start at zero
+because those formats stored only the covariance update count.
 
 Both cache options reject `--loadRun`, `ReadPreRunData`, `RunMinuitOnly` and
 `ComputeHessianOnly`, avoiding mixed restoration paths or silently unused cache
@@ -399,8 +424,8 @@ continue to assess cold production R-hat, ESS and any configured region weights.
 Use cold ESS/hour and region-weight precision to compare equal-cost runs; faster
 round trips alone are not a convergence criterion.
 
-Optimized proposals use BAT cache format v2, storing the matching ladder. To
-reuse, remove the staged/smooth/settling and `PTAdapt*` settings, then set:
+Optimized proposals store the matching ladder. For fixed reuse, remove the
+staged/smooth/settling and `PTAdapt*` settings, then set:
 
 ```text
 LoadProposal fit_proposal.txt
@@ -408,9 +433,10 @@ ProposalWarmup 2000
 ```
 
 The same number of ladders/temperatures and the same endpoints are required.
-The optimized intermediate temperatures are restored automatically. Proposal
-reload cannot be combined with temperature adaptation. Ordinary v1 caches and
-unoptimized runs keep their existing behavior; v1 still requires an exact grid.
-Older BAT cannot read v2 caches. The MPI integration test
+BAT restores the optimized intermediate temperatures automatically. To tune the
+proposals on this grid, set `ResumeProposalAdaptation true` and omit
+`ProposalWarmup`. To also refine the grid, enable `PTAdaptTemperatures`
+and configure staged warmup with positive settling. For caches saved without
+ladder optimization, each configured temperature must match the cache. The MPI integration test
 `HEPfit_temperature_adaptation` exercises both proposal types, diagnostic grids,
 cache restoration, cold-only production output and invalid configurations.

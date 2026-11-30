@@ -13,6 +13,7 @@ p.add_argument('--analysis', required=True)
 p.add_argument('--bat-source', required=True)
 p.add_argument('--mpiexec', required=True)
 p.add_argument('--mpi-flags', default='')
+p.add_argument('--expect-resume', action='store_true')
 a = p.parse_args()
 command = [a.mpiexec, '-n', '3', *[f for f in a.mpi_flags.split(';') if f],
            str(Path(a.analysis).resolve()), 'model.conf', 'mc.conf']
@@ -89,6 +90,16 @@ with tempfile.TemporaryDirectory(prefix='hepfit-temperatures-') as directory:
         output_checks(work, 'loaded')
         s = rows(work / 'loaded_warmup_status.csv')[0]
         assert s['temperature_updates'] == '0' and s['proposal_loaded'] == '1'
+        if a.expect_resume:
+            (work / 'mc.conf').write_text(tuning + common.replace('1:1.01:4', '1:2:4') +
+                f'MultivariateProposal {str(joint).lower()}\nLoadProposal tuned.txt\nResumeProposalAdaptation true\n')
+            run([*command, '--rootfile', 'resumed'], work)
+            s = rows(work / 'resumed_warmup_status.csv')[0]
+            assert s['temperature_updates'] == '2' and s['proposal_loaded'] == '1'
+            assert s['temperatures_frozen'] == '1' and s['adaptation_sweeps'] == '25'
+            history = rows(work / 'resumed_pt_temperature_adaptation.csv')
+            assert [float(r['temperature']) for r in history if r['sweep'] == '0'] == final_grid
+            output_checks(work, 'resumed')
     for options, message in [
         ('PTAdaptTemperatures true', 'PreRunPolicy staged'),
         ('PTAdaptInterval 4', 'require PTAdaptTemperatures'),

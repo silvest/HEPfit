@@ -1011,7 +1011,8 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (proposal.Enabled())
         throw std::runtime_error("SaveProposal/LoadProposal require an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
-    const unsigned int factorizedPreRun = getFactorizedPreRun(MCEngine, 0);
+    // A saved multivariate proposal is already using the joint kernel.
+    const unsigned int factorizedPreRun = proposal.resumeAdaptation ? 0 : getFactorizedPreRun(MCEngine, 0);
     warmup.ValidateRun(MCEngine.GetNIterationsPreRunMax(), factorizedPreRun,
                        MCEngine.GetProposeMultivariate(), !FileIn.empty(), !preRunData.empty(),
                        RunMinuitOnly || ComputeHessianOnly);
@@ -1031,7 +1032,7 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     MCEngine.SetScaleAdaptation(warmup.smooth ? BCEngineMCMC::kScaleSmooth : BCEngineMCMC::kScaleLegacy);
 #endif
     pt.Validate();
-    pt.ValidateAdaptation(warmup.staged, !proposal.load.empty(), warmup.settlingSweeps,
+    pt.ValidateAdaptation(warmup.staged, !proposal.load.empty() && !proposal.resumeAdaptation, warmup.settlingSweeps,
                          MCEngine.GetNIterationsPreRunMax(), factorizedPreRun,
                          MCEngine.GetNIterationsPreRunCheck(), MCEngine.GetProposeMultivariate());
 #ifndef HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION
@@ -1075,7 +1076,13 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     // Configure after final chain/temperature/proposal settings, before BAT initializes.
     // BAT validates the full cache against this model and saves at the end of warmup.
     if (!proposal.save.empty()) MCEngine.SetProposalFunctionOutput(proposal.save);
-    if (!proposal.load.empty()) MCEngine.LoadProposalFunction(proposal.load, proposal.warmup);
+    if (proposal.resumeAdaptation) {
+#ifdef HEPFIT_BAT_HAS_PROPOSAL_RESUME
+        MCEngine.ResumeProposalFunction(proposal.load);
+#else
+        throw std::runtime_error("ResumeProposalAdaptation requires an updated bat_MPI installation. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
+    } else if (!proposal.load.empty()) MCEngine.LoadProposalFunction(proposal.load, proposal.warmup);
 #endif
     if (!preRunData.empty()) ReadPreRunData(preRunData);
     else if (startFromCentralValues) {
