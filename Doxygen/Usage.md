@@ -304,6 +304,8 @@ parameters and options are:
     centre of their range. With `CentralValues`, every chain starts from the
     central values given in the model configuration file for all varied
     parameters, which always lie in the support of their prior.
+    With `LoadProposal` the chains start from the positions saved with the
+    proposal, and `MCMCInitialPosition` is ignored with a warning.
 
 * `PrintLogo`: Toggle the printing of the `HEPfit` logo on the histograms. (Default: true)
 

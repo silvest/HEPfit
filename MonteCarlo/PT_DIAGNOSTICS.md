@@ -244,6 +244,8 @@ the sampled coordinates. Use the same group definitions in both fits.
 
 BAT reevaluates the likelihood and prior at the saved positions. Each run
 starts with fresh sampling statistics, convergence checks and RNG state.
+The saved positions replace any `MCMCInitialPosition`, and HEPfit warns when
+one is given.
 `SaveProposal` writes the kernel and positions at the end of the new pre-run,
 before production. It can be combined with either reload mode. BAT replaces
 the output cache atomically after a successful write.

@@ -184,8 +184,9 @@ HistogramBufferSize 0
         print('Ordinary legacy warmup exports a full proposal cache')
         if args.expect_resume:
             (work / 'mc.conf').write_text(settings.replace(pt_options, '') +
-                'LoadProposal legacy-proposal.txt\nResumeProposalAdaptation true\n')
-            run([*command, '--rootfile', 'legacy_resumed'], work)
+                'LoadProposal legacy-proposal.txt\nResumeProposalAdaptation true\nMCMCInitialPosition Center\n')
+            result = run([*command, '--rootfile', 'legacy_resumed'], work)
+            assert 'MCMCInitialPosition is ignored with LoadProposal' in result.stdout, result.stdout
             status = rows(work / 'legacy_resumed_warmup_status.csv')[0]
             assert status['policy'] == 'legacy' and status['proposal_loaded'] == '1'
             assert int(status['adaptation_sweeps']) > 0
