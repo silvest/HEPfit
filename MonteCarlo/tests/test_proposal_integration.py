@@ -24,11 +24,17 @@ def kernel(path):
     tokens = iter(shlex.split(path.read_text()))
     assert next(tokens) == 'BAT_MPI_PROPOSAL'
     version = next(tokens)
-    assert version in ('1', '2')
+    assert version in ('1', '2', '3')
     n, dimension, chains, joint = [int(next(tokens)) for _ in range(4)]
     dof, updates = next(tokens), next(tokens)
+    history = (0, 0)
+    optimized = version == '2'
+    if version == '3':
+        assert next(tokens) == 'ADAPTATION'
+        history = (int(next(tokens)), int(next(tokens)))
+        optimized = bool(int(next(tokens)))
     ladder = None
-    if version == '2':
+    if optimized:
         assert next(tokens) == 'PT_LADDER'
         ladders, count = int(next(tokens)), int(next(tokens))
         ladder = (ladders, tuple(next(tokens) for _ in range(count)))
@@ -42,7 +48,7 @@ def kernel(path):
         assert len(positions) == n
         replicas.append((temperature, scales, matrices))
     assert next(tokens) == 'END' and next(tokens, None) is None
-    return (n, dimension, chains, joint, dof, updates, parameters, replicas, ladder)
+    return (n, dimension, chains, joint, dof, updates, parameters, replicas, history, ladder)
 
 
 def output_checks(work, prefix):
@@ -68,6 +74,7 @@ def main():
     parser.add_argument('--mpiexec', default='mpirun')
     parser.add_argument('--mpi-flags', default='')
     parser.add_argument('--expect-streaming', action='store_true')
+    parser.add_argument('--expect-resume', action='store_true')
     args = parser.parse_args()
     flags = [f for f in args.mpi_flags.split(';') if f]
     command = [args.mpiexec, '-n', '3', *flags, str(Path(args.analysis).resolve()), 'model.conf', 'mc.conf']
@@ -138,6 +145,32 @@ HistogramBufferSize 0
                             report = json.loads((work / f'{prefix}_report/summary.json').read_text())
                             assert report['streaming_pt']['runs'][0]['warmup_status']['proposal_loaded']
                     if not pt: assert not list(work.glob('*pt_*.csv'))
+                if args.expect_resume:
+                    # The cached joint kernel is ready even when the configured
+                    # initial coordinate phase would exhaust the new budget.
+                    adaptive = settings.replace('NIterationsPreRunFactorized 3', 'NIterationsPreRunFactorized 100')
+                    (work / 'mc.conf').write_text('ResumeProposalAdaptation true\nLoadProposal "tuned proposal.txt"\n'
+                        'SaveProposal continued.txt\nPreRunPolicy staged\nSmoothAdaptation true\nSettlingSweeps 3\n' + adaptive)
+                    run([*command, '--rootfile', 'continued'], work)
+                    status = rows(work / 'continued_warmup_status.csv')[0]
+                    assert status['proposal_loaded'] == '1' and status['adaptation_sweeps'] == '12'
+                    assert status['settling_sweeps'] == '3' and status['stage'] == 'complete'
+                    coordinate_updates = int(status['factorized_scale_updates'])
+                    joint_updates = int(status['joint_scale_updates'])
+                    if joint:
+                        assert coordinate_updates == 0 and joint_updates > 0
+                    else:
+                        assert coordinate_updates > 0 and joint_updates == 0
+                    continued = kernel(work / 'continued.txt')
+                    prior_coordinate, prior_joint = expected[-2]
+                    assert continued[-2] == (prior_coordinate + coordinate_updates, prior_joint + joint_updates)
+                    assert [r[0] for r in continued[7]] == [r[0] for r in expected[7]]
+                    assert [r[1] for r in continued[7]] != [r[1] for r in expected[7]]
+                    output_checks(work, 'continued')
+                    if pt and args.expect_streaming:
+                        for phase, sweeps in [('prerun', 12), ('warmup', 3), ('production', 9)]:
+                            progress = rows(work / f'continued_pt_progress_{phase}.csv')[-1]
+                            assert progress['completed'] == '1' and int(progress['last_sweep']) == sweeps
                 print(f'PT={pt}, joint={joint}: saved/restored kernel, MPI/serial reload and discarded warmup passed')
 
         # Saving also works with the original prerun stopping and scale updates.
@@ -149,6 +182,15 @@ HistogramBufferSize 0
         assert status['proposal_loaded'] == '0' and int(status['adaptation_sweeps']) > 0
         output_checks(work, 'legacy')
         print('Ordinary legacy warmup exports a full proposal cache')
+        if args.expect_resume:
+            (work / 'mc.conf').write_text(settings.replace(pt_options, '') +
+                'LoadProposal legacy-proposal.txt\nResumeProposalAdaptation true\nMCMCInitialPosition Center\n')
+            result = run([*command, '--rootfile', 'legacy_resumed'], work)
+            assert 'MCMCInitialPosition is ignored with LoadProposal' in result.stdout, result.stdout
+            status = rows(work / 'legacy_resumed_warmup_status.csv')[0]
+            assert status['policy'] == 'legacy' and status['proposal_loaded'] == '1'
+            assert int(status['adaptation_sweeps']) > 0
+            output_checks(work, 'legacy_resumed')
 
         # Current work directory contains a valid PT joint cache; all errors must terminate workers.
         for options, message in [
@@ -160,7 +202,7 @@ HistogramBufferSize 0
             ('SaveProposal unused.txt\nRunMinuitOnly true', 'require MCMC'),
             ('LoadProposal "tuned proposal.txt"\nComputeHessianOnly true', 'require MCMC'),
             ('LoadProposal missing.txt', 'missing file or unsupported format/version'),
-            ('LoadProposal "tuned proposal.txt"\nNChains 3', 'parameter/replica counts'),
+            ('LoadProposal "tuned proposal.txt"\nNChains 3', 'replica counts'),
             ('LoadProposal "tuned proposal.txt"\nPTTemperatures 1:3', 'temperature ladder'),
             ('LoadProposal "tuned proposal.txt"\nMultivariateProposal false', 'proposal type'),
             ('SaveProposal missing-directory/tuned.txt', 'ERROR'),
@@ -168,6 +210,17 @@ HistogramBufferSize 0
             (work / 'mc.conf').write_text(settings + options + '\n')
             result = run(command, work, False)
             assert message in result.stdout, result.stdout
+        if args.expect_resume:
+            expanded = model_config().replace('mbottom 4.18 0 0', 'mbottom 4.18 0.04 0')
+            substituted = expanded.replace('mtop 163.0 2.0 0', 'mtop 163.0 0 0')
+            (work / 'mc.conf').write_text(settings + 'LoadProposal "tuned proposal.txt"\nResumeProposalAdaptation true\n')
+            for changed_model, diagnostic in [
+                (expanded, 'parameter count mismatch: cache has 1 (1 free), model has 2 (2 free)'),
+                (substituted, "parameter name mismatch at index 0: cache has 'mtop', model expects 'mbottom'"),
+            ]:
+                (work / 'model.conf').write_text(changed_model)
+                result = run(command, work, False)
+                assert diagnostic in result.stdout, result.stdout
         # Bounds, malformed caches and legacy ROOT loading must also be rejected.
         (work / 'model.conf').write_text(model_config().replace('mtop 163.0 2.0 0', 'mtop 163.0 3.0 0'))
         (work / 'mc.conf').write_text(settings + 'LoadProposal "tuned proposal.txt"\n')

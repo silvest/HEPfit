@@ -13,13 +13,15 @@ struct HEPfitProposalConfig {
     std::string load;
     unsigned warmup = 1000;
     bool hasWarmup = false;
+    bool resumeAdaptation = false;
 
     bool ParseLine(const std::string& line)
     {
         std::istringstream input(line);
         std::string key, value;
         input >> key;
-        if (key != "SaveProposal" && key != "LoadProposal" && key != "ProposalWarmup")
+        if (key != "SaveProposal" && key != "LoadProposal" && key != "ProposalWarmup" &&
+            key != "ResumeProposalAdaptation")
             return false;
         input >> std::ws;
         if (input.peek() == '#' || !(input >> std::quoted(value)) || value.empty())
@@ -29,6 +31,11 @@ struct HEPfitProposalConfig {
             throw std::runtime_error(key + " requires exactly one value (quote paths containing spaces).");
         if (key == "SaveProposal") save = value;
         else if (key == "LoadProposal") load = value;
+        else if (key == "ResumeProposalAdaptation") {
+            if (value != "true" && value != "false")
+                throw std::runtime_error("ResumeProposalAdaptation must be true or false.");
+            resumeAdaptation = value == "true";
+        }
         else {
             if (value.find_first_not_of("0123456789") != std::string::npos)
                 throw std::runtime_error("ProposalWarmup must be a non-negative integer no larger than INT_MAX.");
@@ -50,13 +57,17 @@ struct HEPfitProposalConfig {
     {
         if (hasWarmup && load.empty())
             throw std::runtime_error("ProposalWarmup requires LoadProposal.");
+        if (resumeAdaptation && load.empty())
+            throw std::runtime_error("ResumeProposalAdaptation true requires LoadProposal.");
+        if (resumeAdaptation && hasWarmup)
+            throw std::runtime_error("ProposalWarmup configures a fixed reload. For settling after resumed adaptation, use PreRunPolicy staged and SettlingSweeps.");
         if (!Enabled()) return;
         if (restoreRun || readPreRunData)
             throw std::runtime_error("SaveProposal/LoadProposal cannot be combined with --loadRun or ReadPreRunData.");
         if (optimizerOnly)
             throw std::runtime_error("SaveProposal/LoadProposal require MCMC, not RunMinuitOnly or ComputeHessianOnly.");
-        if (!load.empty() && (staged || smooth))
-            throw std::runtime_error("LoadProposal skips adaptation: remove PreRunPolicy staged and SmoothAdaptation true; use ProposalWarmup for discarded fixed-proposal sweeps.");
+        if (!load.empty() && !resumeAdaptation && (staged || smooth))
+            throw std::runtime_error("LoadProposal skips adaptation by default. Set ResumeProposalAdaptation true to use staged or smooth adaptation.");
     }
 };
 #endif

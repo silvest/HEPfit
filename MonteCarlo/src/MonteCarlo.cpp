@@ -717,6 +717,7 @@ void MonteCarlo::collectMPIEventCounters(int buffsize, double& used, double& dis
 void MonteCarlo::ParseMCMCConfig(std::string file)
 {
     bool startFromCentralValues = false; // MCMCInitialPosition CentralValues
+    bool initialPositionSet = false; // an explicit MCMCInitialPosition line
     std::ifstream ifile(file.c_str());
     if (!ifile.is_open())
         throw std::runtime_error("\nERROR: " + MCMCConf + " does not exist. Make sure to specify a valid Monte Carlo configuration file.\n");
@@ -927,6 +928,7 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         } else if (beg->compare("MCMCInitialPosition") == 0) {
             ++beg;
             startFromCentralValues = false; // the last MCMCInitialPosition line wins
+            initialPositionSet = true;
             if (beg->compare("Center") == 0) {
                 MCEngine.SetInitialPositionScheme(BCEngineMCMC::kInitCenter);
             } else if (beg->compare("RandomUniform") == 0) {
@@ -1011,7 +1013,8 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (proposal.Enabled())
         throw std::runtime_error("SaveProposal/LoadProposal require an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
-    const unsigned int factorizedPreRun = getFactorizedPreRun(MCEngine, 0);
+    // A saved multivariate proposal is already using the joint kernel.
+    const unsigned int factorizedPreRun = proposal.resumeAdaptation ? 0 : getFactorizedPreRun(MCEngine, 0);
     warmup.ValidateRun(MCEngine.GetNIterationsPreRunMax(), factorizedPreRun,
                        MCEngine.GetProposeMultivariate(), !FileIn.empty(), !preRunData.empty(),
                        RunMinuitOnly || ComputeHessianOnly);
@@ -1031,7 +1034,7 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     MCEngine.SetScaleAdaptation(warmup.smooth ? BCEngineMCMC::kScaleSmooth : BCEngineMCMC::kScaleLegacy);
 #endif
     pt.Validate();
-    pt.ValidateAdaptation(warmup.staged, !proposal.load.empty(), warmup.settlingSweeps,
+    pt.ValidateAdaptation(warmup.staged, !proposal.load.empty() && !proposal.resumeAdaptation, warmup.settlingSweeps,
                          MCEngine.GetNIterationsPreRunMax(), factorizedPreRun,
                          MCEngine.GetNIterationsPreRunCheck(), MCEngine.GetProposeMultivariate());
 #ifndef HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION
@@ -1075,10 +1078,21 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     // Configure after final chain/temperature/proposal settings, before BAT initializes.
     // BAT validates the full cache against this model and saves at the end of warmup.
     if (!proposal.save.empty()) MCEngine.SetProposalFunctionOutput(proposal.save);
-    if (!proposal.load.empty()) MCEngine.LoadProposalFunction(proposal.load, proposal.warmup);
+    if (proposal.resumeAdaptation) {
+#ifdef HEPFIT_BAT_HAS_PROPOSAL_RESUME
+        MCEngine.ResumeProposalFunction(proposal.load);
+#else
+        throw std::runtime_error("ResumeProposalAdaptation requires an updated bat_MPI installation. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
+    } else if (!proposal.load.empty()) MCEngine.LoadProposalFunction(proposal.load, proposal.warmup);
 #endif
     if (!preRunData.empty()) ReadPreRunData(preRunData);
-    else if (startFromCentralValues) {
+    else if (!proposal.load.empty()) {
+        // BAT restarts every chain from the positions saved with the proposal.
+        if (initialPositionSet)
+            BCLog::OutWarning("MCMCInitialPosition is ignored with LoadProposal: the chains start from the positions saved in "
+                              + proposal.load + ".");
+    } else if (startFromCentralValues) {
         // Every chain starts from the central values given in the model configuration file.
         MCEngine.SetInitialPositions(std::vector<std::vector<double>>(MCEngine.GetNChains(), MCEngine.centralValues()));
         std::cout << "MCMC chains start from the configured central values of the parameters." << std::endl;

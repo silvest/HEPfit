@@ -397,6 +397,7 @@ unset(HEPFIT_BAT_HAS_PT_STREAMING CACHE)
 unset(HEPFIT_BAT_HAS_STAGED_WARMUP CACHE)
 unset(HEPFIT_BAT_HAS_SMOOTH_ADAPTATION CACHE)
 unset(HEPFIT_BAT_HAS_PROPOSAL_CACHE CACHE)
+unset(HEPFIT_BAT_HAS_PROPOSAL_RESUME CACHE)
 unset(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION CACHE)
 if(BAT_INSTALL)
   # The bundled download is legacy BAT even if the current prefix has a PT API.
@@ -406,6 +407,7 @@ if(BAT_INSTALL)
   set(HEPFIT_BAT_HAS_STAGED_WARMUP FALSE)
   set(HEPFIT_BAT_HAS_SMOOTH_ADAPTATION FALSE)
   set(HEPFIT_BAT_HAS_PROPOSAL_CACHE FALSE)
+  set(HEPFIT_BAT_HAS_PROPOSAL_RESUME FALSE)
   set(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION FALSE)
 else()
 check_cxx_source_compiles("#include <BAT/BCDisjointFlatPrior.h>
@@ -444,6 +446,9 @@ int main() {
     (void) load; (void) save;
 }" HEPFIT_BAT_HAS_PROPOSAL_CACHE)
 check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+int main() { auto resume = &BCEngineMCMC::ResumeProposalFunction; (void)resume; }
+" HEPFIT_BAT_HAS_PROPOSAL_RESUME)
+check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
 int main() {
     auto configure = &BCEngineMCMC::SetPTTemperatureAdaptation;
     auto output = &BCEngineMCMC::SetPTTemperatureAdaptationOutput;
@@ -463,7 +468,7 @@ else()
   message(STATUS "BAT has no PT API: ordinary MCMC remains available")
 endif()
 message(STATUS "BAT staged warmup: ${HEPFIT_BAT_HAS_STAGED_WARMUP}; smooth adaptation: ${HEPFIT_BAT_HAS_SMOOTH_ADAPTATION}")
-message(STATUS "BAT proposal cache: ${HEPFIT_BAT_HAS_PROPOSAL_CACHE}")
+message(STATUS "BAT proposal cache: ${HEPFIT_BAT_HAS_PROPOSAL_CACHE}; resume adaptation: ${HEPFIT_BAT_HAS_PROPOSAL_RESUME}")
 message(STATUS "BAT PT temperature adaptation: ${HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION}")
 
 unset(IBAT CACHE)
@@ -835,6 +840,10 @@ set(HEPFIT_DIAGNOSTICS_PYTHON "" CACHE FILEPATH "Python with bat_MPI diagnostics
 set(HEPFIT_BAT_SOURCE_DIR "" CACHE PATH "bat_MPI source containing diagnostics/analyze_mcmc.py")
 if(HEPFIT_BUILD_PT_TESTS)
   enable_testing()
+  set(_proposal_resume_test_option "")
+  if(HEPFIT_BAT_HAS_PROPOSAL_RESUME)
+    set(_proposal_resume_test_option --expect-resume)
+  endif()
   add_executable(HEPfitFlatIntervalsConfigTest InputParser/tests/flat_intervals_config_test.cpp
     Observables/src/ModelParameter.cpp)
   target_include_directories(HEPfitFlatIntervalsConfigTest PRIVATE Observables/src ${BOOST_INC})
@@ -859,7 +868,7 @@ if(HEPFIT_BUILD_PT_TESTS)
     add_test(NAME HEPfit_temperature_adaptation COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
       ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_temperature_adaptation.py
       --analysis $<TARGET_FILE:analysis> --bat-source ${HEPFIT_BAT_SOURCE_DIR}
-      --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}")
+      --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_proposal_resume_test_option})
     set_tests_properties(HEPfit_temperature_adaptation PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE
       ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
   endif()
@@ -885,7 +894,7 @@ if(HEPFIT_BUILD_PT_TESTS)
         add_test(NAME HEPfit_proposal_integration COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
           ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_proposal_integration.py
           --analysis $<TARGET_FILE:analysis> --bat-source ${HEPFIT_BAT_SOURCE_DIR}
-          --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_pt_streaming_test_option})
+          --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_pt_streaming_test_option} ${_proposal_resume_test_option})
         set_tests_properties(HEPfit_proposal_integration PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE
           ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
       endif()
