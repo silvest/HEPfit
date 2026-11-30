@@ -1085,6 +1085,13 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         throw std::runtime_error("ResumeProposalAdaptation requires an updated bat_MPI installation. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
     } else if (!proposal.load.empty()) MCEngine.LoadProposalFunction(proposal.load, proposal.warmup);
+    if (proposal.resumeRValueHistory) {
+#ifdef HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY
+        MCEngine.SetResumeRValueHistory(true);
+#else
+        throw std::runtime_error("ResumeRValueHistory requires an updated bat_MPI installation. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
+    }
 #endif
     if (!preRunData.empty()) ReadPreRunData(preRunData);
     else if (!proposal.load.empty()) {

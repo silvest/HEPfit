@@ -14,6 +14,7 @@ struct HEPfitProposalConfig {
     unsigned warmup = 1000;
     bool hasWarmup = false;
     bool resumeAdaptation = false;
+    bool resumeRValueHistory = false;
 
     bool ParseLine(const std::string& line)
     {
@@ -21,7 +22,7 @@ struct HEPfitProposalConfig {
         std::string key, value;
         input >> key;
         if (key != "SaveProposal" && key != "LoadProposal" && key != "ProposalWarmup" &&
-            key != "ResumeProposalAdaptation")
+            key != "ResumeProposalAdaptation" && key != "ResumeRValueHistory")
             return false;
         input >> std::ws;
         if (input.peek() == '#' || !(input >> std::quoted(value)) || value.empty())
@@ -31,12 +32,12 @@ struct HEPfitProposalConfig {
             throw std::runtime_error(key + " requires exactly one value (quote paths containing spaces).");
         if (key == "SaveProposal") save = value;
         else if (key == "LoadProposal") load = value;
-        else if (key == "ResumeProposalAdaptation") {
+        else if (key == "ResumeProposalAdaptation" || key == "ResumeRValueHistory") {
             if (value != "true" && value != "false")
-                throw std::runtime_error("ResumeProposalAdaptation must be true or false.");
-            resumeAdaptation = value == "true";
-        }
-        else {
+                throw std::runtime_error(key + " must be true or false.");
+            if (key == "ResumeProposalAdaptation") resumeAdaptation = value == "true";
+            else resumeRValueHistory = value == "true";
+        } else {
             if (value.find_first_not_of("0123456789") != std::string::npos)
                 throw std::runtime_error("ProposalWarmup must be a non-negative integer no larger than INT_MAX.");
             unsigned long count;
@@ -57,6 +58,8 @@ struct HEPfitProposalConfig {
     {
         if (hasWarmup && load.empty())
             throw std::runtime_error("ProposalWarmup requires LoadProposal.");
+        if (resumeRValueHistory && (load.empty() || !resumeAdaptation))
+            throw std::runtime_error("ResumeRValueHistory true requires LoadProposal and ResumeProposalAdaptation true.");
         if (resumeAdaptation && load.empty())
             throw std::runtime_error("ResumeProposalAdaptation true requires LoadProposal.");
         if (resumeAdaptation && hasWarmup)
