@@ -44,6 +44,22 @@
 
 namespace {
 
+// The message of the exception being handled: call it only from inside a catch block.
+std::string currentExceptionMessage()
+{
+    try {
+        throw;
+    } catch (const std::string& s) {
+        return s;
+    } catch (const char * s) {
+        return s;
+    } catch (const std::exception& e) {
+        return e.what();
+    } catch (...) {
+        return "unknown exception";
+    }
+}
+
 template<class Parameter>
 auto setPrior(Parameter& parameter, std::unique_ptr<BCPrior> prior, int)
     -> decltype(parameter.SetPrior(std::move(prior)), void())
@@ -96,7 +112,8 @@ MonteCarloEngine::MonteCarloEngine(
         std::vector<CorrelatedGaussianObservables>& CGO_i,
         std::vector<CorrelatedGaussianParameters>& CGP_i)
 : BCModel(""), ModPars(ModPars_i), CGP(CGP_i), Obs_ALL(Obs_i), Obs2D_ALL(Obs2D_i),
-  CGO(CGO_i), NumOfUsedEvents(0), NumOfDiscardedEvents(0) {
+  CGO(CGO_i), NumOfUsedEvents(0), NumOfDiscardedEvents(0), NumOfThrowingEvents(0), NextThrowingWarning(0),
+  ObservableBeingComputed(NULL), CGOBeingComputed(NULL) {
     SetMultivariateCovarianceUpdateLambda(0.5);
     Mod = NULL;
     hessianNoise = 0.;
@@ -513,11 +530,76 @@ void MonteCarloEngine::setDParsFromParameters(const std::vector<double>& paramet
 // ---------------------------------------------------------
 
 double MonteCarloEngine::LogLikelihood(const std::vector<double>& parameters) {
+    /* At points far outside the region the data allow, some parts of the model throw an
+       exception instead of rejecting the point, e.g. the evolution classes of Flavour
+       ("M = ... < mu = ..."). Such a point is rejected and counted as discarded, like a point
+       the model cannot update, instead of ending the run. */
+    try {
+        return ComputeLogLikelihood(parameters);
+    } catch (...) {
+        // DPars and the observable being computed are those of this point (set by ComputeLogLikelihood()).
+        rejectThrowingPoint(currentExceptionMessage(), false, DPars);
+        return log(0.);
+    }
+}
+
+void MonteCarloEngine::rejectThrowingPoint(const std::string& message, bool inPrior,
+        const std::map<std::string, double>& pars) {
+    const int maxReported = 10;
+    NumOfDiscardedEvents++;
+    NumOfThrowingEvents++;
+    std::ostringstream out;
+    if (NumOfThrowingEvents <= maxReported)
+        out << "MonteCarloEngine: point rejected";
+    else if (NumOfThrowingEvents == NextThrowingWarning) {
+        out << "MonteCarloEngine: WARNING: " << NumOfThrowingEvents << " points rejected so far because the model threw, "
+            << NumOfDiscardedEvents << " discarded in total. The latest one";
+        // Stop at the largest power of ten an int holds rather than overflow.
+        if (NextThrowingWarning <= std::numeric_limits<int>::max() / 10) NextThrowingWarning *= 10;
+    } else
+        return;
+#ifdef _MPI
+    out << " (rank " << rank << ")";
+#endif
+
+    /* Where it threw: built only for the points that are reported. */
+    out << ": the model threw while ";
+    if (inPrior)
+        out << "computing the prior";
+    else if (ObservableBeingComputed != NULL)
+        out << "computing the observable " << ObservableBeingComputed->getName()
+            << " (" << ObservableBeingComputed->getThname() << ")";
+    else if (CGOBeingComputed != NULL)
+        out << "computing the correlated Gaussian observables " << CGOBeingComputed->getName();
+    else
+        out << "updating the model";
+    out << ":\n    " << message << "\n    at";
+    const char * separator = " ";
+    out << std::setprecision(10);
+    for (const auto& parameter : pars) {
+        out << separator << parameter.first << " = " << parameter.second;
+        separator = ", ";
+    }
+    if (pars.empty()) out << " (no varied parameters)";
+
+    if (NumOfThrowingEvents == maxReported) {
+        out << "\nMonteCarloEngine: further points rejected for this reason are counted as discarded events, "
+            << "with a warning each time their number grows by a factor of ten.";
+        NextThrowingWarning = 10 * maxReported;
+    }
+    std::cout << out.str() << std::endl;
+}
+
+double MonteCarloEngine::ComputeLogLikelihood(const std::vector<double>& parameters) {
     // This methods returns the logarithm of the conditional probability
     // p(data|parameters). This is where you have to define your model.
 
     double logprob = 0.;
-    
+
+    // What is being computed, for the message if the model throws (see rejectThrowingPoint()).
+    ObservableBeingComputed = NULL;
+    CGOBeingComputed = NULL;
+
     setDParsFromParameters(parameters, DPars);
 
     // if update false set probability equal zero
@@ -538,16 +620,27 @@ double MonteCarloEngine::LogLikelihood(const std::vector<double>& parameters) {
 #endif
 
     for (boost::ptr_vector<Observable>::iterator it = Obs_ALL.begin(); it != Obs_ALL.end(); it++) {
-        if (it->isTMCMC()) logprob += it->computeWeight();
+        if (it->isTMCMC()) {
+            ObservableBeingComputed = &*it;
+            logprob += it->computeWeight();
+        }
     }
 
     for (std::vector<Observable2D>::iterator it = Obs2D_ALL.begin(); it != Obs2D_ALL.end(); it++) {
-        if (it->isTMCMC()) logprob += it->computeWeight();
+        if (it->isTMCMC()) {
+            ObservableBeingComputed = &*it;
+            logprob += it->computeWeight();
+        }
     }
+    ObservableBeingComputed = NULL;
 
     for (std::vector<CorrelatedGaussianObservables>::iterator it = CGO.begin(); it < CGO.end(); it++) {
-        if(!(it->isPrediction())) logprob += it->computeWeight();
+        if(!(it->isPrediction())) {
+            CGOBeingComputed = &*it;
+            logprob += it->computeWeight();
+        }
     }
+    CGOBeingComputed = NULL;
     if (!std::isfinite(logprob) || !Mod->isQCDsuccess() || !Mod->isSMSuccess()) {
         NumOfDiscardedEvents++;
 #ifdef _MCDEBUG
@@ -3132,25 +3225,20 @@ double MonteCarloEngine::Function_h(const std::vector<double>& point) {
     if (point.size() != GetNParameters()) {
         throw std::runtime_error("MonteCarloEngine::Function_h : Invalid number of entries in the vector.");
     }
-    /* At points far outside the region the data allow, some parts of the model throw an
-       exception instead of rejecting the point, e.g. the evolution classes of Flavour
-       ("M = ... < mu = ..."), and MonteCarlo::Run would then end the whole run. Only Minuit
-       and the Hessian call this function: for them such a point is rejected, like any point
-       the model cannot evaluate. */
-    std::string message;
+    /* LogLikelihood() already rejects a point at which the model throws; a throwing prior is
+       rejected here in the same way. */
     try {
         const double prior = LogAPrioriProbability(point);
         return std::isfinite(prior) ? LogLikelihood(point) + prior : prior;
-    } catch (const std::string& s) {
-        message = s;
-    } catch (const char * s) {
-        message = s;
-    } catch (const std::exception& e) {
-        message = e.what();
     } catch (...) {
-        message = "unknown exception";
+        const std::string message = currentExceptionMessage();
+        std::map<std::string, double> pars;
+        try {
+            setDParsFromParameters(point, pars);
+        } catch (...) {
+            pars.clear(); // report the point without its parameters
+        }
+        rejectThrowingPoint(message, true, pars);
+        return log(0.);
     }
-    NumOfDiscardedEvents++;
-    std::cout << "MonteCarloEngine::Function_h(): point rejected, the model threw: " << message << std::endl;
-    return log(0.);
 }

@@ -399,6 +399,14 @@ gslpp::matrix<double>& EvolDB1bsg::Df1Evolbsg(double mu, double M, orders order,
             throw std::runtime_error("EvolDF1bsg::Df1Evolbsg(): scheme " + out.str() + " not implemented "); 
     }
     
+    // Checked before the cache keys are updated: a point rejected for this reason must not leave
+    // the keys describing a matrix that was never computed.
+    if (M < mu) {
+        std::stringstream out;
+        out << "M = " << M << " < mu = " << mu;
+        throw out.str();
+    }
+
     double alsMZ = model.getAlsMz();
     double Mz = model.getMz();
     // The evolution also depends on the threshold scales (QCD::AboveTh, QCD::Nf) and on the
@@ -420,12 +428,6 @@ gslpp::matrix<double>& EvolDB1bsg::Df1Evolbsg(double mu, double M, orders order,
     mt_cache = mt;
     mb_cache = mb;
     mc_cache = mc;
-    
-    if (M < mu) {
-        std::stringstream out;
-        out << "M = " << M << " < mu = " << mu;
-        throw out.str();
-    }
 
     setScales(mu, M); // also assign evol to identity
     if (M != mu) {

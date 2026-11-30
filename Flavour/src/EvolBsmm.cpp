@@ -547,6 +547,14 @@ gslpp::matrix< double > & EvolBsmm::Df1Evol(double mu, double M, orders order, o
             throw std::runtime_error("EvolDF1nlep::Df1Evol(): scheme " + out.str()  + " not implemented ");
     }
 
+    // Checked before the cache keys are updated: a point rejected for this reason must not leave
+    // the keys describing a matrix that was never computed.
+    if (M < mu) {
+        std::stringstream out;
+        out << "M = " << M << " < mu = " << mu;
+        throw out.str();
+    }
+
     // the evolution also depends on alpha_s(M_Z), alpha(M_Z) and M_Z: include them in the cache check
     // (it used to be keyed on the scales only, so the first evaluated point fixed the evolution for all others)
     bool same = (mu == this->mu && M == this->M && scheme == this->scheme && model.getAlsMz() == cacheAlsMz
@@ -562,12 +570,6 @@ gslpp::matrix< double > & EvolBsmm::Df1Evol(double mu, double M, orders order, o
     cacheAleMz = model.alphaMz();
     cacheMz = model.getMz();
 
-
-    if (M < mu) {
-        std::stringstream out;
-        out << "M = " << M << " < mu = " << mu;
-        throw out.str();
-    }
 
     setScales(mu, M); // also assign evol to identity
     if (M != mu) {
