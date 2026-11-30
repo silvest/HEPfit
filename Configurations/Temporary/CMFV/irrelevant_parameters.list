@@ -1,0 +1,19 @@
+# Parameters of the UTfit Winter27 + CMFV configuration that enter neither the likelihood nor the rare-decay predictions
+# of the CMFV fit: moving each by +-1 sigma changes nothing, at the SM point and at a point with all signs flipped
+# (MFVfit hepfit/server/relevance.py, 30 Nov 2026). setup_cmfv.sh --fix-irrelevant holds them at their central values.
+# Lines "block NAME": a CorrelatedGaussianParameters block irrelevant as a whole.
+# Revisit when eps'/eps enters the likelihood: the K -> pi pi inputs below become relevant.
+#
+# eps'/eps and K -> pi pi (switched off)
+Delta_0 Delta_2 Omega_eta_etap Br_Ks_P0P0 Br_Ks_PpPm Br_Kp_P0Pp
+Zqq00 Zqq11 Zqq12 Zqq13 Zqq14 Zqq21 Zqq22 Zqq23 Zqq24 Zqq31 Zqq32 Zqq33 Zqq34 Zqq41 Zqq42 Zqq43 Zqq44 Zqq55 Zqq56 Zqq65 Zqq66
+block BKd1Factors
+block BKd3Factors
+# Delta F = 2 bag parameters of non-SM operators (CMFV keeps only the SM operator)
+BBs2 BBs3 BBs4 BBs5 BBd2 BBd3 BBd4 BBd5 BK2 BK3 BK4 BK5 Rs2 Rs3 Rd2 Rd3
+# exclusive B -> K* l l (not used): tensor form factors, non-local charm terms, B and K* distribution amplitudes
+block DMFF_Kst_2
+reh_0 reh_p reh_m imh_0 imh_p imh_m reh_0_1 reh_p_1 reh_m_1 imh_0_1 imh_p_1 imh_m_1 reh_p_2 reh_m_2 imh_p_2 imh_m_2
+lambdaB alpha1kst alpha2kst
+# masses and lifetimes not used
+mup mdown MP0 MPp tKs

@@ -1,23 +1,26 @@
 #!/bin/bash
 # Assemble a run directory for the CMFV fit: the UTfit Winter27/Current configuration of this repository with the
 # model CMFV, plus the files of this directory.
-#   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions]
+#   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant]
 #   (default) all five shifts dS (Ftt), dX, dY, dZ, dC7 free, rare-decay measurements in the likelihood
 #   --zdom        Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance; dC is CMFV_dX, on the
 #                 overlap [-3, 1.5] of the dX, dY, dZ ranges; CMFV_dY and CMFV_dZ are fixed and ignored)
 #   --smlike      only the SM-like solution, no flipped sign: dX > -2, dY > -0.95, dC7 < 0.5; with --zdom, dC > -0.95
 #   --predictions rare decays as noMCMC predictions only (likelihood computed outside HEPfit)
+#   --fix-irrelevant  hold the parameters of irrelevant_parameters.list at their central values (they enter neither the
+#                 likelihood nor the predictions; fewer sampled dimensions)
 # then: cd <output dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
 [ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
-ZDOM=0; SMLIKE=0; PRED=0
+ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0
 for a in "$@"; do
   case $a in
     --zdom) ZDOM=1 ;;
     --smlike) SMLIKE=1 ;;
     --predictions) PRED=1 ;;
+    --fix-irrelevant) FIXIRR=1 ;;
     *) echo "unknown option $a"; exit 1 ;;
   esac
 done
@@ -51,6 +54,46 @@ elif [ $SMLIKE = 1 ]; then
   setflat CMFV_dX -2 3; setflat CMFV_dY -0.95 1.5
 fi
 if [ $SMLIKE = 1 ]; then setflat CMFV_dC7 -0.6 0.5; fi
+if [ $FIXIRR = 1 ]; then
+python3 - $HERE/irrelevant_parameters.list *.conf <<'PYEOF'
+# zero the widths of the listed parameters; replace the listed CorrelatedGaussianParameters blocks by fixed parameters
+import re, sys
+names, blocks = set(), set()
+for line in open(sys.argv[1]):
+    t = line.split("#")[0].split()
+    if t and t[0] == "block":
+        blocks.add(t[1])
+    else:
+        names.update(t)
+done = set()
+for path in sys.argv[2:]:
+    out, skip = [], 0
+    lines = open(path).read().split("\n")
+    i = 0
+    while i < len(lines):
+        t = lines[i].split()
+        if len(t) >= 3 and t[0] == "CorrelatedGaussianParameters" and t[1] in blocks:
+            n = int(t[2])
+            out.append(f"# block {t[1]} fixed at its central values (setup_cmfv.sh --fix-irrelevant)")
+            for m in lines[i + 1:i + 1 + n]:
+                mt = m.split()
+                out.append(f"ModelParameter  {mt[1]}  {mt[2]}  0.  0.")
+            done.add(t[1])
+            i += 1 + 2 * n          # members and correlation rows
+            continue
+        if len(t) >= 5 and t[0] == "ModelParameter" and t[1] in names:
+            out.append(f"ModelParameter  {t[1]}  {t[2]}  0.  0.")
+            done.add(t[1])
+        else:
+            out.append(lines[i])
+        i += 1
+    open(path, "w").write("\n".join(out))
+missing = (names | blocks) - done
+if missing:
+    sys.exit("--fix-irrelevant: not found in the configuration: " + " ".join(sorted(missing)))
+print(f"fixed {len(done & names)} parameters and {len(done & blocks)} blocks")
+PYEOF
+fi
 for f in Flags_bsll.conf CMFV.conf Flavour_extra.conf FormFactors_DM.conf FormFactors_DM_cubic_placeholder.conf h_lambda.conf Observables_CMFV.conf; do
   [ -f $f ] && { grep -q "IncludeFile $f" StandardModel.conf || echo "IncludeFile $f" >> StandardModel.conf; }
 done
