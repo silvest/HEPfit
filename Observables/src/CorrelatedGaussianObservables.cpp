@@ -7,6 +7,7 @@
 
 #include <stdexcept>
 #include "CorrelatedGaussianObservables.h"
+#include "ConfigNumber.h"
 #include "ThObsFactory.h"
 #include <fstream>
 #include <TMatrixD.h>
@@ -235,7 +236,7 @@ int CorrelatedGaussianObservables::ParseCGO(boost::ptr_vector<Observable>& Obser
                                 else sleep(2);
                             }
                             if (lines.at(j)) {
-                                myCorr(ni, nj) = atof((*beg).c_str());
+                                myCorr(ni, nj) = parseConfigNumber(*beg, "a correlation matrix element of " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
                                 nj++;
                             }
                             beg++;

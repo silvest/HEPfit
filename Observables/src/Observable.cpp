@@ -6,6 +6,7 @@
  */
 
 #include "Observable.h"
+#include "ConfigNumber.h"
 #include "StandardModel.h"
 #include <TNamed.h>
 #include <TFile.h>
@@ -253,9 +254,9 @@ boost::tokenizer<boost::char_separator<char> >::iterator & Observable::ParseObse
         while ((pos = label.find("~", pos)) != std::string::npos)
             label.replace(pos++, 1, " ");
         ++beg;
-        min = atof((*beg).c_str());
+        min = parseConfigNumber(*beg, "the minimum of " + name, infilename);
         ++beg;
-        max = atof((*beg).c_str());
+        max = parseConfigNumber(*beg, "the maximum of " + name, infilename);
         ++beg;
         std::string toMCMC = *beg;
         if (toMCMC.compare("MCMC") == 0)
@@ -294,13 +295,13 @@ boost::tokenizer<boost::char_separator<char> >::iterator & Observable::ParseObse
                     else sleep (2);
                 }
                 ++beg;
-                ave = atof((*beg).c_str());
+                ave = parseConfigNumber(*beg, "the central value of " + name, infilename);
                 ++beg;
-                if (type.compare("AsyGausObservable") == 0) errgl = atof((*beg).c_str());
-                else errg = atof((*beg).c_str());
+                if (type.compare("AsyGausObservable") == 0) errgl = parseConfigNumber(*beg, "the left error of " + name, infilename);
+                else errg = parseConfigNumber(*beg, "the Gaussian error of " + name, infilename);
                 ++beg;
-                if (type.compare("AsyGausObservable") == 0) errgr = atof((*beg).c_str());
-                else errf = atof((*beg).c_str());
+                if (type.compare("AsyGausObservable") == 0) errgr = parseConfigNumber(*beg, "the right error of " + name, infilename);
+                else errf = parseConfigNumber(*beg, "the flat error of " + name, infilename);
                 if (type.compare("AsyGausObservable") != 0 && errf == 0. && errg == 0. && !hasInverseCovariance) {
                     if (rank == 0) throw std::runtime_error("ERROR: The Gaussian and flat error in weight for " + name + " cannot both be 0. in the " + infilename + " .\n");
                     else sleep(2);
@@ -330,12 +331,12 @@ boost::tokenizer<boost::char_separator<char> >::iterator & Observable::ParseObse
             }
             ++beg;
             if (obsType.compare("BinnedObservable") == 0) {
-                bin_min = atof((*beg).c_str());
+                bin_min = parseConfigNumber(*beg, "the lower bin limit of " + name, infilename);
                 ++beg;
-                bin_max = atof((*beg).c_str());
+                bin_max = parseConfigNumber(*beg, "the upper bin limit of " + name, infilename);
                 ++beg;
             } else if (obsType.compare("FunctionObservable") == 0) {
-                bin_min = atof((*beg).c_str());
+                bin_min = parseConfigNumber(*beg, "the x value of " + name, infilename);
                 ++beg;
             }
             if (beg != tok->end() && rank == 0) std::cout << "WARNING: unread information in observable " << name << std::endl;

@@ -12,6 +12,7 @@
 #include <math.h>
 #include <boost/lexical_cast.hpp>
 #include "CorrelatedGaussianParameters.h"
+#include "ConfigNumber.h"
 
 CorrelatedGaussianParameters::CorrelatedGaussianParameters(std::string name_i) {
     name = name_i;
@@ -222,7 +223,7 @@ int CorrelatedGaussianParameters::ParseCGP(std::vector<ModelParameter>& ModPars,
                             else sleep(2);
                         }
                         if (lines.at(j)) {
-                            myCorr(ni, nj) = atof((*beg).c_str());
+                            myCorr(ni, nj) = parseConfigNumber(*beg, "a correlation matrix element of " + name, filename + ", line " + boost::lexical_cast<std::string>(lineNo));
                             nj++;
                         }
                         beg++;
