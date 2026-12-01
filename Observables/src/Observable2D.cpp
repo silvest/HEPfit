@@ -6,6 +6,7 @@
  */
 
 #include "Observable2D.h"
+#include "ConfigNumber.h"
 #include "StandardModel.h"
 #include <TFile.h>
 #include <fstream>
@@ -235,19 +236,19 @@ int Observable2D::ParseObservable2D(std::string& type,
             while ((pos = label[i].find("~", pos)) != std::string::npos)
                 label[i].replace(pos++, 1, " ");
             ++beg;
-            min[i] = atof((*beg).c_str());
+            min[i] = parseConfigNumber(*beg, "the minimum of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
             ++beg;
-            max[i] = atof((*beg).c_str());
+            max[i] = parseConfigNumber(*beg, "the maximum of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
             if (distr.compare("weight") == 0) {
                 const bool asymmetric = type2D[i] == "AsyGausObservable";
                 ++beg;
-                ave[i] = atof((*beg).c_str());
+                ave[i] = parseConfigNumber(*beg, "the central value of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
                 ++beg;
-                if (asymmetric) errgl[i] = atof((*beg).c_str());
-                else errg[i] = atof((*beg).c_str());
+                if (asymmetric) errgl[i] = parseConfigNumber(*beg, "the left error of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
+                else errg[i] = parseConfigNumber(*beg, "the Gaussian error of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
                 ++beg;
-                if (asymmetric) errgr[i] = atof((*beg).c_str());
-                else errf[i] = atof((*beg).c_str());
+                if (asymmetric) errgr[i] = parseConfigNumber(*beg, "the right error of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
+                else errf[i] = parseConfigNumber(*beg, "the flat error of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
                 if (!asymmetric && errg[i] == 0. && errf[i] == 0.) {
                     if (rank == 0) throw std::runtime_error("ERROR: The Gaussian and flat error in weight for " + name + " cannot both be 0. in the " + infilename + " file, line number:" + boost::lexical_cast<std::string>(lineNo) + ".\n");
                     else sleep(2);
@@ -268,12 +269,12 @@ int Observable2D::ParseObservable2D(std::string& type,
             }
             if (type2D[i].compare("BinnedObservable") == 0) {
                 ++beg;
-                bin_min[i] = atof((*beg).c_str());
+                bin_min[i] = parseConfigNumber(*beg, "the lower bin limit of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
                 ++beg;
-                bin_max[i] = atof((*beg).c_str());
+                bin_max[i] = parseConfigNumber(*beg, "the upper bin limit of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
             } else if (type2D[i].compare("FunctionObservable") == 0) {
                 ++beg;
-                bin_min[i] = atof((*beg).c_str());
+                bin_min[i] = parseConfigNumber(*beg, "the x value of " + thname[i] + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
                 ++beg;
             }
         }
@@ -330,9 +331,9 @@ int Observable2D::ParseObservable2D(std::string& type,
             label.replace(pos, 1, " ");
         label2 = label;
         ++beg;
-        min2 = atof((*beg).c_str());
+        min2 = parseConfigNumber(*beg, "the minimum of " + thname2 + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
         ++beg;
-        max2 = atof((*beg).c_str());
+        max2 = parseConfigNumber(*beg, "the maximum of " + thname2 + " in " + name, infilename + ", line " + boost::lexical_cast<std::string>(lineNo));
         ++beg;
         if (beg != tok->end())
             if (rank == 0) std::cout << "WARNING: unread information in observable2D " << name << std::endl;

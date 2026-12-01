@@ -6,6 +6,7 @@
  */
 
 #include "HiggsObservable.h"
+#include "ConfigNumber.h"
 #include "ThObsFactory.h"
 #include <TNamed.h>
 #include <TFile.h>
@@ -93,7 +94,7 @@ void HiggsObservable::setParametricLikelihood(std::string filename, std::vector<
             // right-side error
             beg++; // skip label
             for (int j = 0; j < channels.GetNcols(); j++)
-                channels(i, j) = atof((*(++beg)).c_str());
+                channels(i, j) = parseConfigNumber(*(++beg), "a channel entry of " + name, filename + ", line " + boost::lexical_cast<std::string>(lineNo));
             if (isCorrelated && (std::fabs(channels(i, meanColumn + 1)) != std::fabs(channels(i, errorColumn)))) {
                 if (rank == 0) throw std::runtime_error("ERROR: Gaussian errors must be symmetric for CorrelatedHiggsObservables in " + filename + " at line number:" + boost::lexical_cast<std::string>(lineNo) + ".\n");
                 else sleep(2);
@@ -120,7 +121,7 @@ void HiggsObservable::setParametricLikelihood(std::string filename, std::vector<
                                 if (rank == 0) throw std::runtime_error(("ERROR: Correlation matrix is of wrong size in CorrelatedHiggsObservables: " + name + +" at line number:" + boost::lexical_cast<std::string>(lineNo) + ".\n").c_str());
                                 else sleep(2);
                             }
-                            myCorr(ni, nj) = atof((*beg).c_str());
+                            myCorr(ni, nj) = parseConfigNumber(*beg, "a correlation matrix element of " + name, filename + ", line " + boost::lexical_cast<std::string>(lineNo));
                             nj++;
                             beg++;
                         } else {

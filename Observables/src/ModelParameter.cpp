@@ -6,6 +6,7 @@
  */
 
 #include "ModelParameter.h"
+#include "ConfigNumber.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
@@ -102,8 +103,10 @@ boost::tokenizer<boost::char_separator<char> >::iterator & ModelParameter::Parse
         *this = ModelParameter(parameterName, number(central), std::move(intervals));
     } else {
         const std::string flatError = next();
-        *this = ModelParameter(parameterName, std::atof(central.c_str()),
-                               std::atof(prior.c_str()), std::atof(flatError.c_str()));
+        *this = ModelParameter(parameterName,
+                parseConfigNumber(central, "the central value of ModelParameter " + parameterName, "the model configuration"),
+                parseConfigNumber(prior, "the Gaussian error of ModelParameter " + parameterName, "the model configuration"),
+                parseConfigNumber(flatError, "the flat error of ModelParameter " + parameterName, "the model configuration"));
     }
     return beg;
 }

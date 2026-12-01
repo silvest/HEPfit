@@ -62,5 +62,13 @@ int main()
     check(legacy.getave() == 3 && legacy.geterrg() == 1 && legacy.geterrf() == 2);
     check(legacy.getmin() == -4 && legacy.getmax() == 10 && legacy.getFlatIntervals().empty());
     check(parse("x 1 0 0").IsFixed());
+    // Malformed numbers are errors instead of being truncated by atof
+    reject("x 0.96e5-10 1 0");
+    reject("x 1 0.5x 0");
+    reject("x 1 0.5 1.2.3");
+    reject("x \xe2\x88\x92" "0.0126 0.0014 0");   // Unicode minus sign
+    reject("x abc 0.5 0");
+    reject("x 1 nan 0");
+    check(parse("x 1 0.5 0.\r").geterrf() == 0.);  // DOS line ending
     std::cout << "ModelParameter flat interval syntax, support and legacy priors validated\n";
 }
