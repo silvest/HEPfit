@@ -12,6 +12,8 @@
 #include <fstream>
 #include <TMatrixD.h>
 #include <TVectorD.h>
+#include <algorithm>
+#include <cmath>
 
 CorrelatedGaussianObservables::CorrelatedGaussianObservables(std::string name_i) {
     name = name_i;
@@ -79,14 +81,16 @@ void CorrelatedGaussianObservables::ComputeCov(const TMatrixDSym& Corr) {
         if (positive) logNorm = -0.5 * size * log(2. * M_PI) + 0.5 * logDet;
         
     } else {
+        TVectorD err(size);
         for (unsigned int i = 0; i < size; i++) {
-            for (unsigned int j = 0; j < size; j++)
-                InvCov(i, j) = Obs.at(i).getErrg() * Corr(i, j) * Obs.at(j).getErrg();            
+            err(i) = Obs.at(i).getErrg();
+            if (!(err(i) > 0.))
+                throw std::runtime_error("The correlated observable " + Obs.at(i).getName() + " in " + name + " has a non-positive Gaussian error!");
         }
-       
-        // Check covariance is positive definite
-        TMatrixDSymEigen covES(InvCov);
-        TVectorD egval(covES.GetEigenValues());
+
+        // Check the correlation (hence the covariance) matrix is positive definite
+        TMatrixDSymEigen corrES(Corr);
+        TVectorD egval(corrES.GetEigenValues());
         unsigned int EVbad = 0;
         for (unsigned int i = 0; i < size; i++) {
             if (egval(i) <= 0.) {
@@ -103,12 +107,29 @@ void CorrelatedGaussianObservables::ComputeCov(const TMatrixDSym& Corr) {
         if (EVbad == 0) {
             double logDet = 0.;
             for (unsigned int i = 0; i < size; i++)
-                logDet += log(egval(i));
+                logDet += log(egval(i)) + 2. * log(err(i));
             logNorm = -0.5 * size * log(2. * M_PI) - 0.5 * logDet;
         }
-        
-        // Invert
-        InvCov.Invert();
+
+        // Invert the correlation matrix and check the result: Invert() does not report a failure
+        TMatrixDSym CorrInv(Corr);
+        CorrInv.Invert();
+        double maxDev = 0.;
+        for (unsigned int i = 0; i < size; i++) {
+            for (unsigned int j = 0; j < size; j++) {
+                double s = 0.;
+                for (unsigned int k = 0; k < size; k++)
+                    s += Corr(i, k) * CorrInv(k, j);
+                maxDev = std::max(maxDev, std::fabs(s - (i == j ? 1. : 0.)));
+            }
+        }
+        if (!(maxDev < 1.e-8))
+            throw std::runtime_error("Inversion of the correlation matrix of the correlated observables in " + name + " failed!");
+
+        for (unsigned int i = 0; i < size; i++) {
+            for (unsigned int j = 0; j < size; j++)
+                InvCov(i, j) = CorrInv(i, j) / (err(i) * err(j));
+        }
     }
 }
 
