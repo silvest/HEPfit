@@ -1033,12 +1033,12 @@ gslpp::complex GeneralTHDMcache::B0p_MZ2_mHl2_0_0(const double MZ2, const double
     int NumPar = 2;
     double params[] = {MZ2, mHl2};
 
-    int i = CacheCheck(B0p_MZ2_0_0_mHl2_cache, NumPar, params);
+    int i = CacheCheck(B0p_MZ2_mHl2_0_0_cache, NumPar, params);
     if (i>=0) {
-        return ( B0p_MZ2_0_0_mHl2_cache[NumPar][i] );
+        return ( B0p_MZ2_mHl2_0_0_cache[NumPar][i] );
     } else {
         gslpp::complex newResult = PV.B0p(MZ2, mHl2, 0.0, 0.0);
-        CacheShift(B0p_MZ2_0_0_mHl2_cache, NumPar, params, newResult);
+        CacheShift(B0p_MZ2_mHl2_0_0_cache, NumPar, params, newResult);
         return newResult;
     } 
 }
@@ -1145,12 +1145,12 @@ gslpp::complex GeneralTHDMcache::B0p_MZ2_mHh2_0_0(const double MZ2, const double
     int NumPar = 2;
     double params[] = {MZ2, mHh2};
 
-    int i = CacheCheck(B0p_MZ2_0_0_mHh2_cache, NumPar, params);
+    int i = CacheCheck(B0p_MZ2_mHh2_0_0_cache, NumPar, params);
     if (i>=0) {
-        return ( B0p_MZ2_0_0_mHh2_cache[NumPar][i] );
+        return ( B0p_MZ2_mHh2_0_0_cache[NumPar][i] );
     } else {
         gslpp::complex newResult = PV.B0p(MZ2, mHh2, 0.0, 0.0);
-        CacheShift(B0p_MZ2_0_0_mHh2_cache, NumPar, params, newResult);
+        CacheShift(B0p_MZ2_mHh2_0_0_cache, NumPar, params, newResult);
         return newResult;
     } 
 }
@@ -1487,7 +1487,7 @@ gslpp::complex GeneralTHDMcache::B00_MZ2_0_MW2_mHh2(const double MZ2, const doub
     if (i>=0) {
         return ( B00_MZ2_0_MW2_mHh2_cache[NumPar][i] );
     } else {
-        gslpp::complex newResult = PV.B00(MZ2, MW2, MW2, mHh2);
+        gslpp::complex newResult = PV.B00(MZ2, 0., MW2, mHh2);
         CacheShift(B00_MZ2_0_MW2_mHh2_cache, NumPar, params, newResult);
         return newResult;
     } 
