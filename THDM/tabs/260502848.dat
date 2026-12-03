@@ -1,0 +1,15 @@
+# 2605.02848, Fig. 6 (X->HH). HEPdata link: https://www.hepdata.net/record/ins3151125 (table_doi: 10.17182/hepdata.154245.v1/t28)
+# Supersedes 1806.03548
+# observed 95% exclusion limits on sigBR(pp->H->hh->bbbb); HEPData values in fb, converted to pb
+# mH[GeV] | sig*BR_95% [pb]
+4.000000e+02	8.479000e-02
+5.000000e+02	3.163000e-02
+6.000000e+02	8.830000e-03
+6.500000e+02	8.500000e-03
+7.000000e+02	8.710000e-03
+8.000000e+02	8.000000e-03
+9.000000e+02	4.860000e-03
+1.000000e+03	3.590000e-03
+1.100000e+03	2.910000e-03
+1.200000e+03	4.280000e-03
+1.400000e+03	8.350000e-03

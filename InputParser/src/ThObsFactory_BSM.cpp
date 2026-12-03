@@ -825,6 +825,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_gg_phi2_bb_CMS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_bb_CMS8(SM); };
 
     obsThFactory["Hobs_tt_phi2_tt_CMS13"] = [](const StandardModel& SM) { return new Hobs_tt_phi2_tt_CMS13(SM); };
+    obsThFactory["Hobs_tt_phi2_tt_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_tt_phi2_tt_2_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_bb_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_bb_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_bb_light_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_bb_light_CMS13(SM); };
     obsThFactory["Hobs_bb_phi2_bb_CMS13"] = [](const StandardModel& SM) { return new Hobs_bb_phi2_bb_CMS13(SM); };
@@ -860,6 +861,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_gg_phi2_Zga_llga_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_Zga_llga_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi2_Zga_qqga_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_Zga_qqga_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi2_Zga_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_Zga_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi2_Zga_bbga_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_Zga_bbga_CMS13(SM); };
     obsThFactory["Hobs_gg_phi2_ZZ_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_ZZ_ATLAS8(SM); };
     obsThFactory["Hobs_VV_phi2_ZZ_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_VV_phi2_ZZ_ATLAS8(SM); };
     obsThFactory["Hobs_gg_phi2_ZZ_llllnunu_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_ZZ_llllnunu_ATLAS13(SM); };
@@ -868,6 +870,8 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_VV_phi2_ZZ_llnunuqq_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_VV_phi2_ZZ_llnunuqq_ATLAS13(SM); };
     obsThFactory["Hobs_pp_phi2_ZZ_llqqnunull_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_ZZ_llqqnunull_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_ZZ_qqnunu_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_ZZ_qqnunu_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi2_ZZ_bbtautau_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_ZZ_bbtautau_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi2_ZZ_llll_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_ZZ_llll_CMS13(SM); };
     obsThFactory["Hobs_gg_phi2_WW_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_WW_ATLAS8(SM); };
     obsThFactory["Hobs_VV_phi2_WW_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_VV_phi2_WW_ATLAS8(SM); };
 
@@ -903,6 +907,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbbb_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbbb_ATLAS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbbb_1_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbbb_1_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbbb_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbbb_2_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbgaga_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbgaga_ATLAS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbgaga_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbgaga_CMS13(SM); };
     //obsThFactory["Hobs_pp_phi2_phi1phi1_bbtautau_ATLAS13"] = boost::factory<Hobs_pp_phi2_phi1phi1_bbtautau_ATLAS13*>();
@@ -910,6 +915,8 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbtautau_2_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbtautau_2_ATLAS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbtautau_1_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbtautau_1_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbtautau_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbtautau_2_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbVV_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbVV_CMS13(SM); };
 
     obsThFactory["Hobs_pp_phi2_phi1phi1_4WOr2W2tauOr4tau_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_4WOr2W2tauOr4tau_CMS13(SM); };
@@ -917,11 +924,15 @@ void ThObsFactory::registerBSMObservables()
 
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbZZ_lljj_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbZZ_lljj_CMS13(SM); };
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbZZ_llnunu_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbZZ_llnunu_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi2_phi1phi1_bbZZ_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbZZ_CMS13(SM); };
 
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbWWorbbtautau_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbWWorbbtautau_CMS13(SM); };
 
     obsThFactory["Hobs_pp_phi2_phi1phi1_bbWW_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi2_phi1phi1_bbWW_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi2_phi1phi1_gagaWW_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1phi1_gagaWW_ATLAS13(SM); };
+    obsThFactory["Hobs_gg_phi2_phi1phi1_gagaWW_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1phi1_gagaWW_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi2_phi1phi1_gagatautau_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1phi1_gagatautau_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi2_phi1phi1_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1phi1_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi2_phi1Z_bbZ_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_bbZ_ATLAS8(SM); };
     obsThFactory["Hobs_gg_phi2_phi1Z_bbll_CMS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_bbll_CMS8(SM); };
     obsThFactory["Hobs_gg_phi2_phi1Z_tautauZ_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_tautauZ_ATLAS8(SM); };
@@ -929,6 +940,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_gg_phi2_phi1Z_bbZ_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_bbZ_ATLAS13(SM); };
 
     obsThFactory["Hobs_gg_phi2_phi1Z_tautaull_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_tautaull_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi2_phi1Z_tautaull_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_tautaull_2_CMS13(SM); };
 
     obsThFactory["Hobs_gg_phi2_phi1Z_bbZ_1_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_bbZ_1_CMS13(SM); };
     obsThFactory["Hobs_gg_phi2_phi1Z_bbZ_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi1Z_bbZ_2_CMS13(SM); };
@@ -942,6 +954,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_bb_phi3_bb_CMS8"] = [](const StandardModel& SM) { return new Hobs_bb_phi3_bb_CMS8(SM); };
     obsThFactory["Hobs_gg_phi3_bb_CMS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_bb_CMS8(SM); };
     obsThFactory["Hobs_tt_phi3_tt_CMS13"] = [](const StandardModel& SM) { return new Hobs_tt_phi3_tt_CMS13(SM); };
+    obsThFactory["Hobs_tt_phi3_tt_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_tt_phi3_tt_2_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_bb_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_bb_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_bb_light_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_bb_light_CMS13(SM); };
     obsThFactory["Hobs_bb_phi3_bb_CMS13"] = [](const StandardModel& SM) { return new Hobs_bb_phi3_bb_CMS13(SM); };
@@ -961,6 +974,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_gg_phi3_Zga_llga_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_Zga_llga_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi3_Zga_qqga_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_Zga_qqga_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi3_Zga_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_Zga_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi3_Zga_bbga_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_Zga_bbga_CMS13(SM); };
     obsThFactory["Hobs_gg_phi3_ZZ_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_ZZ_ATLAS8(SM); };
     obsThFactory["Hobs_VV_phi3_ZZ_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_VV_phi3_ZZ_ATLAS8(SM); };
     obsThFactory["Hobs_gg_phi3_ZZ_llllnunu_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_ZZ_llllnunu_ATLAS13(SM); };
@@ -969,6 +983,8 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_VV_phi3_ZZ_llnunuqq_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_VV_phi3_ZZ_llnunuqq_ATLAS13(SM); };
     obsThFactory["Hobs_pp_phi3_ZZ_llqqnunull_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_ZZ_llqqnunull_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_ZZ_qqnunu_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_ZZ_qqnunu_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi3_ZZ_bbtautau_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_ZZ_bbtautau_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi3_ZZ_llll_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_ZZ_llll_CMS13(SM); };
     obsThFactory["Hobs_gg_phi3_WW_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_WW_ATLAS8(SM); };
     obsThFactory["Hobs_VV_phi3_WW_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_VV_phi3_WW_ATLAS8(SM); };
     obsThFactory["Hobs_gg_phi3_WW_enumunu_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_WW_enumunu_ATLAS13(SM); };
@@ -987,6 +1003,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbbb_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbbb_ATLAS13(SM); };
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbbb_1_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbbb_1_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbbb_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbbb_2_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbgaga_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbgaga_ATLAS13(SM); };
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbgaga_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbgaga_CMS13(SM); };
     //obsThFactory["Hobs_pp_phi3_phi1phi1_bbtautau_ATLAS13"] = boost::factory<Hobs_pp_phi3_phi1phi1_bbtautau_ATLAS13*>(); //OLD this has been splitted in two
@@ -995,6 +1012,8 @@ void ThObsFactory::registerBSMObservables()
 
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbtautau_1_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbtautau_1_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbtautau_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbtautau_2_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbVV_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbVV_CMS13(SM); };
 
     obsThFactory["Hobs_pp_phi3_phi1phi1_4WOr2W2tauOr4tau_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_4WOr2W2tauOr4tau_CMS13(SM); };
@@ -1002,11 +1021,15 @@ void ThObsFactory::registerBSMObservables()
 
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbZZ_lljj_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbZZ_lljj_CMS13(SM); };
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbZZ_llnunu_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbZZ_llnunu_CMS13(SM); };
+    obsThFactory["Hobs_pp_phi3_phi1phi1_bbZZ_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbZZ_CMS13(SM); };
 
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbWWorbbtautau_CMS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbWWorbbtautau_CMS13(SM); };
 
     obsThFactory["Hobs_pp_phi3_phi1phi1_bbWW_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_phi3_phi1phi1_bbWW_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi3_phi1phi1_gagaWW_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1phi1_gagaWW_ATLAS13(SM); };
+    obsThFactory["Hobs_gg_phi3_phi1phi1_gagaWW_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1phi1_gagaWW_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi3_phi1phi1_gagatautau_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1phi1_gagatautau_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi3_phi1phi1_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1phi1_ATLAS13(SM); };
 
     obsThFactory["Hobs_gg_phi3_phi1Z_bbZ_ATLAS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1Z_bbZ_ATLAS8(SM); };
     obsThFactory["Hobs_gg_phi3_phi1Z_bbll_CMS8"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1Z_bbll_CMS8(SM); };
@@ -1015,6 +1038,7 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_gg_phi3_phi1Z_bbZ_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1Z_bbZ_ATLAS13(SM); };
 
     obsThFactory["Hobs_gg_phi3_phi1Z_tautaull_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1Z_tautaull_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi3_phi1Z_tautaull_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1Z_tautaull_2_CMS13(SM); };
 
     obsThFactory["Hobs_gg_phi3_phi1Z_bbZ_1_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1Z_bbZ_1_CMS13(SM); };
     obsThFactory["Hobs_gg_phi3_phi1Z_bbZ_2_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi1Z_bbZ_2_CMS13(SM); };
@@ -1036,6 +1060,13 @@ void ThObsFactory::registerBSMObservables()
     obsThFactory["Hobs_bb_phi2_phi3Z_bbZ_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_bb_phi2_phi3Z_bbZ_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi3_phi2Z_WWZ_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi2Z_WWZ_ATLAS13(SM); };
     obsThFactory["Hobs_gg_phi2_phi3Z_WWZ_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi3Z_WWZ_ATLAS13(SM); };
+    obsThFactory["Hobs_gg_phi3_phi2Z_ttZ_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi2Z_ttZ_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi2_phi3Z_ttZ_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi3Z_ttZ_CMS13(SM); };
+    obsThFactory["Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13(SM); };
+    obsThFactory["Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13(SM); };
+    // obsThFactory["Hobs_gg_phi3_phi2phi1_gagabb_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi3_phi2phi1_gagabb_CMS13(SM); };
+    // obsThFactory["Hobs_gg_phi2_phi3phi1_gagabb_CMS13"] = [](const StandardModel& SM) { return new Hobs_gg_phi2_phi3phi1_gagabb_CMS13(SM); };
+    obsThFactory["Hobs_pp_Hpm_phi1W_bbW_ATLAS13"] = [](const StandardModel& SM) { return new Hobs_pp_Hpm_phi1W_bbW_ATLAS13(SM); };
 
     const auto registerGeneralTHDMChargedHiggs = [this](const std::string& name,
             const std::function<ThObservable*(const StandardModel&)>& createGeneralTHDM) {

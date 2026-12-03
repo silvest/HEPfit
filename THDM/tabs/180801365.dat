@@ -1,5 +1,6 @@
 # CMS arXiv:1808.01365, Fig. 5 left
-# observed 95% exclusion limits on sigBR(pp->H->hh->bbtautau)
+# observed 95% exclusion limits on sigBR(pp->H->hh) (spin 0; SM h BRs assumed, no h decay BRs included). HEPdata link: https://www.hepdata.net/record/ins1685235 (table_doi: 10.17182/hepdata.88169.v1/t1)
+# Values digitized from the figure (agree with HEPData within ~1-5%)
 # mH[GeV] | sig*BR_95% [pb]
 900.0	8.11E-02
 910.0	7.64E-02

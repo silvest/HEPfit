@@ -68,6 +68,24 @@ double Hobs_tt_phi3_tt_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_tt_phi3_tt_CMS13;
 }
 
+Hobs_tt_phi2_tt_2_CMS13::Hobs_tt_phi2_tt_2_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_tt_phi2_tt_2_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_tt_phi2_tt_2_CMS13;
+}
+
+Hobs_tt_phi3_tt_2_CMS13::Hobs_tt_phi3_tt_2_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_tt_phi3_tt_2_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_tt_phi3_tt_2_CMS13;
+}
+
 
 
 
@@ -468,6 +486,15 @@ double Hobs_gg_phi2_Zga_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_Zga_CMS13;
 }
 
+Hobs_gg_phi2_Zga_bbga_CMS13::Hobs_gg_phi2_Zga_bbga_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_Zga_bbga_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_Zga_bbga_CMS13;
+}
+
 Hobs_gg_phi2_ZZ_ATLAS8::Hobs_gg_phi2_ZZ_ATLAS8(const StandardModel& SM_i)
 : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
 {}
@@ -540,6 +567,24 @@ Hobs_pp_phi2_ZZ_qqnunu_CMS13::Hobs_pp_phi2_ZZ_qqnunu_CMS13(const StandardModel& 
 double Hobs_pp_phi2_ZZ_qqnunu_CMS13::computeThValue()
 {
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_ZZ_qqnunu_CMS13;
+}
+
+Hobs_gg_phi2_ZZ_bbtautau_CMS13::Hobs_gg_phi2_ZZ_bbtautau_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_ZZ_bbtautau_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_ZZ_bbtautau_CMS13;
+}
+
+Hobs_gg_phi2_ZZ_llll_CMS13::Hobs_gg_phi2_ZZ_llll_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_ZZ_llll_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_ZZ_llll_CMS13;
 }
 
 Hobs_gg_phi2_WW_ATLAS8::Hobs_gg_phi2_WW_ATLAS8(const StandardModel& SM_i)
@@ -884,6 +929,15 @@ double Hobs_pp_phi2_phi1phi1_bbbb_2_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_phi1phi1_bbbb_2_CMS13;
 }
 
+Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13::Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_phi1phi1_bbbb_3_CMS13;
+}
+
 Hobs_pp_phi2_phi1phi1_bbgaga_ATLAS13::Hobs_pp_phi2_phi1phi1_bbgaga_ATLAS13(const StandardModel& SM_i)
 : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
 {}
@@ -955,6 +1009,24 @@ double Hobs_pp_phi2_phi1phi1_bbtautau_2_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_phi1phi1_bbtautau_2_CMS13;
 }
 
+Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13::Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_phi1phi1_bbtautau_3_CMS13;
+}
+
+Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13::Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_phi1phi1_bbtautau_4_CMS13;
+}
+
 Hobs_pp_phi2_phi1phi1_bbVV_CMS13::Hobs_pp_phi2_phi1phi1_bbVV_CMS13(const StandardModel& SM_i)
 : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
 {}
@@ -1017,6 +1089,15 @@ double Hobs_pp_phi2_phi1phi1_bbZZ_llnunu_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_phi1phi1_bbZZ_llnunu_CMS13;
 }
 
+Hobs_pp_phi2_phi1phi1_bbZZ_CMS13::Hobs_pp_phi2_phi1phi1_bbZZ_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi2_phi1phi1_bbZZ_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi2_phi1phi1_bbZZ_CMS13;
+}
+
 
 
 
@@ -1054,6 +1135,33 @@ Hobs_gg_phi2_phi1phi1_gagaWW_ATLAS13::Hobs_gg_phi2_phi1phi1_gagaWW_ATLAS13(const
 double Hobs_gg_phi2_phi1phi1_gagaWW_ATLAS13::computeThValue()
 {
     return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi1phi1_gagaWW_ATLAS13;
+}
+
+Hobs_gg_phi2_phi1phi1_gagaWW_CMS13::Hobs_gg_phi2_phi1phi1_gagaWW_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_phi1phi1_gagaWW_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi1phi1_gagaWW_CMS13;
+}
+
+Hobs_gg_phi2_phi1phi1_gagatautau_CMS13::Hobs_gg_phi2_phi1phi1_gagatautau_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_phi1phi1_gagatautau_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi1phi1_gagatautau_CMS13;
+}
+
+Hobs_gg_phi2_phi1phi1_ATLAS13::Hobs_gg_phi2_phi1phi1_ATLAS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_phi1phi1_ATLAS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi1phi1_ATLAS13;
 }
 
 Hobs_gg_phi2_phi1Z_bbZ_ATLAS8::Hobs_gg_phi2_phi1Z_bbZ_ATLAS8(const StandardModel& SM_i)
@@ -1114,6 +1222,15 @@ Hobs_gg_phi2_phi1Z_tautaull_CMS13::Hobs_gg_phi2_phi1Z_tautaull_CMS13(const Stand
 double Hobs_gg_phi2_phi1Z_tautaull_CMS13::computeThValue()
 {
     return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi1Z_tautaull_CMS13;
+}
+
+Hobs_gg_phi2_phi1Z_tautaull_2_CMS13::Hobs_gg_phi2_phi1Z_tautaull_2_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_phi1Z_tautaull_2_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi1Z_tautaull_2_CMS13;
 }
 
 
@@ -1389,6 +1506,15 @@ double Hobs_gg_phi3_Zga_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_Zga_CMS13;
 }
 
+Hobs_gg_phi3_Zga_bbga_CMS13::Hobs_gg_phi3_Zga_bbga_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_Zga_bbga_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_Zga_bbga_CMS13;
+}
+
 Hobs_gg_phi3_ZZ_ATLAS8::Hobs_gg_phi3_ZZ_ATLAS8(const StandardModel& SM_i)
 : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
 {}
@@ -1461,6 +1587,24 @@ Hobs_pp_phi3_ZZ_qqnunu_CMS13::Hobs_pp_phi3_ZZ_qqnunu_CMS13(const StandardModel& 
 double Hobs_pp_phi3_ZZ_qqnunu_CMS13::computeThValue()
 {
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_ZZ_qqnunu_CMS13;
+}
+
+Hobs_gg_phi3_ZZ_bbtautau_CMS13::Hobs_gg_phi3_ZZ_bbtautau_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_ZZ_bbtautau_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_ZZ_bbtautau_CMS13;
+}
+
+Hobs_gg_phi3_ZZ_llll_CMS13::Hobs_gg_phi3_ZZ_llll_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_ZZ_llll_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_ZZ_llll_CMS13;
 }
 
 Hobs_gg_phi3_WW_ATLAS8::Hobs_gg_phi3_WW_ATLAS8(const StandardModel& SM_i)
@@ -1632,6 +1776,15 @@ double Hobs_pp_phi3_phi1phi1_bbbb_2_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_phi1phi1_bbbb_2_CMS13;
 }
 
+Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13::Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_phi1phi1_bbbb_3_CMS13;
+}
+
 Hobs_pp_phi3_phi1phi1_bbgaga_ATLAS13::Hobs_pp_phi3_phi1phi1_bbgaga_ATLAS13(const StandardModel& SM_i)
 : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
 {}
@@ -1703,6 +1856,24 @@ double Hobs_pp_phi3_phi1phi1_bbtautau_2_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_phi1phi1_bbtautau_2_CMS13;
 }
 
+Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13::Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_phi1phi1_bbtautau_3_CMS13;
+}
+
+Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13::Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_phi1phi1_bbtautau_4_CMS13;
+}
+
 Hobs_pp_phi3_phi1phi1_bbVV_CMS13::Hobs_pp_phi3_phi1phi1_bbVV_CMS13(const StandardModel& SM_i)
 : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
 {}
@@ -1769,6 +1940,15 @@ double Hobs_pp_phi3_phi1phi1_bbZZ_llnunu_CMS13::computeThValue()
     return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_phi1phi1_bbZZ_llnunu_CMS13;
 }
 
+Hobs_pp_phi3_phi1phi1_bbZZ_CMS13::Hobs_pp_phi3_phi1phi1_bbZZ_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_phi3_phi1phi1_bbZZ_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_phi3_phi1phi1_bbZZ_CMS13;
+}
+
 
 
 
@@ -1811,6 +1991,33 @@ Hobs_gg_phi3_phi1phi1_gagaWW_ATLAS13::Hobs_gg_phi3_phi1phi1_gagaWW_ATLAS13(const
 double Hobs_gg_phi3_phi1phi1_gagaWW_ATLAS13::computeThValue()
 {
     return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi1phi1_gagaWW_ATLAS13;
+}
+
+Hobs_gg_phi3_phi1phi1_gagaWW_CMS13::Hobs_gg_phi3_phi1phi1_gagaWW_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_phi1phi1_gagaWW_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi1phi1_gagaWW_CMS13;
+}
+
+Hobs_gg_phi3_phi1phi1_gagatautau_CMS13::Hobs_gg_phi3_phi1phi1_gagatautau_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_phi1phi1_gagatautau_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi1phi1_gagatautau_CMS13;
+}
+
+Hobs_gg_phi3_phi1phi1_ATLAS13::Hobs_gg_phi3_phi1phi1_ATLAS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_phi1phi1_ATLAS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi1phi1_ATLAS13;
 }
 
 Hobs_gg_phi3_phi1Z_bbZ_ATLAS8::Hobs_gg_phi3_phi1Z_bbZ_ATLAS8(const StandardModel& SM_i)
@@ -1869,6 +2076,15 @@ Hobs_gg_phi3_phi1Z_tautaull_CMS13::Hobs_gg_phi3_phi1Z_tautaull_CMS13(const Stand
 double Hobs_gg_phi3_phi1Z_tautaull_CMS13::computeThValue()
 {
     return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi1Z_tautaull_CMS13;
+}
+
+Hobs_gg_phi3_phi1Z_tautaull_2_CMS13::Hobs_gg_phi3_phi1Z_tautaull_2_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_phi1Z_tautaull_2_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi1Z_tautaull_2_CMS13;
 }
 
 
@@ -2040,6 +2256,70 @@ Hobs_gg_phi2_phi3Z_WWZ_ATLAS13::Hobs_gg_phi2_phi3Z_WWZ_ATLAS13(const StandardMod
 double Hobs_gg_phi2_phi3Z_WWZ_ATLAS13::computeThValue()
 {
     return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi3Z_WWZ_ATLAS13;
+}
+
+Hobs_gg_phi3_phi2Z_ttZ_CMS13::Hobs_gg_phi3_phi2Z_ttZ_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_phi2Z_ttZ_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi2Z_ttZ_CMS13;
+}
+
+Hobs_gg_phi2_phi3Z_ttZ_CMS13::Hobs_gg_phi2_phi3Z_ttZ_CMS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_phi3Z_ttZ_CMS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi3Z_ttZ_CMS13;
+}
+
+Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13::Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi2Z_ZZZ_ATLAS13;
+}
+
+Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13::Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi3Z_ZZZ_ATLAS13;
+}
+
+//Commented out in late 2026: CMS 2508.11494 (X -> Y h -> gamma gamma b b) needs CP violation, which GeneralTHDM does not implement (observable would be identically 0)
+// Hobs_gg_phi3_phi2phi1_gagabb_CMS13::Hobs_gg_phi3_phi2phi1_gagabb_CMS13(const StandardModel& SM_i)
+// : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+// {}
+
+// double Hobs_gg_phi3_phi2phi1_gagabb_CMS13::computeThValue()
+// {
+    // return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi3_phi2phi1_gagabb_CMS13;
+// }
+
+// Hobs_gg_phi2_phi3phi1_gagabb_CMS13::Hobs_gg_phi2_phi3phi1_gagabb_CMS13(const StandardModel& SM_i)
+// : ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+// {}
+
+// double Hobs_gg_phi2_phi3phi1_gagabb_CMS13::computeThValue()
+// {
+    // return myGTHDM.getMyGTHDMCache()->THoEX_gg_phi2_phi3phi1_gagabb_CMS13;
+// }
+
+Hobs_pp_Hpm_phi1W_bbW_ATLAS13::Hobs_pp_Hpm_phi1W_bbW_ATLAS13(const StandardModel& SM_i)
+: ThObservable(SM_i),myGTHDM(static_cast<const GeneralTHDM&> (SM_i))
+{}
+
+double Hobs_pp_Hpm_phi1W_bbW_ATLAS13::computeThValue()
+{
+    return myGTHDM.getMyGTHDMCache()->THoEX_pp_Hpm_phi1W_bbW_ATLAS13;
 }
 
 

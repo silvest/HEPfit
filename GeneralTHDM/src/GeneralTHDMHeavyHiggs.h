@@ -149,6 +149,48 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+/**
+ * @class Hobs_tt_phi2_tt_2_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2608.10148, scalar hypothesis, 4% width) for the cross section times branching ratio of the process @f$pp\to t\bar t\phi_{2}\to t\bar t t\bar t@f$.
+ */
+class Hobs_tt_phi2_tt_2_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_tt_phi2_tt_2_CMS13 constructor.
+     */
+    Hobs_tt_phi2_tt_2_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{pp\to t\bar t\phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to t\bar t)]_{\text{theo}} / [\sigma_{pp\to t\bar t\phi_{2}}\cdot BR(\phi_{2}\to t\bar t)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_tt_phi3_tt_2_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2608.10148, pseudoscalar hypothesis, 4% width) for the cross section times branching ratio of the process @f$pp\to t\bar t\phi_{3}\to t\bar t t\bar t@f$.
+ */
+class Hobs_tt_phi3_tt_2_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_tt_phi3_tt_2_CMS13 constructor.
+     */
+    Hobs_tt_phi3_tt_2_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{pp\to t\bar t\phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to t\bar t)]_{\text{theo}} / [\sigma_{pp\to t\bar t\phi_{3}}\cdot BR(\phi_{3}\to t\bar t)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 
 
 
@@ -972,6 +1014,27 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+/**
+ * @class Hobs_gg_phi2_Zga_bbga_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2511.14583) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to Z\gamma@f$ from the @f$Z\to b\bar b@f$ (boosted) final state, narrow width.
+ */
+class Hobs_gg_phi2_Zga_bbga_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi2_Zga_bbga_CMS13 constructor.
+     */
+    Hobs_gg_phi2_Zga_bbga_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to Z\gamma)]_{\text{theo}} / [\sigma_{gg\to \phi_{2}}\cdot BR(\phi_{2}\to Z\gamma)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 
 
 /**
@@ -1136,6 +1199,48 @@ public:
      * @brief Hobs_pp_phi2_ZZ_qqnunu_CMS13 constructor.
      */
     Hobs_pp_phi2_ZZ_qqnunu_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to \phi_{2}}\cdot BR(\phi_{2}\to ZZ)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_ZZ_bbtautau_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2607.01589) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to ZZ@f$ from the @f$ZZ\to b\bar b\tau\tau@f$ final state.
+ */
+class Hobs_gg_phi2_ZZ_bbtautau_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi2_ZZ_bbtautau_CMS13 constructor.
+     */
+    Hobs_gg_phi2_ZZ_bbtautau_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to \phi_{2}}\cdot BR(\phi_{2}\to ZZ)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_ZZ_llll_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2605.26462, narrow width) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to ZZ@f$ from the @f$ZZ\to 4\ell@f$ final state.
+ */
+class Hobs_gg_phi2_ZZ_llll_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi2_ZZ_llll_CMS13 constructor.
+     */
+    Hobs_gg_phi2_ZZ_llll_CMS13(const StandardModel& SM_i);
 
     /**
      * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to \phi_{2}}\cdot BR(\phi_{2}\to ZZ)]_{\text{CMS,95\%}}@f$
@@ -1857,6 +1962,28 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+
+/**
+ * @class Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2605.02848) for the cross section times branching ratio of the process @f$pp\to \phi_{2}\to \phi_{1}\phi_{1}\to b\bar b b\bar b@f$.
+ */
+class Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13 constructor.
+     */
+    Hobs_pp_phi2_phi1phi1_bbbb_3_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{pp\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to \phi_{1}\phi_{1}\to b\bar b b\bar b)]_{\text{theo}} / [\sigma_{pp\to \phi_{2}}\cdot BR(\phi_{2}\to \phi_{1}\phi_{1}\to b\bar b b\bar b)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 /**
  * @class Hobs_pp_phi2_phi1phi1_bbgaga_ATLAS13
  * @ingroup GeneralTHDM
@@ -2018,6 +2145,48 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+/**
+ * @class Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (CMS-PAS-B2G-24-011) for the cross section times branching ratio of the process @f$pp\to \phi_{2}\to \phi_{1}\phi_{1}\to b\bar b \tau \tau@f$.
+ */
+class Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief
+     */
+    Hobs_pp_phi2_phi1phi1_bbtautau_3_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2601.20011) for the cross section times branching ratio of the process @f$pp\to \phi_{2}\to \phi_{1}\phi_{1}\to b\bar b \tau \tau@f$.
+ */
+class Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief
+     */
+    Hobs_pp_phi2_phi1phi1_bbtautau_4_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 
 /**
  * @class Hobs_pp_phi2_phi1phi1_bbVV_CMS13
@@ -2142,6 +2311,27 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+/**
+ * @class Hobs_pp_phi2_phi1phi1_bbZZ_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2602.18223) for the cross section times branching ratio of the process @f$pp\to \phi_{2}\to \phi_{1}\phi_{1}@f$ from the @f$b\bar b ZZ@f$ final state (SM @f$\phi_1\to b\bar b, ZZ@f$ branching ratios assumed, rescaled by the model ones).
+ */
+class Hobs_pp_phi2_phi1phi1_bbZZ_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_pp_phi2_phi1phi1_bbZZ_CMS13 constructor.
+     */
+    Hobs_pp_phi2_phi1phi1_bbZZ_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{pp\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to \phi_{1}\phi_{1})\cdot \frac{BR(\phi_1\to b\bar b)BR(\phi_1\to ZZ)}{BR^{\text{SM}}(h\to b\bar b)BR^{\text{SM}}(h\to ZZ)}]_{\text{theo}} / [\sigma_{pp\to \phi_{2}}\cdot BR(\phi_{2}\to hh)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 
 
 
@@ -2199,7 +2389,7 @@ private:
 /**
  * @class Hobs_gg_phi2_phi1phi1_gagaWW_ATLAS13
  * @ingroup GeneralTHDM
- * @brief Ratio of the prediction and CMS upper limit for the cross section times branching ratio of the process @f$pp\to \phi_{2}\to \phi_{1}\phi_{1}\to b\bar b \tau \tau@f$.
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:1807.08567) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to \phi_{1}\phi_{1}\to \gamma\gamma WW@f$.
  */
 class Hobs_gg_phi2_phi1phi1_gagaWW_ATLAS13: public ThObservable {
 public:
@@ -2211,6 +2401,69 @@ public:
 
     /**
      * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_phi1phi1_gagaWW_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (CMS-PAS-B2G-24-010) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to \phi_{1}\phi_{1}@f$ (SM @f$\phi_1\to \gamma\gamma, WW@f$ branching ratios assumed, rescaled by the model ones).
+ */
+class Hobs_gg_phi2_phi1phi1_gagaWW_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief
+     */
+    Hobs_gg_phi2_phi1phi1_gagaWW_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_phi1phi1_gagatautau_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2506.23012) for the cross section times branching ratio of the process @f$gg\to \phi_2\to \phi_{1}\phi_{1}@f$ (SM @f$\phi_1\to \gamma\gamma, \tau\tau@f$ branching ratios assumed, rescaled by the model ones; Included in late 2026).
+ */
+class Hobs_gg_phi2_phi1phi1_gagatautau_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi2_phi1phi1_gagatautau_CMS13 constructor.
+     */
+    Hobs_gg_phi2_phi1phi1_gagatautau_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_2}\cdot BR^{\text{GTHDM}}(\phi_2\to \phi_1\phi_1)\cdot \frac{BR^{\text{GTHDM}}(\phi_1\to \gamma\gamma)BR^{\text{GTHDM}}(\phi_1\to \tau\tau)}{BR^{\text{SM}}(h\to \gamma\gamma)BR^{\text{SM}}(h\to \tau\tau)}]_{\text{theo}} / [\sigma_{gg\to X}\cdot BR(X\to hh)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_phi1phi1_ATLAS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:2311.15956, combination of the @f$bbbb@f$, @f$bb\tau\tau@f$ and @f$bb\gamma\gamma@f$ searches) for the cross section times branching ratio of the process @f$gg\to \phi_2\to \phi_{1}\phi_{1}@f$ (SM @f$\phi_1@f$ branching ratios assumed; Included in late 2026).
+ */
+class Hobs_gg_phi2_phi1phi1_ATLAS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi2_phi1phi1_ATLAS13 constructor.
+     */
+    Hobs_gg_phi2_phi1phi1_ATLAS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_2}\cdot BR^{\text{GTHDM}}(\phi_2\to \phi_1\phi_1)]_{\text{theo}} / [\sigma_{gg\to X}\cdot BR(X\to hh)]_{\text{ATLAS,95\%}}@f$
      */
     double computeThValue();
 private:
@@ -2347,6 +2600,27 @@ public:
 
     /**
      * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_phi1Z_tautaull_2_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2501.14825) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to \phi_{1}Z@f$ from the @f$\phi_1\to\tau\tau, Z\to\ell\ell@f$ final state (SM @f$\phi_1\to\tau\tau@f$ branching ratio assumed, rescaled by the model one).
+ */
+class Hobs_gg_phi2_phi1Z_tautaull_2_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi2_phi1Z_tautaull_2_CMS13 constructor.
+     */
+    Hobs_gg_phi2_phi1Z_tautaull_2_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to \phi_{1}Z)\cdot BR(\phi_1\to\tau\tau)/BR^{\text{SM}}(h\to\tau\tau)]_{\text{theo}} / [\sigma_{gg\to \phi_{2}}\cdot BR(\phi_{2}\to hZ)]_{\text{CMS,95\%}}@f$
      */
     double computeThValue();
 private:
@@ -2974,6 +3248,27 @@ private:
 };
 
 /**
+ * @class Hobs_gg_phi3_Zga_bbga_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2511.14583) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to Z\gamma@f$ from the @f$Z\to b\bar b@f$ (boosted) final state, narrow width.
+ */
+class Hobs_gg_phi3_Zga_bbga_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi3_Zga_bbga_CMS13 constructor.
+     */
+    Hobs_gg_phi3_Zga_bbga_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to Z\gamma)]_{\text{theo}} / [\sigma_{gg\to \phi_{3}}\cdot BR(\phi_{3}\to Z\gamma)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
  * @class Hobs_gg_phi3_ZZ_ATLAS8
  * @ingroup GeneralTHDM
  * @brief Ratio of the prediction and ATLAS upper limit for the cross section times branching ratio of the process @f$gg \to \phi_{3}\to ZZ@f$.
@@ -3135,6 +3430,48 @@ public:
      * @brief Hobs_pp_phi3_ZZ_qqnunu_CMS13 constructor.
      */
     Hobs_pp_phi3_ZZ_qqnunu_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to \phi_{3}}\cdot BR(\phi_{3}\to ZZ)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi3_ZZ_bbtautau_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2607.01589) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to ZZ@f$ from the @f$ZZ\to b\bar b\tau\tau@f$ final state.
+ */
+class Hobs_gg_phi3_ZZ_bbtautau_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi3_ZZ_bbtautau_CMS13 constructor.
+     */
+    Hobs_gg_phi3_ZZ_bbtautau_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to \phi_{3}}\cdot BR(\phi_{3}\to ZZ)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi3_ZZ_llll_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2605.26462, narrow width) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to ZZ@f$ from the @f$ZZ\to 4\ell@f$ final state.
+ */
+class Hobs_gg_phi3_ZZ_llll_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi3_ZZ_llll_CMS13 constructor.
+     */
+    Hobs_gg_phi3_ZZ_llll_CMS13(const StandardModel& SM_i);
 
     /**
      * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to \phi_{3}}\cdot BR(\phi_{3}\to ZZ)]_{\text{CMS,95\%}}@f$
@@ -3527,6 +3864,28 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+
+/**
+ * @class Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2605.02848) for the cross section times branching ratio of the process @f$pp\to \phi_{3}\to \phi_{1}\phi_{1}\to b\bar b b\bar b@f$.
+ */
+class Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13 constructor.
+     */
+    Hobs_pp_phi3_phi1phi1_bbbb_3_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{pp\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to \phi_{1}\phi_{1}\to b\bar b b\bar b)]_{\text{theo}} / [\sigma_{pp\to \phi_{3}}\cdot BR(\phi_{3}\to \phi_{1}\phi_{1}\to b\bar b b\bar b)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 /**
  * @class Hobs_pp_phi3_phi1phi1_bbgaga_ATLAS13
  * @ingroup GeneralTHDM
@@ -3689,6 +4048,48 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+/**
+ * @class Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (CMS-PAS-B2G-24-011) for the cross section times branching ratio of the process @f$pp\to \phi_{3}\to \to b\bar b \tau \tau@f$.
+ */
+class Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief
+     */
+    Hobs_pp_phi3_phi1phi1_bbtautau_3_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2601.20011) for the cross section times branching ratio of the process @f$pp\to \phi_{3}\to \to b\bar b \tau \tau@f$.
+ */
+class Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief
+     */
+    Hobs_pp_phi3_phi1phi1_bbtautau_4_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 
 /**
  * @class Hobs_pp_phi3_phi1phi1_bbVV_CMS13
@@ -3818,6 +4219,27 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+/**
+ * @class Hobs_pp_phi3_phi1phi1_bbZZ_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2602.18223) for the cross section times branching ratio of the process @f$pp\to \phi_{3}\to \phi_{1}\phi_{1}@f$ from the @f$b\bar b ZZ@f$ final state (SM @f$\phi_1\to b\bar b, ZZ@f$ branching ratios assumed, rescaled by the model ones).
+ */
+class Hobs_pp_phi3_phi1phi1_bbZZ_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_pp_phi3_phi1phi1_bbZZ_CMS13 constructor.
+     */
+    Hobs_pp_phi3_phi1phi1_bbZZ_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{pp\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to \phi_{1}\phi_{1})\cdot \frac{BR(\phi_1\to b\bar b)BR(\phi_1\to ZZ)}{BR^{\text{SM}}(h\to b\bar b)BR^{\text{SM}}(h\to ZZ)}]_{\text{theo}} / [\sigma_{pp\to \phi_{3}}\cdot BR(\phi_{3}\to hh)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 
 
 
@@ -3877,7 +4299,7 @@ private:
 /**
  * @class Hobs_gg_phi3_phi1phi1_gagaWW_ATLAS13
  * @ingroup GeneralTHDM
- * @brief Ratio of the prediction and CMS upper limit for the cross section times branching ratio of the process @f$pp\to \phi_{3}\to \phi_{1}\phi_{1}\to b\bar b \tau \tau@f$.
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:1807.08567) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to \phi_{1}\phi_{1}\to \gamma\gamma WW@f$.
  */
 class Hobs_gg_phi3_phi1phi1_gagaWW_ATLAS13: public ThObservable {
 public:
@@ -3889,6 +4311,69 @@ public:
 
     /**
      * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi3_phi1phi1_gagaWW_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (CMS-PAS-B2G-24-010) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to \phi_{1}\phi_{1}@f$ (SM @f$\phi_1\to \gamma\gamma, WW@f$ branching ratios assumed, rescaled by the model ones).
+ */
+class Hobs_gg_phi3_phi1phi1_gagaWW_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief
+     */
+    Hobs_gg_phi3_phi1phi1_gagaWW_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi3_phi1phi1_gagatautau_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2506.23012) for the cross section times branching ratio of the process @f$gg\to \phi_3\to \phi_{1}\phi_{1}@f$ (SM @f$\phi_1\to \gamma\gamma, \tau\tau@f$ branching ratios assumed, rescaled by the model ones; Included in late 2026).
+ */
+class Hobs_gg_phi3_phi1phi1_gagatautau_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi3_phi1phi1_gagatautau_CMS13 constructor.
+     */
+    Hobs_gg_phi3_phi1phi1_gagatautau_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_3}\cdot BR^{\text{GTHDM}}(\phi_3\to \phi_1\phi_1)\cdot \frac{BR^{\text{GTHDM}}(\phi_1\to \gamma\gamma)BR^{\text{GTHDM}}(\phi_1\to \tau\tau)}{BR^{\text{SM}}(h\to \gamma\gamma)BR^{\text{SM}}(h\to \tau\tau)}]_{\text{theo}} / [\sigma_{gg\to X}\cdot BR(X\to hh)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi3_phi1phi1_ATLAS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:2311.15956, combination of the @f$bbbb@f$, @f$bb\tau\tau@f$ and @f$bb\gamma\gamma@f$ searches) for the cross section times branching ratio of the process @f$gg\to \phi_3\to \phi_{1}\phi_{1}@f$ (SM @f$\phi_1@f$ branching ratios assumed; Included in late 2026).
+ */
+class Hobs_gg_phi3_phi1phi1_ATLAS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi3_phi1phi1_ATLAS13 constructor.
+     */
+    Hobs_gg_phi3_phi1phi1_ATLAS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_3}\cdot BR^{\text{GTHDM}}(\phi_3\to \phi_1\phi_1)]_{\text{theo}} / [\sigma_{gg\to X}\cdot BR(X\to hh)]_{\text{ATLAS,95\%}}@f$
      */
     double computeThValue();
 private:
@@ -4023,6 +4508,27 @@ public:
 
     /**
      * @return
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi3_phi1Z_tautaull_2_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2501.14825) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to \phi_{1}Z@f$ from the @f$\phi_1\to\tau\tau, Z\to\ell\ell@f$ final state (SM @f$\phi_1\to\tau\tau@f$ branching ratio assumed, rescaled by the model one).
+ */
+class Hobs_gg_phi3_phi1Z_tautaull_2_CMS13: public ThObservable {
+public:
+
+    /**
+     * @brief Hobs_gg_phi3_phi1Z_tautaull_2_CMS13 constructor.
+     */
+    Hobs_gg_phi3_phi1Z_tautaull_2_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to \phi_{1}Z)\cdot BR(\phi_1\to\tau\tau)/BR^{\text{SM}}(h\to\tau\tau)]_{\text{theo}} / [\sigma_{gg\to \phi_{3}}\cdot BR(\phi_{3}\to hZ)]_{\text{CMS,95\%}}@f$
      */
     double computeThValue();
 private:
@@ -4457,6 +4963,147 @@ private:
     const GeneralTHDM& myGTHDM;
 };
 
+/**
+ * @class Hobs_gg_phi3_phi2Z_ttZ_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2412.00570) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to \phi_{2}Z\to t\bar t Z@f$.
+ */
+class Hobs_gg_phi3_phi2Z_ttZ_CMS13: public ThObservable {
+public:
+    /**
+     * @brief Hobs_gg_phi3_phi2Z_ttZ_CMS13 constructor.
+     */
+    Hobs_gg_phi3_phi2Z_ttZ_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to \phi_{2}Z)\cdot BR^{\text{GTHDM}}(\phi_{2}\to t\bar t)]_{\text{theo}} / [\sigma_{gg\to A}\cdot BR(A\to HZ)\cdot BR(H\to t\bar t)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_phi3Z_ttZ_CMS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and CMS upper limit (arXiv:2412.00570) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to \phi_{3}Z\to t\bar t Z@f$.
+ */
+class Hobs_gg_phi2_phi3Z_ttZ_CMS13: public ThObservable {
+public:
+    /**
+     * @brief Hobs_gg_phi2_phi3Z_ttZ_CMS13 constructor.
+     */
+    Hobs_gg_phi2_phi3Z_ttZ_CMS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to \phi_{3}Z)\cdot BR^{\text{GTHDM}}(\phi_{3}\to t\bar t)]_{\text{theo}} / [\sigma_{gg\to A}\cdot BR(A\to HZ)\cdot BR(H\to t\bar t)]_{\text{CMS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:2401.04742) for the cross section times branching ratio of the process @f$gg\to \phi_{3}\to \phi_{2}Z\to ZZ Z@f$ (Included in late 2026).
+ */
+class Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13: public ThObservable {
+public:
+    /**
+     * @brief Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13 constructor.
+     */
+    Hobs_gg_phi3_phi2Z_ZZZ_ATLAS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{3}}\cdot BR^{\text{GTHDM}}(\phi_{3}\to \phi_{2}Z)\cdot BR^{\text{GTHDM}}(\phi_{2}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to A}\cdot BR(A\to HZ)\cdot BR(H\to ZZ)]_{\text{ATLAS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+/**
+ * @class Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:2401.04742) for the cross section times branching ratio of the process @f$gg\to \phi_{2}\to \phi_{3}Z\to ZZ Z@f$ (Included in late 2026).
+ */
+class Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13: public ThObservable {
+public:
+    /**
+     * @brief Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13 constructor.
+     */
+    Hobs_gg_phi2_phi3Z_ZZZ_ATLAS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_{2}}\cdot BR^{\text{GTHDM}}(\phi_{2}\to \phi_{3}Z)\cdot BR^{\text{GTHDM}}(\phi_{3}\to ZZ)]_{\text{theo}} / [\sigma_{gg\to A}\cdot BR(A\to HZ)\cdot BR(H\to ZZ)]_{\text{ATLAS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
+//Commented out in late 2026: CMS 2508.11494 (X -> Y h -> gamma gamma b b) needs CP violation, which GeneralTHDM does not implement (observable would be identically 0)
+// /**
+ // * @class Hobs_gg_phi3_phi2phi1_gagabb_CMS13
+ // * @ingroup GeneralTHDM
+ // * @brief Ratio of the prediction and CMS upper limit (arXiv:2508.11494) for the cross section times branching ratio of the process @f$gg\to \phi_3\to \phi_2\phi_{1}\to \gamma\gamma b\bar b@f$ (Included in late 2026).
+ // */
+// class Hobs_gg_phi3_phi2phi1_gagabb_CMS13: public ThObservable {
+// public:
+    // /**
+     // * @brief Hobs_gg_phi3_phi2phi1_gagabb_CMS13 constructor.
+     // */
+    // Hobs_gg_phi3_phi2phi1_gagabb_CMS13(const StandardModel& SM_i);
+
+    // /**
+     // * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_3}\cdot BR^{\text{GTHDM}}(\phi_3\to \phi_{1}\phi_2)\cdot BR^{\text{GTHDM}}(\phi_2\to \gamma\gamma)\cdot BR^{\text{GTHDM}}(\phi_{1}\to b\bar b)]_{\text{theo}} / [\sigma_{gg\to X}\cdot BR(X\to Y h)\cdot BR(Y\to \gamma\gamma)\cdot BR(h\to b\bar b)]_{\text{CMS,95\%}}@f$
+     // */
+    // double computeThValue();
+// private:
+    // const GeneralTHDM& myGTHDM;
+// };
+
+// /**
+ // * @class Hobs_gg_phi2_phi3phi1_gagabb_CMS13
+ // * @ingroup GeneralTHDM
+ // * @brief Ratio of the prediction and CMS upper limit (arXiv:2508.11494) for the cross section times branching ratio of the process @f$gg\to \phi_2\to \phi_3\phi_{1}\to \gamma\gamma b\bar b@f$ (Included in late 2026).
+ // */
+// class Hobs_gg_phi2_phi3phi1_gagabb_CMS13: public ThObservable {
+// public:
+    // /**
+     // * @brief Hobs_gg_phi2_phi3phi1_gagabb_CMS13 constructor.
+     // */
+    // Hobs_gg_phi2_phi3phi1_gagabb_CMS13(const StandardModel& SM_i);
+
+    // /**
+     // * @return @f$[\sigma^{\text{GTHDM}}_{gg\to \phi_2}\cdot BR^{\text{GTHDM}}(\phi_2\to \phi_{1}\phi_3)\cdot BR^{\text{GTHDM}}(\phi_3\to \gamma\gamma)\cdot BR^{\text{GTHDM}}(\phi_{1}\to b\bar b)]_{\text{theo}} / [\sigma_{gg\to X}\cdot BR(X\to Y h)\cdot BR(Y\to \gamma\gamma)\cdot BR(h\to b\bar b)]_{\text{CMS,95\%}}@f$
+     // */
+    // double computeThValue();
+// private:
+    // const GeneralTHDM& myGTHDM;
+// };
+
+/**
+ * @class Hobs_pp_Hpm_phi1W_bbW_ATLAS13
+ * @ingroup GeneralTHDM
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:2411.03969) for the cross section times branching ratio of the process @f$pp\to tbH^\pm\to tbW^\pm\phi_1\to tbW^\pm b\bar b@f$.
+ */
+class Hobs_pp_Hpm_phi1W_bbW_ATLAS13: public ThObservable {
+public:
+    /**
+     * @brief Hobs_pp_Hpm_phi1W_bbW_ATLAS13 constructor.
+     */
+    Hobs_pp_Hpm_phi1W_bbW_ATLAS13(const StandardModel& SM_i);
+
+    /**
+     * @return @f$[\sigma^{\text{GTHDM}}_{pp\to tbH^\pm}\cdot BR^{\text{GTHDM}}(H^\pm\to W^\pm\phi_1)\cdot BR^{\text{GTHDM}}(\phi_1\to b\bar b)]_{\text{theo}} / [\sigma_{pp\to tbH^\pm}\cdot BR(H^\pm\to W^\pm h)\cdot BR(h\to b\bar b)]_{\text{ATLAS,95\%}}@f$
+     */
+    double computeThValue();
+private:
+    const GeneralTHDM& myGTHDM;
+};
+
 
 /**
  * @class Hobs_pp_Hp_taunu_CMS8_GTHDM
@@ -4482,7 +5129,7 @@ private:
 /**
  * @class Hobs_pp_Hpm_taunu_ATLAS13_GTHDM
  * @ingroup GeneralTHDM
- * @brief Ratio of the prediction and CMS upper limit for the cross section times branching ratio of the process @f$pp\to \phi_{3}\to AZ\to \tau\tau\ell\ell@f$.
+ * @brief Ratio of the prediction and ATLAS upper limit (arXiv:2412.17584) for the cross section times branching ratio of the process @f$pp\to tbH^\pm\to tb\tau\nu@f$.
  */
 class Hobs_pp_Hpm_taunu_ATLAS13_GTHDM: public ThObservable {
 public:

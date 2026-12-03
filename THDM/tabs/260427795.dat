@@ -1,0 +1,18 @@
+# CMS arXiv:2604.27795 (CMS-B2G-23-003), JHEP 09 (2026) 182, Fig. 6, 138fb^-1, 13TeV. HEPdata link: https://www.hepdata.net/record/ins3150957 (table 'Fig. 6 Limits on $\mathrm{H}^\pm$', block Observed, table_doi: 10.17182/hepdata.167415.v2/t5; v1 identical)
+# observed 95% exclusion limits on BR(t -> H+ b) assuming BR(H+ -> c s) = 100% (i.e. on BR(t -> H+ b)*BR(H+ -> c s)); HEPData values in %, converted to fractions
+# Supersedes CMS-HIG-18-021 (arXiv:2005.08900, 2016 data, 80-160 GeV)
+# mH+[GeV] | BR*BR_95%
+40	0.001786
+50	0.00211
+60	0.003347
+70	0.006347
+80	0.01117
+90	0.006067
+100	0.001808
+110	0.001986
+120	0.00239
+130	0.002088
+140	0.0008863
+150	0.0007252
+155	0.0009231
+160	0.00133

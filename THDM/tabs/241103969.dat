@@ -1,0 +1,21 @@
+# ATLAS arXiv:2411.03969, Fig. 15 (observed; resolved analysis for mHp<=900 GeV, merged analysis above, as in the paper), 140fb^-1, 13TeV. HEPdata link: https://www.hepdata.net/record/ins2846106 (tables 'Limit resolved category' t1 and 'Limit merged category' t2)
+# HEPData rounds to 1e-3 pb; values here read from the vector paths of the official fig_15.pdf (ATLAS HMBS-2024-45), they agree with HEPData within that rounding
+# observed 95% exclusion limits on sig(pp->tbHpm)*BR(Hpm->W h125)*BR(h125->bb)
+# mHp[GeV] | sig*BR_95% [pb]
+2.500000e+02	2.7686e+00
+3.000000e+02	1.8586e+00
+3.500000e+02	8.2185e-01
+4.000000e+02	5.3384e-01
+5.000000e+02	2.0399e-01
+6.000000e+02	1.4833e-01
+7.000000e+02	7.2808e-02
+8.000000e+02	5.1189e-02
+9.000000e+02	4.4948e-02
+1.000000e+03	1.7000e-02
+1.200000e+03	8.5677e-03
+1.400000e+03	6.5479e-03
+1.600000e+03	5.0874e-03
+1.800000e+03	2.7452e-03
+2.000000e+03	2.8448e-03
+2.500000e+03	1.4328e-03
+3.000000e+03	1.1811e-03

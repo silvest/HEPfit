@@ -1170,6 +1170,7 @@ private:
  * @class Hobs_t_Hpb_csb_CMS13
  * @ingroup GeneralTHDM
  * @brief Ratio of the prediction and CMS upper limit for the branching ratio of the process @f$t\to H^{+} b\to c \bar{s} b@f$.
+ * (arXiv:2604.27795; updated in late 2026, previously CMS-HIG-18-021)
  */
 class Hobs_t_Hpb_csb_CMS13: public ThObservable {
 public:

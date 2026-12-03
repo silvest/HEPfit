@@ -97,7 +97,8 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         ATLAS13_gg_phi_VV_llqq(95, 2, 0.),
         ATLAS13_VV_phi_VV_llqq(95, 2, 0.),
         //ATLAS13_tt_phi_tt(61, 2, 0.),             //OLD before mid 2022
-        ATLAS13_tt_phi_tt(13, 2, 0.),               //Updated in mid 2022
+        //ATLAS13_tt_phi_tt(13, 2, 0.),             //OLD before late 2026
+        ATLAS13_tt_phi_tt(7, 2, 0.),                //Updated in late 2026
         ATLAS13_bb_phi_tt(61, 2, 0.),
         //ATLAS13_gg_phi_tautau(206, 2, 0.),        //OLD before mid 2022
         ATLAS13_gg_phi_tautau(47, 2, 0.),           //Updated in mid 2022
@@ -129,6 +130,7 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         ATLAS13_pp_phi_phi1phi1_bbtautau_2(41, 2, 0.),  //Updated in mid 2022
         ATLAS13_pp_phi_phi1phi1_bbWW(51, 2, 0.),
         ATLAS13_gg_phi_phi1phi1_gagaWW(25, 2, 0.),
+        ATLAS13_gg_phi_phi1phi1(41, 2, 0.), //Included in late 2026
         ATLAS13_gg_phi_phi1Z_bbZ(45, 2, 0.),
         ATLAS13_bb_phi_phi1Z_bbZ(45, 2, 0.),
         //ATLAS13_gg_phii_phijZ_bbZ(3364, 3, 0.),   //OLD before mid 2022
@@ -136,13 +138,20 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         ATLAS13_gg_phii_phijZ_bbZ(1711, 3, 0.),     //Updated in mid 2022
         ATLAS13_bb_phii_phijZ_bbZ(1711, 3, 0.),     //Updated in mid 2022
         ATLAS13_gg_phii_phijZ_WWZ(1326, 3, 0.),     //Included in mid 2024
+        CMS13_gg_phii_phijZ_ttZ(14196, 3, 0.),      //Included in late 2026
+        ATLAS13_gg_phii_phijZ_ZZZ(4740, 3, 0.),     //Included in late 2026
+        // CMS13_gg_phii_phijphi1_gagabb(1699, 3, 0.), //Included in late 2026
         CMS13_gg_phi_phi1Z_tautaull(19, 2, 0.),
+        CMS13_gg_phi_phi1Z_tautaull_2(15, 2, 0.), //Included in late 2026
         CMS13_pp_phi2_bb_light(61, 2, 0.),          //Included in mid 2022
         CMS13_pp_phi3_bb_light(61, 2, 0.),          //Included in mid 2022
         CMS13_tt_phi2_tt(31, 2, 0.),               //Included in mid 2022
         CMS13_tt_phi3_tt(31, 2, 0.),               //Included in mid 2022
+        CMS13_tt_phi2_tt_2(10, 2, 0.),             //Included in late 2026
+        CMS13_tt_phi3_tt_2(10, 2, 0.),             //Included in late 2026
         CMS13_pp_phi_bb(66, 2, 0.),
-        CMS13_bb_phi_bb(101, 2, 0.),
+        //CMS13_bb_phi_bb(101, 2, 0.),              //OLD before late 2026
+        CMS13_bb_phi_bb(21, 2, 0.),                 //Updated in late 2026
         //CMS13_gg_phi_tautau(312, 2, 0.),          //OLD before mid 2022
         //CMS13_bb_phi_tautau(312, 2, 0.),          //OLD before mid 2022
         //CMS13_gg_phi_tautau(689, 2, 0.),            //Updated in mid 2022
@@ -151,17 +160,25 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         CMS13_bb_phi_tautau(172, 2, 0.),            //Updated in mid 2024
         CMS13_gg_phi_gaga(176, 2, 0.),
         CMS13_gg_phi_Zga(366, 2, 0.),
+        CMS13_gg_phi_Zga_bbga(57, 2, 0.), //Included in late 2026
         CMS13_pp_phi_ZZ_llqqnunull(288, 2, 0.),
         CMS13_pp_phi_ZZ_qqnunu(301, 2, 0.),
+        CMS13_gg_phi_ZZ_bbtautau(44, 2, 0.), //Included in late 2026
+        CMS13_gg_phi_ZZ_llll(129, 2, 0.), //Included in late 2026
         CMS13_ggVV_phi_WW_lnulnu(81, 2, 0.),
         CMS13_pp_phi_WW_lnuqq(341, 2, 0.),
         CMS13_pp_phi_phi1phi1_bbbb_1(95, 2, 0.),
+        CMS13_pp_phi_phi1phi1_bbbb_3(11, 2, 0.), //Included in late 2026
         //CMS13_pp_phi_phi1phi1_bbbb_2(181, 2, 0.),     //OLD before mid 2022
         CMS13_pp_phi_phi1phi1_bbbb_2(41, 2, 0.),        //Updated in mid 2022 
         //CMS13_pp_phi_phi1phi1_bbgaga(66, 2, 0.),      //OLD before mid 2024
         CMS13_pp_phi_phi1phi1_bbgaga(74, 2, 0.),        //Updated in mid 2024 
         CMS13_pp_phi_phi1phi1_bbtautau_1(66, 2, 0.),
         CMS13_pp_phi_phi1phi1_bbtautau_2(311, 2, 0.),
+        CMS13_pp_phi_phi1phi1_bbtautau_3(25, 2, 0.), //Included in late 2026
+        CMS13_pp_phi_phi1phi1_bbtautau_4(11, 2, 0.), //Included in late 2026
+        CMS13_gg_phi_phi1phi1_gagaWW(33, 2, 0.), //Included in late 2026
+        CMS13_gg_phi_phi1phi1_gagatautau(27, 2, 0.), //Included in late 2026
         CMS13_pp_phi_phi1phi1_bbVV(65, 2, 0.),
         CMS13_gg_phi_phi1Z_bbZ_1(79, 2, 0.),
         CMS13_gg_phi_phi1Z_bbZ_2(121, 2, 0.),
@@ -173,16 +190,19 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         CMS13_pp_phi_phi1phi1_bbZZ_llnunu(151, 2, 0.), //Included in mid 2022 
         CMS13_pp_phi_phi1phi1_bbWWorbbtautau(75, 2, 0.), //Included in mid 2022
         CMS13_pp_phi_phi1phi1_bbWWorbbtautau_low_masses(65, 2, 0.), //Included in mid 2024
+        CMS13_pp_phi_phi1phi1_bbZZ(35, 2, 0.), //Included in late 2026
         ATLAS8_pp_Hpm_taunu(83, 2, 0.),
         ATLAS8_pp_Hpm_tb(41, 2, 0.),
         CMS8_pp_Hp_taunu(43, 2, 0.),
         CMS8_pp_Hp_tb(43, 2, 0.),
-        ATLAS13_pp_Hpm_taunu(192, 2, 0.),
+        //ATLAS13_pp_Hpm_taunu(192, 2, 0.),      //OLD before late 2026
+        ATLAS13_pp_Hpm_taunu(32, 2, 0.),         //Updated in late 2026
         //ATLAS13_pp_Hpm_tb(181, 2, 0.),    //OLD before mid 2022
         ATLAS13_pp_Hpm_tb(181, 2, 0.),      //Updated in mid 2022 (in this case both have the same size)
         //CMS13_pp_Hpm_taunu(283, 2, 0.),   //OLD before mid 2022
         CMS13_pp_Hpm_taunu(585, 2, 0.),     //Updated in mid 2022
         CMS13_pp_Hpm_tb(281, 2, 0.),       //Included in mid 2022
+        ATLAS13_pp_Hpm_phi1W_bbW(17, 2, 0.), //Included in late 2026
         //
         CMS13_pp_h_phi3phi3_mumutautau(48, 2, 0.), //Added in late 2023
         //
@@ -260,7 +280,8 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         CMS8_t_Hpb_taunub(8, 2, 0.),              //Added in 2024
         CMS8_t_Hpb_cbb(7, 2, 0.),                 //Added in 2024
         CMS13_t_Hpb_WAb_Wmumub(95, 2, 0.),        //Added in 2024
-        CMS13_t_Hpb_csb(8, 2, 0.),                //Added in 2024
+        //CMS13_t_Hpb_csb(8, 2, 0.),              //OLD before late 2026
+        CMS13_t_Hpb_csb(14, 2, 0.),               //Updated in late 2026
         ATLAS8_t_Hpb_taunub(9, 2, 0.),            //Added in 2024
         ATLAS13_t_Hpb_cbb(11, 2, 0.),             //Added in 2024
         ATLAS13_t_Hpb_WAb_Wmumub(31, 2, 0.),      //Added in 2024
@@ -274,7 +295,8 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         OPAL209_HpHm_AWstAWst_bbbb(2835, 3, 0.),     //Added in 2024
         OPAL209_HpHm_taunuAWst_taunubb(2835, 3, 0.), //Added in 2024
         //
-        ATLAS13_pp_HpHm_taunutaunu(19, 2, 0.),    //Added in 2024
+        //ATLAS13_pp_HpHm_taunutaunu(19, 2, 0.),    //Added in 2024   //OLD before late 2026
+        ATLAS13_pp_HpHm_taunutaunu(21, 2, 0.),    //Updated in late 2026
         ATLAS13_pp_HpHm_munumunu(11, 2, 0.),      //Added in 2024
         CMS13_pp_HpHm_taunutaunu(16, 2, 0.),      //Added in 2024
         CMS13_pp_HpHm_munumunu(22, 2, 0.),        //Added in 2024
@@ -1875,10 +1897,49 @@ double GeneralTHDMcache::interpolate2DtriangularData(gslpp::matrix<double> array
     }
     else{
     
-        int Nx1y1=i*Nintervalsx-(Nintervalsx*(Nintervalsx+1)/2) +Nintervalsy;
-        int Nx1y2=i*Nintervalsx-(Nintervalsx*(Nintervalsx+1)/2) +Nintervalsy+1;
-        int Nx2y1=i*(Nintervalsx+1)-((Nintervalsx+1)*((Nintervalsx+1)+1)/2) +Nintervalsy;
-        int Nx2y2=i*(Nintervalsx+1)-((Nintervalsx+1)*((Nintervalsx+1)+1)/2) +Nintervalsy+1;
+        //Fixed in late 2026: the old code (commented out below, "OLD before late 2026") attached the bilinear
+        //weights to the opposite corners, so at a table node it returned the value of the diagonally opposite
+        //node. Also, in cells on the lower edge of the triangle (y-x at its minimum) the corner (x2,y1) is not
+        //in the table; there a linear interpolation on the triangle (x1,y1),(x1,y2),(x2,y2) is used.
+        //Assumes a complete triangular table (as all tables using this function are): rows ordered in x,
+        //row k starting at y = ymin + k*intervaly and ending at ymax, intervalx == intervaly. The number of
+        //distinct x values nx may be smaller than the number of entries i of the first row (truncated
+        //triangle, e.g. ATLAS 2401.04742: mH 220-1000, mA 320-1300); k is clamped to nx-2 so that x = xmax
+        //uses the last row instead of reading past the end of the table (Updated in late 2026).
+        if((y-ymin)/intervaly < (x-xmin)/intervalx - 1.e-9){
+            std::cout<<"warning: the parameter point lies below the diagonal of the table on interpolate2DtriangularData"<<std::endl;
+            return 0.;
+        }
+        int k = Nintervalsx;
+        int j = Nintervalsy;
+        if(k > i-2) k = i-2;
+        int nx = (int)((xmax-xmin)/intervalx + 0.5) + 1;  //Included in late 2026
+        if(k > nx-2) k = nx-2;                            //Included in late 2026
+        if(j > i-2) j = i-2;
+        if(j < k) j = k;
+        int N11 = i*k-(k*(k+1)/2)+j;            //(x1,y1)
+        int N12 = N11+1;                         //(x1,y2)
+        int N22 = i*(k+1)-((k+1)*(k+2)/2)+j+1;  //(x2,y2)
+        double x1 = arrayTab(N11,0);
+        double y1 = arrayTab(N11,1);
+        double x2 = arrayTab(N22,0);
+        double y2 = arrayTab(N12,1);
+        double u = (x-x1)/(x2-x1);
+        double v = (y-y1)/(y2-y1);
+        if(j > k){
+            int N21 = N22-1;                     //(x2,y1)
+            return arrayTab(N11,2)*(1.-u)*(1.-v) + arrayTab(N21,2)*u*(1.-v)
+                  +arrayTab(N12,2)*(1.-u)*v      + arrayTab(N22,2)*u*v;
+        }
+        else{
+            return arrayTab(N11,2) + (arrayTab(N22,2)-arrayTab(N12,2))*u + (arrayTab(N12,2)-arrayTab(N11,2))*v;
+        }
+
+        //OLD before late 2026:
+//        int Nx1y1=i*Nintervalsx-(Nintervalsx*(Nintervalsx+1)/2) +Nintervalsy;
+//        int Nx1y2=i*Nintervalsx-(Nintervalsx*(Nintervalsx+1)/2) +Nintervalsy+1;
+//        int Nx2y1=i*(Nintervalsx+1)-((Nintervalsx+1)*((Nintervalsx+1)+1)/2) +Nintervalsy;
+//        int Nx2y2=i*(Nintervalsx+1)-((Nintervalsx+1)*((Nintervalsx+1)+1)/2) +Nintervalsy+1;
         
         
     //std::cout<<" "<<std::endl;
@@ -1913,17 +1974,17 @@ double GeneralTHDMcache::interpolate2DtriangularData(gslpp::matrix<double> array
     //std::cout<<"Nx2y1 = "<< Nx2y1 <<std::endl;
     //std::cout<<"Nx2y2 = "<< Nx2y2 <<std::endl;
       
-    double y1 = arrayTab(Nx1y1,1);
-    double y2 = arrayTab(Nx1y2,1);
-    double x1 = arrayTab(Nx1y1,0);  
-    double x2 = arrayTab(Nx2y1,0);
+//    double y1 = arrayTab(Nx1y1,1);
+//    double y2 = arrayTab(Nx1y2,1);
+//    double x1 = arrayTab(Nx1y1,0);  
+//    double x2 = arrayTab(Nx2y1,0);
     
 
-    return (arrayTab(Nx2y2,2) * (y2-y) * (x2-x)
-            +arrayTab(Nx2y1,2) * (y-y1) * (x2-x)
-            +arrayTab(Nx1y2,2) * (y2-y) * (x-x1)
-            +arrayTab(Nx1y1,2) * (y-y1) * (x-x1))
-           /((x2-x1)*(y2-y1));
+//    return (arrayTab(Nx2y2,2) * (y2-y) * (x2-x)
+//            +arrayTab(Nx2y1,2) * (y-y1) * (x2-x)
+//            +arrayTab(Nx1y2,2) * (y2-y) * (x-x1)
+//            +arrayTab(Nx1y1,2) * (y-y1) * (x-x1))
+//           /((x2-x1)*(y2-y1));
     }
 }
 
@@ -1995,6 +2056,49 @@ double GeneralTHDMcache::interpolate2Dsteps(gslpp::matrix<double> arrayTab, doub
             throw std::runtime_error("Review applicability of the mass ranges provided to GeneralTHDMcache::interpolate2Dsteps");
     }
 }
+//Commented out in late 2026: CMS 2508.11494 (X -> Y h -> gamma gamma b b) needs CP violation, which GeneralTHDM does not implement (observable would be identically 0)
+
+// //Included in late 2026: 2D table made of slices of constant x (column 0), each slice with its own
+// //ascending, non-uniform list of y values (column 1). Linear in y inside each slice, then linear in x
+// //between the two neighbouring slices; returns 0 if (x,y) is not covered by both slices.
+// double GeneralTHDMcache::interpolate2DNUslices(gslpp::matrix<double> arrayTab, double x, double y)
+// {
+    // int rowN = arrayTab.size_i();
+    // if(rowN < 1) return 0.;
+
+    // // first row of each slice (plus rowN as end marker)
+    // std::vector<int> start;
+    // start.push_back(0);
+    // for(int r = 1; r < rowN; r++)
+        // if(arrayTab(r,0) != arrayTab(r-1,0)) start.push_back(r);
+    // int nS = start.size();
+    // start.push_back(rowN);
+
+    // if(x < arrayTab(0,0) || x > arrayTab(rowN-1,0)) return 0.;
+
+    // // slice s such that x_s <= x < x_{s+1} (or x = x_last)
+    // int s = 0;
+    // while(s < nS-1 && arrayTab(start[s+1],0) <= x) s++;
+
+    // double f[2];
+    // for(int k = 0; k < 2; k++)
+    // {
+        // int sl = s + k;
+        // int r0 = start[sl], r1 = start[sl+1] - 1;
+        // if(y < arrayTab(r0,1) || y > arrayTab(r1,1)) return 0.;
+        // if(r0 == r1) { f[k] = arrayTab(r0,2); }
+        // else
+        // {
+            // int r = r0 + 1;
+            // while(r < r1 && arrayTab(r,1) < y) r++;
+            // double y1 = arrayTab(r-1,1), y2 = arrayTab(r,1);
+            // f[k] = arrayTab(r-1,2) + (arrayTab(r,2) - arrayTab(r-1,2)) * (y - y1) / (y2 - y1);
+        // }
+        // if(k == 0 && x == arrayTab(start[s],0)) return f[0];
+    // }
+    // double x1 = arrayTab(start[s],0), x2 = arrayTab(start[s+1],0);
+    // return f[0] + (f[1] - f[0]) * (x - x1) / (x2 - x1);
+// }
 
 
 
@@ -2012,9 +2116,9 @@ void GeneralTHDMcache::read(){
     std::stringstream ex1m6,ex1m5,ex1m4,ex1m3,ex1m2,ex1m1;
     std::stringstream ex1,ex2,ex3,ex4,ex5,ex6,ex7,ex8,ex9,ex10,ex11,ex12,ex13,ex14,ex15,ex16,ex17,ex18,ex19,ex20,ex21,ex22,ex23;
     std::stringstream ex24,ex25,ex26,ex27,ex28m1,ex28,ex29,ex30,ex31,ex32,ex33,ex34,ex35,ex36,ex37,ex38,ex39m4,ex39m3,ex39m2,ex39m1,ex39,ex40,ex41,ex42,ex43,ex43p1,ex43p2,ex44,\
-            ex45,ex46n1,ex46n2,ex46a,ex47,ex48,ex49,ex49p2,ex50a,ex50b,ex51,ex52m2,ex52m1,ex52,ex52p1,ex52p2,ex53,ex54,ex55,ex56;
-    std::stringstream ex57,ex58,ex59,ex60,ex61,ex62,ex63,ex64,ex65,ex66,ex67,ex67p1,ex67p2,ex67p3,ex67p4,ex67p5,ex67p6,ex68,ex69,ex70,ex71,ex72,ex73,ex74,ex75,ex76,ex77,\
-            ex78,ex79;//,ex80,ex81,ex82,ex83,ex84,ex85,ex86,ex87,ex88,ex89,ex90,ex91,ex92,ex93,ex94,ex95,ex96,ex97,ex98
+            ex45,ex46n1,ex46n2,ex46a,ex47,ex47p1,ex48,ex49,ex49p2,ex49p3,ex50a,ex50b,ex50c,ex50c1,ex51,ex52m2,ex52m1,ex52m3,ex52m4,ex52,ex52p1,ex52p2,ex53,ex54,ex55,ex56;
+    std::stringstream ex57,ex57p1,ex58,ex59,ex59p1,ex59p2,ex60,ex61,ex62,ex62p1,ex63,ex64,ex65,ex66,ex66p1,ex66p2,ex66p3,ex66p4,ex67,ex67p1,ex67p2,ex67p3,ex67p4,ex67p4p1,ex67p5,ex67p6,ex68,ex69,ex70,ex71,ex72,ex73,ex74,ex75,ex76,ex77,\
+            ex78,ex79,ex79p1;//,ex80,ex81,ex82,ex83,ex84,ex85,ex86,ex87,ex88,ex89,ex90,ex91,ex92,ex93,ex94,ex95,ex96,ex97,ex98
     std::stringstream lowC01,lowC02,lowC03,lowC04,lowC05,lowC06,lowC07,lowC08, lowC09, lowC10, lowC11, lowC12;
     std::stringstream lowA01, lowA02, lowA03, lowA04, lowA05, lowA06, lowA07, lowA08, lowA09, lowA10, lowA11, lowA12;
     std::stringstream lowA801, lowA802;
@@ -2191,8 +2295,10 @@ void GeneralTHDMcache::read(){
     ATLAS13_bb_phi_bb = readTable(ex28m1.str(),96,2);                 //Included in mid 2022
     //ex28 << tablepath << "180711883.dat";                           //OLD previous to mid 2022
     //ATLAS13_tt_phi_tt = readTable(ex28.str(),61,2);                 //OLD previous to mid 2022
-    ex28 << tablepath << "ATLAS_CONF_2022_008.dat";                   //Updated in mid 2022
-    ATLAS13_tt_phi_tt = readTable(ex28.str(),13,2);                   //Updated in mid 2022
+    //ex28 << tablepath << "ATLAS_CONF_2022_008.dat";                 //OLD before late 2026
+    //ATLAS13_tt_phi_tt = readTable(ex28.str(),13,2);                 //OLD before late 2026
+    ex28 << tablepath << "240817164.dat";                             //Updated in late 2026
+    ATLAS13_tt_phi_tt = readTable(ex28.str(),7,2);                    //Updated in late 2026
     ex29 << tablepath << "ATLAS-CONF-2016-104_b.dat";
     ATLAS13_bb_phi_tt = readTable(ex29.str(),61,2);
     
@@ -2290,11 +2396,13 @@ void GeneralTHDMcache::read(){
     
     //ex44 << tablepath << "180406174.dat";                         //OLD previous mid 2022
     //ATLAS13_pp_phi_phi1phi1_bbbb = readTable(ex44.str(),275,2);   //OLD previous mid 2022
-    ex44 << tablepath << "220207288.dat";                           //Updated in mid 2022
+    //ex44 << tablepath << "220207288.dat";                         //OLD before late 2026 (1000 and 2750 GeV points wrong)
+    ex44 << tablepath << "220207288_v3.dat";                        //Updated in late 2026
     ATLAS13_pp_phi_phi1phi1_bbbb = readTable(ex44.str(),476,2);     //Updated in mid 2022
     //ex45 << tablepath << "180704873.dat";                         //OLD previous mid 2022
     //ATLAS13_pp_phi_phi1phi1_bbgaga = readTable(ex45.str(),75,2);  //OLD previous mid 2022
-    ex45 << tablepath << "211211876.dat";                           //Updated in mid 2022
+    //ex45 << tablepath << "211211876.dat";                         //OLD before late 2026 (310-340 GeV wrong, HEPData v3)
+    ex45 << tablepath << "211211876_v4.dat";                        //Updated in late 2026
     ATLAS13_pp_phi_phi1phi1_bbgaga = readTable(ex45.str(),76,2);    //Updated in mid 2022
     //ex46 << tablepath << "180800336.dat";                         //OLD previous mid 2022
     //ATLAS13_pp_phi_phi1phi1_bbtautau = readTable(ex46.str(),75,2);//OLD previous mid 2022
@@ -2306,6 +2414,8 @@ void GeneralTHDMcache::read(){
     ATLAS13_pp_phi_phi1phi1_bbWW = readTable(ex46a.str(),51,2);
     ex47 << tablepath << "180708567.dat";
     ATLAS13_gg_phi_phi1phi1_gagaWW = readTable(ex47.str(),25,2);
+    ex47p1 << tablepath << "231115956.dat";                                         //Included in late 2026
+    ATLAS13_gg_phi_phi1phi1 = readTable(ex47p1.str(),41,2);                 //Included in late 2026
     //ex48 << tablepath << "171206518_a.dat";                       //Superseded
     //ATLAS13_gg_phi_phi1Z_bbZ = readTable(ex48.str(),181,2);       //Superseded
     //ex49 << tablepath << "171206518_b.dat";                       //Superseded
@@ -2317,6 +2427,8 @@ void GeneralTHDMcache::read(){
     
     ex49p2 << tablepath << "191011634.dat";
     CMS13_gg_phi_phi1Z_tautaull = readTable(ex49p2.str(),19,2);
+    ex49p3 << tablepath << "250114825.dat";                                       //Included in late 2026
+    CMS13_gg_phi_phi1Z_tautaull_2 = readTable(ex49p3.str(),15,2);                 //Included in late 2026
     
     
     
@@ -2332,12 +2444,24 @@ void GeneralTHDMcache::read(){
     
     ex50b << tablepath << "201105639_ggF_decay_WW.dat";              //Included in mid 2024
     ATLAS13_gg_phii_phijZ_WWZ = readTable(ex50b.str(),1326,3);       //Included in mid 2024
+    ex50c << tablepath << "241200570.dat";                          //Included in late 2026
+    CMS13_gg_phii_phijZ_ttZ = readTable(ex50c.str(),14196,3);        //Included in late 2026
+    ex50c1 << tablepath << "240104742.dat";                         //Included in late 2026
+    ATLAS13_gg_phii_phijZ_ZZZ = readTable(ex50c1.str(),4740,3);      //Included in late 2026
+    //Commented out in late 2026: CMS 2508.11494 (X -> Y h -> gamma gamma b b) needs CP violation, which GeneralTHDM does not implement (observable would be identically 0)
+    // std::stringstream ex50d;                                        //Included in late 2026
+    // ex50d << tablepath << "250811494.dat";                          //Included in late 2026
+    // CMS13_gg_phii_phijphi1_gagabb = readTable(ex50d.str(),1699,3);   //Included in late 2026
 
     
     ex52m2 << tablepath << "190806463_7a.dat";                      //Included in mid 2022
     CMS13_tt_phi2_tt = readTable(ex52m2.str(),31,2);                //Included in mid 2022
     ex52m1 << tablepath << "190806463_7b.dat";                      //Included in mid 2022
     CMS13_tt_phi3_tt = readTable(ex52m1.str(),31,2);                //Included in mid 2022
+    ex52m3 << tablepath << "260810148_scalar.dat";                  //Included in late 2026
+    CMS13_tt_phi2_tt_2 = readTable(ex52m3.str(),10,2);              //Included in late 2026
+    ex52m4 << tablepath << "260810148_pseudoscalar.dat";            //Included in late 2026
+    CMS13_tt_phi3_tt_2 = readTable(ex52m4.str(),10,2);              //Included in late 2026
     
     
     ex52 << tablepath << "CMS-PAS-HIG-16-025.dat";
@@ -2351,8 +2475,10 @@ void GeneralTHDMcache::read(){
     
     
     
-    ex53 << tablepath << "180512191.dat";
-    CMS13_bb_phi_bb = readTable(ex53.str(),101,2);
+    //ex53 << tablepath << "180512191.dat";                           //OLD before late 2026
+    //CMS13_bb_phi_bb = readTable(ex53.str(),101,2);                  //OLD before late 2026
+    ex53 << tablepath << "250206568.dat";                             //Updated in late 2026
+    CMS13_bb_phi_bb = readTable(ex53.str(),21,2);                     //Updated in late 2026
     
     
     //ex54 << tablepath << "180306553_a.dat";                       //OLD previous to mid 2022
@@ -2388,16 +2514,24 @@ void GeneralTHDMcache::read(){
     
     ex57 << tablepath << "171203143.dat";
     CMS13_gg_phi_Zga = readTable(ex57.str(),366,2);
+    ex57p1 << tablepath << "251114583.dat";                                       //Included in late 2026
+    CMS13_gg_phi_Zga_bbga = readTable(ex57p1.str(),57,2);                         //Included in late 2026
     ex58 << tablepath << "180401939_a.dat";
     CMS13_pp_phi_ZZ_llqqnunull = readTable(ex58.str(),288,2);
     ex59 << tablepath << "180303838.dat";
     CMS13_pp_phi_ZZ_qqnunu = readTable(ex59.str(),301,2);
+    ex59p1 << tablepath << "260701589.dat";                                       //Included in late 2026
+    CMS13_gg_phi_ZZ_bbtautau = readTable(ex59p1.str(),44,2);                      //Included in late 2026
+    ex59p2 << tablepath << "260526462.dat";                                       //Included in late 2026
+    CMS13_gg_phi_ZZ_llll = readTable(ex59p2.str(),129,2);                         //Included in late 2026
     ex60 << tablepath << "CMS-PAS-HIG-16-023.dat";
     CMS13_ggVV_phi_WW_lnulnu = readTable(ex60.str(),81,2);
     ex61 << tablepath << "180209407.dat";
     CMS13_pp_phi_WW_lnuqq = readTable(ex61.str(),341,2);
     ex62 << tablepath << "180603548.dat";
     CMS13_pp_phi_phi1phi1_bbbb_1 = readTable(ex62.str(),95,2);
+    ex62p1 << tablepath << "260502848.dat";                                            //Included in late 2026
+    CMS13_pp_phi_phi1phi1_bbbb_3 = readTable(ex62p1.str(),11,2);           //Included in late 2026
     
         
     //ex63 << tablepath << "180801473.dat";                            //OLD previous to mid 2022
@@ -2415,6 +2549,14 @@ void GeneralTHDMcache::read(){
     CMS13_pp_phi_phi1phi1_bbtautau_1 = readTable(ex65.str(),66,2);
     ex66 << tablepath << "180801365.dat";
     CMS13_pp_phi_phi1phi1_bbtautau_2 = readTable(ex66.str(),311,2);
+    ex66p1 << tablepath << "CMS-PAS-B2G-24-011.dat";                                 //Included in late 2026
+    CMS13_pp_phi_phi1phi1_bbtautau_3 = readTable(ex66p1.str(),25,2);        //Included in late 2026
+    ex66p2 << tablepath << "260120011.dat";                                          //Included in late 2026
+    CMS13_pp_phi_phi1phi1_bbtautau_4 = readTable(ex66p2.str(),11,2);        //Included in late 2026
+    ex66p3 << tablepath << "CMS-PAS-B2G-24-010.dat";                                 //Included in late 2026
+    CMS13_gg_phi_phi1phi1_gagaWW = readTable(ex66p3.str(),33,2);            //Included in late 2026
+    ex66p4 << tablepath << "250623012.dat";                                          //Included in late 2026
+    CMS13_gg_phi_phi1phi1_gagatautau = readTable(ex66p4.str(),27,2);        //Included in late 2026
     ex67 << tablepath << "170804188.dat";
     CMS13_pp_phi_phi1phi1_bbVV = readTable(ex67.str(),65,2);
     ex67p1 << tablepath << "220610268.dat";                                         //Included in mid 2022
@@ -2428,6 +2570,9 @@ void GeneralTHDMcache::read(){
     
     ex67p4 << tablepath << "200606391_bbllnunu.dat";                                //Included in mid 2022
     CMS13_pp_phi_phi1phi1_bbZZ_llnunu = readTable(ex67p4.str(),151,2);              //Included in mid 2022
+
+    ex67p4p1 << tablepath << "260218223.dat";                                       //Included in late 2026
+    CMS13_pp_phi_phi1phi1_bbZZ = readTable(ex67p4p1.str(),35,2);                    //Included in late 2026
     
     
     ex67p5 << tablepath << "211203161.dat";                                         //Included in mid 2022
@@ -2455,8 +2600,10 @@ void GeneralTHDMcache::read(){
     CMS8_pp_Hp_taunu = readTable(ex74.str(),43,2);
     ex75 << tablepath << "150807774_b.dat";
     CMS8_pp_Hp_tb = readTable(ex75.str(),43,2);
-    ex76 << tablepath << "180707915.dat";
-    ATLAS13_pp_Hpm_taunu = readTable(ex76.str(),192,2);
+    //ex76 << tablepath << "180707915.dat";                           //OLD before late 2026
+    //ATLAS13_pp_Hpm_taunu = readTable(ex76.str(),192,2);             //OLD before late 2026
+    ex76 << tablepath << "241217584.dat";                             //Updated in late 2026
+    ATLAS13_pp_Hpm_taunu = readTable(ex76.str(),32,2);                //Updated in late 2026
     //ex77 << tablepath << "180803599.dat";             //OLD Previous to mid 2022
     //ATLAS13_pp_Hpm_tb = readTable(ex77.str(),181,2);  //OLD Previous to mid 2022
     ex77 << tablepath << "210210076.dat";               //Updated in mid 2022
@@ -2467,6 +2614,8 @@ void GeneralTHDMcache::read(){
     //CMS13_pp_Hpm_taunu = readTable(ex78.str(),283,2); //OLD Previous to mid 2022
     ex79 << tablepath << "190304560.dat";               //Updated in mid 2022
     CMS13_pp_Hpm_taunu = readTable(ex79.str(),585,2);   //Updated in mid 2022
+    ex79p1 << tablepath << "241103969.dat";                           //Included in late 2026
+    ATLAS13_pp_Hpm_phi1W_bbW = readTable(ex79p1.str(),17,2);          //Included in late 2026
 
     lowC01 << tablepath << "CMS-HIG-17-029_4e.dat";               //Added in late 2023
     CMS13_pp_h_phi3phi3_mumutautau = readTable(lowC01.str(),48,2);
@@ -2597,8 +2746,10 @@ void GeneralTHDMcache::read(){
     lowHpC1301 << tablepath << "CMS-HIG-18-020_2a.dat";            //Added in 2024
     CMS13_t_Hpb_WAb_Wmumub = readTable(lowHpC1301.str(),95,2);
 
-    lowHpC1302 << tablepath << "CMS-HIG-18-021_4c.dat";            //Added in 2024
-    CMS13_t_Hpb_csb = readTable(lowHpC1302.str(),8,2);
+    //lowHpC1302 << tablepath << "CMS-HIG-18-021_4c.dat";          //OLD before late 2026
+    //CMS13_t_Hpb_csb = readTable(lowHpC1302.str(),8,2);           //OLD before late 2026
+    lowHpC1302 << tablepath << "260427795.dat";                    //Updated in late 2026 (CMS 2604.27795, supersedes CMS-HIG-18-021)
+    CMS13_t_Hpb_csb = readTable(lowHpC1302.str(),14,2);            //Updated in late 2026
 
     lowHpA801 << tablepath << "ATLAS_CERN-PH-EP-2014-274_7a.dat";  //Added in 2024
     ATLAS8_t_Hpb_taunub = readTable(lowHpA801.str(),9,2);
@@ -2630,8 +2781,10 @@ void GeneralTHDMcache::read(){
     lowHp209e << tablepath << "LEP_CERN-PH-EP-2008-016_10b.dat";   //Added in 2024
     OPAL209_HpHm_taunuAWst_taunubb = readTable(lowHp209e.str(),2835,3);
 
-    susyHpA01 << tablepath << "ATLAS_CERN-EP-2019-191_7b.dat";     //Added in 2024
-    ATLAS13_pp_HpHm_taunutaunu = readTable(susyHpA01.str(),19,2);
+    //susyHpA01 << tablepath << "ATLAS_CERN-EP-2019-191_7b.dat";     //Added in 2024   //OLD before late 2026
+    //ATLAS13_pp_HpHm_taunutaunu = readTable(susyHpA01.str(),19,2);     //OLD before late 2026
+    susyHpA01 << tablepath << "240200603.dat";     //Updated in late 2026 (ATLAS 2402.00603 supersedes 1911.06660)
+    ATLAS13_pp_HpHm_taunutaunu = readTable(susyHpA01.str(),21,2);     //Updated in late 2026
 
     susyHpA02 << tablepath << "ATLAS_CERN-EP-2022-132_6a.dat";     //Added in 2024
     ATLAS13_pp_HpHm_munumunu = readTable(susyHpA02.str(),11,2);
@@ -3451,6 +3604,36 @@ double GeneralTHDMcache::ip_ex_tt_phi3_tt_CMS13(double mass){
     }
 }
 
+//CMS13_tt_phi2_tt_2 (scalar limit, Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_tt_phi2_tt_2_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_tt_phi2_tt_2_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_tt_phi2_tt_2_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU(CMS13_tt_phi2_tt_2,mass);
+        CacheShiftReal(ip_ex_tt_phi2_tt_2_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//CMS13_tt_phi3_tt_2 (pseudoscalar limit, Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_tt_phi3_tt_2_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_tt_phi3_tt_2_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_tt_phi3_tt_2_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU(CMS13_tt_phi3_tt_2,mass);
+        CacheShiftReal(ip_ex_tt_phi3_tt_2_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
 
 
 
@@ -3639,7 +3822,8 @@ double GeneralTHDMcache::ip_ex_bb_phi_bb_CMS13(double mass){
     if (i>=0) {
         return ( ip_ex_bb_phi_bb_CMS13_cache[NumPar][i] );
     } else {
-        double newResult = interpolate(CMS13_bb_phi_bb,mass);
+        //double newResult = interpolate(CMS13_bb_phi_bb,mass);        //OLD before late 2026
+        double newResult = interpolateNU(CMS13_bb_phi_bb,mass);        //Updated in late 2026 (non-uniform mass steps)
         CacheShiftReal(ip_ex_bb_phi_bb_CMS13_cache, NumPar, params, newResult);
         return newResult;
     }
@@ -3869,6 +4053,21 @@ double GeneralTHDMcache::ip_ex_gg_phi_Zga_CMS13(double mass){
     }
 }
 
+//CMS13_gg_phi_Zga_bbga (Included in late 2026). Uniform 50 GeV mass steps: interpolate is fine
+double GeneralTHDMcache::ip_ex_gg_phi_Zga_bbga_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_gg_phi_Zga_bbga_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_gg_phi_Zga_bbga_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolate(CMS13_gg_phi_Zga_bbga,mass);
+        CacheShiftReal(ip_ex_gg_phi_Zga_bbga_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
 double GeneralTHDMcache::ip_ex_gg_phi_ZZ_ATLAS8(double mass){
     int NumPar = 1;
     double params[] = {mass};
@@ -3977,6 +4176,36 @@ double GeneralTHDMcache::ip_ex_pp_phi_ZZ_qqnunu_CMS13(double mass){
     } else {
         double newResult = interpolate(CMS13_pp_phi_ZZ_qqnunu,mass);
         CacheShiftReal(ip_ex_pp_phi_ZZ_qqnunu_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//CMS13_gg_phi_ZZ_bbtautau (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_gg_phi_ZZ_bbtautau_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_gg_phi_ZZ_bbtautau_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_gg_phi_ZZ_bbtautau_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU(CMS13_gg_phi_ZZ_bbtautau,mass);
+        CacheShiftReal(ip_ex_gg_phi_ZZ_bbtautau_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//CMS13_gg_phi_ZZ_llll (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_gg_phi_ZZ_llll_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_gg_phi_ZZ_llll_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_gg_phi_ZZ_llll_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU(CMS13_gg_phi_ZZ_llll,mass);
+        CacheShiftReal(ip_ex_gg_phi_ZZ_llll_CMS13_cache, NumPar, params, newResult);
         return newResult;
     }
 }
@@ -4357,6 +4586,21 @@ double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbbb_1_CMS13(double mass){
     }
 }
 
+//CMS13_pp_phi_phi1phi1_bbbb_3 (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbbb_3_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_pp_phi_phi1phi1_bbbb_3_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_pp_phi_phi1phi1_bbbb_3_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU (CMS13_pp_phi_phi1phi1_bbbb_3,mass);
+        CacheShiftReal(ip_ex_pp_phi_phi1phi1_bbbb_3_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
 double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbbb_2_CMS13(double mass){
     int NumPar = 1;
     double params[] = {mass};
@@ -4475,6 +4719,81 @@ double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbtautau_2_CMS13(double mass){
     }
 }
 
+//CMS13_pp_phi_phi1phi1_bbtautau_3 (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbtautau_3_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_pp_phi_phi1phi1_bbtautau_3_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_pp_phi_phi1phi1_bbtautau_3_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU (CMS13_pp_phi_phi1phi1_bbtautau_3,mass);
+        CacheShiftReal(ip_ex_pp_phi_phi1phi1_bbtautau_3_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//CMS13_pp_phi_phi1phi1_bbtautau_4 (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbtautau_4_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_pp_phi_phi1phi1_bbtautau_4_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_pp_phi_phi1phi1_bbtautau_4_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU (CMS13_pp_phi_phi1phi1_bbtautau_4,mass);
+        CacheShiftReal(ip_ex_pp_phi_phi1phi1_bbtautau_4_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//CMS13_gg_phi_phi1phi1_gagaWW (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_gg_phi_phi1phi1_gagaWW_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_gg_phi_phi1phi1_gagaWW_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_gg_phi_phi1phi1_gagaWW_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU (CMS13_gg_phi_phi1phi1_gagaWW,mass);
+        CacheShiftReal(ip_ex_gg_phi_phi1phi1_gagaWW_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//CMS13_gg_phi_phi1phi1_gagatautau (Included in late 2026, CMS 2506.23012). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_gg_phi_phi1phi1_gagatautau_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_gg_phi_phi1phi1_gagatautau_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_gg_phi_phi1phi1_gagatautau_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU (CMS13_gg_phi_phi1phi1_gagatautau,mass);
+        CacheShiftReal(ip_ex_gg_phi_phi1phi1_gagatautau_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//ATLAS13_gg_phi_phi1phi1 (Included in late 2026, ATLAS 2311.15956, combination bbbb+bbtautau+bbgaga). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_gg_phi_phi1phi1_ATLAS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_gg_phi_phi1phi1_ATLAS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_gg_phi_phi1phi1_ATLAS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU (ATLAS13_gg_phi_phi1phi1,mass);
+        CacheShiftReal(ip_ex_gg_phi_phi1phi1_ATLAS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
 double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbVV_CMS13(double mass){
     int NumPar = 1;
     double params[] = {mass};
@@ -4567,6 +4886,23 @@ double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbZZ_llnunu_CMS13(double mass){
     } else {
         double newResult = interpolate (CMS13_pp_phi_phi1phi1_bbZZ_llnunu,mass);
         CacheShiftReal(ip_ex_pp_phi_phi1phi1_bbZZ_llnunu_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+
+
+//CMS13_pp_phi_phi1phi1_bbZZ (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_pp_phi_phi1phi1_bbZZ_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_pp_phi_phi1phi1_bbZZ_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_pp_phi_phi1phi1_bbZZ_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU (CMS13_pp_phi_phi1phi1_bbZZ,mass);
+        CacheShiftReal(ip_ex_pp_phi_phi1phi1_bbZZ_CMS13_cache, NumPar, params, newResult);
         return newResult;
     }
 }
@@ -4772,6 +5108,21 @@ double GeneralTHDMcache::ip_ex_gg_phi_phi1Z_tautaull_CMS13(double mass){
     }
 }
 
+//CMS13_gg_phi_phi1Z_tautaull_2 (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_gg_phi_phi1Z_tautaull_2_CMS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_gg_phi_phi1Z_tautaull_2_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_gg_phi_phi1Z_tautaull_2_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU(CMS13_gg_phi_phi1Z_tautaull_2,mass);
+        CacheShiftReal(ip_ex_gg_phi_phi1Z_tautaull_2_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
 
 
 
@@ -4916,6 +5267,52 @@ double GeneralTHDMcache::ip_ex_gg_phii_phijZ_WWZ_ATLAS13(double mj, double mi){
     }
 }
 
+//ATLAS13_gg_phii_phijZ_ZZZ (Included in late 2026): ATLAS 2401.04742 limits, published on a complete 10 GeV triangular grid
+double GeneralTHDMcache::ip_ex_gg_phii_phijZ_ZZZ_ATLAS13(double mj, double mi){
+    int NumPar = 2;
+    double params[] = {mj, mi};
+
+    int i = CacheCheckReal(ip_ex_gg_phii_phijZ_ZZZ_ATLAS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_gg_phii_phijZ_ZZZ_ATLAS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolate2DtriangularData(ATLAS13_gg_phii_phijZ_ZZZ, mj, mi);
+        CacheShiftReal(ip_ex_gg_phii_phijZ_ZZZ_ATLAS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//CMS13_gg_phii_phijZ_ttZ (Included in late 2026): CMS 2412.00570 limits regridded to a uniform 10 GeV triangular table
+double GeneralTHDMcache::ip_ex_gg_phii_phijZ_ttZ_CMS13(double mj, double mi){
+    int NumPar = 2;
+    double params[] = {mj, mi};
+
+    int i = CacheCheckReal(ip_ex_gg_phii_phijZ_ttZ_CMS13_cache, NumPar, params);
+    if (i>=0) {
+        return ( ip_ex_gg_phii_phijZ_ttZ_CMS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolate2DtriangularData(CMS13_gg_phii_phijZ_ttZ, mj, mi);
+        CacheShiftReal(ip_ex_gg_phii_phijZ_ttZ_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+//Commented out in late 2026: CMS 2508.11494 (X -> Y h -> gamma gamma b b) needs CP violation, which GeneralTHDM does not implement (observable would be identically 0)
+
+// //CMS13_gg_phii_phijphi1_gagabb (Included in late 2026): CMS 2508.11494, X -> Y(gamma gamma) h(bb), irregular (mX,mY) grid
+// double GeneralTHDMcache::ip_ex_gg_phii_phijphi1_gagabb_CMS13(double mX, double mY){
+    // int NumPar = 2;
+    // double params[] = {mX, mY};
+
+    // int i = CacheCheckReal(ip_ex_gg_phii_phijphi1_gagabb_CMS13_cache, NumPar, params);
+    // if (i>=0) {
+        // return ( ip_ex_gg_phii_phijphi1_gagabb_CMS13_cache[NumPar][i] );
+    // } else {
+        // double newResult = interpolate2DNUslices(CMS13_gg_phii_phijphi1_gagabb, mX, mY);
+        // CacheShiftReal(ip_ex_gg_phii_phijphi1_gagabb_CMS13_cache, NumPar, params, newResult);
+        // return newResult;
+    // }
+// }
+
 
 
 
@@ -4959,7 +5356,8 @@ double GeneralTHDMcache::ip_ex_pp_Hpm_taunu_ATLAS13(double mass){
     if (i>=0) {
         return(ip_ex_pp_Hpm_taunu_ATLAS13_cache[NumPar][i] );
     } else {
-        double newResult = interpolate (ATLAS13_pp_Hpm_taunu,mass);
+        //double newResult = interpolate (ATLAS13_pp_Hpm_taunu,mass);  //OLD before late 2026
+        double newResult = interpolateNU(ATLAS13_pp_Hpm_taunu,mass);   //Updated in late 2026 (non-uniform mass steps)
         CacheShiftReal(ip_ex_pp_Hpm_taunu_ATLAS13_cache, NumPar, params, newResult);
         return newResult;
     }
@@ -5039,6 +5437,21 @@ double GeneralTHDMcache::ip_ex_pp_Hpm_tb_CMS13(double mass){
     } else {
         double newResult = interpolate (CMS13_pp_Hpm_tb,mass);
         CacheShiftReal(ip_ex_pp_Hpm_tb_CMS13_cache, NumPar, params, newResult);
+        return newResult;
+    }
+}
+
+//ATLAS 2411.03969 (Included in late 2026). Non-uniform mass steps: use interpolateNU
+double GeneralTHDMcache::ip_ex_pp_Hpm_phi1W_bbW_ATLAS13(double mass){
+    int NumPar = 1;
+    double params[] = {mass};
+
+    int i = CacheCheckReal(ip_ex_pp_Hpm_phi1W_bbW_ATLAS13_cache, NumPar, params);
+    if (i>=0) {
+        return(ip_ex_pp_Hpm_phi1W_bbW_ATLAS13_cache[NumPar][i] );
+    } else {
+        double newResult = interpolateNU(ATLAS13_pp_Hpm_phi1W_bbW,mass);
+        CacheShiftReal(ip_ex_pp_Hpm_phi1W_bbW_ATLAS13_cache, NumPar, params, newResult);
         return newResult;
     }
 }
@@ -5738,7 +6151,8 @@ double GeneralTHDMcache::ip_susy_pp_HpHm_taunutaunu_ATLAS13(double mass){
     if (i>=0) {
         return(ip_susy_pp_HpHm_taunutaunu_ATLAS13_cache[NumPar][i] );
     } else {
-        double newResult = interpolate (ATLAS13_pp_HpHm_taunutaunu,mass);
+        //double newResult = interpolate (ATLAS13_pp_HpHm_taunutaunu,mass);     //OLD before late 2026
+        double newResult = interpolateNU (ATLAS13_pp_HpHm_taunutaunu,mass);     //Updated in late 2026 (non-uniform mass steps)
         CacheShiftReal(ip_susy_pp_HpHm_taunutaunu_ATLAS13_cache, NumPar, params, newResult);
         return newResult;
     }
@@ -7543,6 +7957,7 @@ void GeneralTHDMcache::computeHpquantities()
     Br_Hptotb      = GammaHptb/GammaHptot;
     Br_Hptophi3W   = GammaHpphi3W/GammaHptot;
     Br_Hptophi3Wst = GammaHpphi3Wst/GammaHptot;
+    Br_Hptophi1W   = GammaHpHlW/GammaHptot;   //Included in late 2026
     
     //HSTheta(mHp-Mt-Mb)*(Vtb*Vtb/(8.0*mHp*M_PI*vev*vev))*3.0*(-4.0*(su*sd).real()*Mb2*Mt2
     //                    -sd.abs2()*Mb2*(Mb2-mHp2+Mt2)-su.abs2()*Mt2*(Mb2-mHp2+Mt2))
@@ -7639,6 +8054,8 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_gg_phi3_bb_CMS8=0.0;
     THoEX_tt_phi2_tt_CMS13=0.0;
     THoEX_tt_phi3_tt_CMS13=0.0;
+    THoEX_tt_phi2_tt_2_CMS13=0.0; //Included in late 2026
+    THoEX_tt_phi3_tt_2_CMS13=0.0; //Included in late 2026
     THoEX_pp_phi3_bb_light_CMS13=0.0;
     THoEX_pp_phi2_bb_light_CMS13=0.0;
     THoEX_pp_phi2_bb_CMS13=0.0;
@@ -7698,6 +8115,8 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_gg_phi3_Zga_qqga_ATLAS13=0.0;
     THoEX_gg_phi2_Zga_CMS13=0.0;
     THoEX_gg_phi3_Zga_CMS13=0.0;
+    THoEX_gg_phi2_Zga_bbga_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi3_Zga_bbga_CMS13=0.0; //Included in late 2026
     THoEX_gg_phi2_ZZ_ATLAS8=0.0;
     THoEX_gg_phi3_ZZ_ATLAS8=0.0;
     THoEX_VV_phi2_ZZ_ATLAS8=0.0;
@@ -7714,6 +8133,10 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_pp_phi3_ZZ_llqqnunull_CMS13=0.0;
     THoEX_pp_phi2_ZZ_qqnunu_CMS13=0.0;
     THoEX_pp_phi3_ZZ_qqnunu_CMS13=0.0;
+    THoEX_gg_phi2_ZZ_bbtautau_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi3_ZZ_bbtautau_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi2_ZZ_llll_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi3_ZZ_llll_CMS13=0.0; //Included in late 2026
     THoEX_gg_phi2_WW_ATLAS8=0.0;
     THoEX_gg_phi3_WW_ATLAS8=0.0;
     THoEX_VV_phi2_WW_ATLAS8=0.0;
@@ -7769,6 +8192,8 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_pp_phi3_phi1phi1_bbbb_1_CMS13=0.0;
     THoEX_pp_phi2_phi1phi1_bbbb_2_CMS13=0.0;
     THoEX_pp_phi3_phi1phi1_bbbb_2_CMS13=0.0;
+    THoEX_pp_phi2_phi1phi1_bbbb_3_CMS13=0.0;
+    THoEX_pp_phi3_phi1phi1_bbbb_3_CMS13=0.0;
     THoEX_pp_phi2_phi1phi1_bbgaga_ATLAS13=0.0;
     THoEX_pp_phi3_phi1phi1_bbgaga_ATLAS13=0.0;
     THoEX_pp_phi2_phi1phi1_bbgaga_CMS13=0.0;
@@ -7783,6 +8208,10 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_pp_phi3_phi1phi1_bbtautau_1_CMS13=0.0;
     THoEX_pp_phi2_phi1phi1_bbtautau_2_CMS13=0.0;
     THoEX_pp_phi3_phi1phi1_bbtautau_2_CMS13=0.0;
+    THoEX_pp_phi2_phi1phi1_bbtautau_3_CMS13=0.0;
+    THoEX_pp_phi3_phi1phi1_bbtautau_3_CMS13=0.0;
+    THoEX_pp_phi2_phi1phi1_bbtautau_4_CMS13=0.0;
+    THoEX_pp_phi3_phi1phi1_bbtautau_4_CMS13=0.0;
     THoEX_pp_phi2_phi1phi1_bbVV_CMS13=0.0;
     THoEX_pp_phi3_phi1phi1_bbVV_CMS13=0.0;
     
@@ -7799,6 +8228,8 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_pp_phi3_phi1phi1_bbZZ_llnunu_CMS13=0.0;
     THoEX_pp_phi2_phi1phi1_bbZZ_llnunu_CMS13=0.0;
     THoEX_pp_phi3_phi1phi1_bbZZ_lljj_CMS13=0.0;
+    THoEX_pp_phi2_phi1phi1_bbZZ_CMS13=0.0; //Included in late 2026
+    THoEX_pp_phi3_phi1phi1_bbZZ_CMS13=0.0; //Included in late 2026
     
     
     THoEX_pp_phi2_phi1phi1_bbWWorbbtautau_CMS13=0.0;
@@ -7809,6 +8240,12 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_pp_phi3_phi1phi1_bbWW_ATLAS13=0.0;       
     THoEX_gg_phi2_phi1phi1_gagaWW_ATLAS13=0.0;
     THoEX_gg_phi3_phi1phi1_gagaWW_ATLAS13=0.0;
+    THoEX_gg_phi2_phi1phi1_gagaWW_CMS13=0.0;
+    THoEX_gg_phi3_phi1phi1_gagaWW_CMS13=0.0;
+    THoEX_gg_phi2_phi1phi1_gagatautau_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi3_phi1phi1_gagatautau_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi2_phi1phi1_ATLAS13=0.0; //Included in late 2026
+    THoEX_gg_phi3_phi1phi1_ATLAS13=0.0; //Included in late 2026
     THoEX_gg_phi2_phi1Z_bbZ_ATLAS8=0.0;
     THoEX_gg_phi3_phi1Z_bbZ_ATLAS8=0.0;
     THoEX_gg_phi2_phi1Z_bbll_CMS8=0.0;
@@ -7828,6 +8265,8 @@ void GeneralTHDMcache::computeHeavyHiggs()
     
     THoEX_gg_phi2_phi1Z_tautaull_CMS13=0.0;
     THoEX_gg_phi3_phi1Z_tautaull_CMS13=0.0;
+    THoEX_gg_phi2_phi1Z_tautaull_2_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi3_phi1Z_tautaull_2_CMS13=0.0; //Included in late 2026
     
     THoEX_bb_phi2_phi1Z_bbZ_1_CMS13=0.0;
     THoEX_bb_phi3_phi1Z_bbZ_1_CMS13=0.0;
@@ -7846,6 +8285,12 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_gg_phi2_phi3Z_bbZ_ATLAS13=0.0;  
     THoEX_gg_phi3_phi2Z_WWZ_ATLAS13=0.0;
     THoEX_gg_phi2_phi3Z_WWZ_ATLAS13=0.0;  
+    THoEX_gg_phi3_phi2Z_ttZ_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi2_phi3Z_ttZ_CMS13=0.0; //Included in late 2026
+    THoEX_gg_phi3_phi2Z_ZZZ_ATLAS13=0.0; //Included in late 2026
+    THoEX_gg_phi2_phi3Z_ZZZ_ATLAS13=0.0; //Included in late 2026
+    // THoEX_gg_phi3_phi2phi1_gagabb_CMS13=0.0; //Included in late 2026
+    // THoEX_gg_phi2_phi3phi1_gagabb_CMS13=0.0; //Included in late 2026
     THoEX_bb_phi3_phi2Z_bbZ_ATLAS13=0.0;
     THoEX_bb_phi2_phi3Z_bbZ_ATLAS13=0.0;
     
@@ -7857,6 +8302,7 @@ void GeneralTHDMcache::computeHeavyHiggs()
     THoEX_pp_Hp_tb_CMS8=0.0;
     THoEX_pp_Hpm_tb_ATLAS13=0.0;
     THoEX_pp_Hpm_tb_CMS13=0.0;
+    THoEX_pp_Hpm_phi1W_bbW_ATLAS13=0.0; //Included in late 2026
 
    //Theoretical expressions for the Heavy Higgs cross sections times branching ratios
 
@@ -8035,6 +8481,9 @@ void GeneralTHDMcache::computeHeavyHiggs()
     
     pp_phi2_phi1phi1_bbZZ_TH13=SigmaSumphi2_13*Br_phi2tophi1phi1*GTHDM_BR_h_bb*2.0*GTHDM_BR_h_ZZ;
     pp_phi3_phi1phi1_bbZZ_TH13=SigmaSumphi3_13*Br_phi3tophi1phi1*GTHDM_BR_h_bb*2.0*GTHDM_BR_h_ZZ;
+    //SM h BRs assumed in the experimental limit (Included in late 2026)
+    pp_phi2_phi1phi1_with_channel_bbZZ_TH13=SigmaSumphi2_13*Br_phi2tophi1phi1*GTHDM_BR_h_bb*GTHDM_BR_h_ZZ/(BrSM_htobb*BrSM_htoZZ);
+    pp_phi3_phi1phi1_with_channel_bbZZ_TH13=SigmaSumphi3_13*Br_phi3tophi1phi1*GTHDM_BR_h_bb*GTHDM_BR_h_ZZ/(BrSM_htobb*BrSM_htoZZ);
 
     
     //pp_phi2_phi1phi1_bbZZ_lljj_TH13=SigmaSumphi2_13*Br_phi2tophi1phi1*GTHDM_BR_h_bb*2.0*GTHDM_BR_h_ZZ*(Br_Ztoee+Br_Ztomumu)*Br_Ztohadrons;
@@ -8093,6 +8542,15 @@ void GeneralTHDMcache::computeHeavyHiggs()
     
     gg_phi2_phi1phi1_gagaWW_TH13=SigmaggF_phi2_13*Br_phi2tophi1phi1*GTHDM_BR_h_gaga*GTHDM_BR_h_WW*2.0;
     gg_phi3_phi1phi1_gagaWW_TH13=SigmaggF_phi3_13*Br_phi3tophi1phi1*GTHDM_BR_h_gaga*GTHDM_BR_h_WW*2.0;
+    //sigma(gg->phi)*BR(phi->hh) rescaled by the h->gaga, h->WW BRs w.r.t. the SM ones (CMS-PAS-B2G-24-010 assumes SM h BRs). Included in late 2026
+    gg_phi2_phi1phi1_with_channel_gagaWW_TH13=SigmaggF_phi2_13*Br_phi2tophi1phi1*GTHDM_BR_h_gaga*GTHDM_BR_h_WW/(BrSM_htogaga*BrSM_htoWW);
+    gg_phi3_phi1phi1_with_channel_gagaWW_TH13=SigmaggF_phi3_13*Br_phi3tophi1phi1*GTHDM_BR_h_gaga*GTHDM_BR_h_WW/(BrSM_htogaga*BrSM_htoWW);
+    //sigma(gg->phi)*BR(phi->hh) rescaled by the h->gaga, h->tautau BRs w.r.t. the SM ones (CMS 2506.23012 assumes SM h BRs). Included in late 2026
+    gg_phi2_phi1phi1_with_channel_gagatautau_TH13=SigmaggF_phi2_13*Br_phi2tophi1phi1*GTHDM_BR_h_gaga*GTHDM_BR_h_tautau/(BrSM_htogaga*BrSM_htotautau);
+    gg_phi3_phi1phi1_with_channel_gagatautau_TH13=SigmaggF_phi3_13*Br_phi3tophi1phi1*GTHDM_BR_h_gaga*GTHDM_BR_h_tautau/(BrSM_htogaga*BrSM_htotautau);
+    //sigma(gg->phi)*BR(phi->hh); no h BR rescaling since ATLAS 2311.15956 combines three h decay channels assuming SM h BRs. Included in late 2026
+    gg_phi2_phi1phi1_TH13=SigmaggF_phi2_13*Br_phi2tophi1phi1;
+    gg_phi3_phi1phi1_TH13=SigmaggF_phi3_13*Br_phi3tophi1phi1;
 
     
     
@@ -8119,6 +8577,9 @@ void GeneralTHDMcache::computeHeavyHiggs()
     //gg_phi3_phi1Z_tautaull_TH13=SigmaggF_phi3_13*Br_phi3tophi1Z*GTHDM_BR_h_tautau*(Br_Ztoee+Br_Ztomumu)*Br_tautohadrons*Br_tautohadrons;
     gg_phi2_phi1Z_tautaull_TH13=SigmaggF_phi2_13*Br_phi2tophi1Z*GTHDM_BR_h_tautau*(Br_Ztoee+Br_Ztomumu);
     gg_phi3_phi1Z_tautaull_TH13=SigmaggF_phi3_13*Br_phi3tophi1Z*GTHDM_BR_h_tautau*(Br_Ztoee+Br_Ztomumu);
+    //SM h->tautau BR assumed in the experimental limit (Included in late 2026)
+    gg_phi2_phi1Z_with_channel_tautau_TH13=SigmaggF_phi2_13*Br_phi2tophi1Z*GTHDM_BR_h_tautau/BrSM_htotautau;
+    gg_phi3_phi1Z_with_channel_tautau_TH13=SigmaggF_phi3_13*Br_phi3tophi1Z*GTHDM_BR_h_tautau/BrSM_htotautau;
 
     
     //std::cout<<"\033[1;34m gg_phi2_phi1Z_bbZ_TH8 = \033[0m "<<gg_phi2_phi1Z_bbZ_TH8<<std::endl;
@@ -8150,6 +8611,12 @@ void GeneralTHDMcache::computeHeavyHiggs()
     
     gg_phi3_phi2Z_WWZ_TH13=SigmaggF_phi3_13*Br_phi3tophi2Z*Br_phi2toWW;
     gg_phi2_phi3Z_WWZ_TH13=SigmaggF_phi2_13*Br_phi2tophi3Z*Br_phi3toWW;
+    gg_phi3_phi2Z_ttZ_TH13=SigmaggF_phi3_13*Br_phi3tophi2Z*Br_phi2tott; //Included in late 2026
+    gg_phi2_phi3Z_ttZ_TH13=SigmaggF_phi2_13*Br_phi2tophi3Z*Br_phi3tott; //Included in late 2026
+    gg_phi3_phi2Z_ZZZ_TH13=SigmaggF_phi3_13*Br_phi3tophi2Z*Br_phi2toZZ; //Included in late 2026
+    gg_phi2_phi3Z_ZZZ_TH13=SigmaggF_phi2_13*Br_phi2tophi3Z*Br_phi3toZZ; //Included in late 2026
+    // gg_phi3_phi2phi1_gagabb_TH13=SigmaggF_phi3_13*Br_phi3tophi1phi2*Br_phi2togaga*GTHDM_BR_h_bb; //Included in late 2026 (CMS 2508.11494 limit includes BR(Y->gaga) and BR(h->bb))
+    // gg_phi2_phi3phi1_gagabb_TH13=SigmaggF_phi2_13*Br_phi2tophi1phi3*Br_phi3togaga*GTHDM_BR_h_bb; //Included in late 2026
     
     //std::cout<<"\033[1;34m SigmaggF_phi2_13*Br_phi2tophi3Z = \033[0m "<<SigmaggF_phi2_13*Br_phi2tophi3Z<<std::endl;
     //std::cout<<"\033[1;34m Br_phi3toWW = \033[0m "<<Br_phi3toWW<<std::endl;
@@ -8175,6 +8642,7 @@ void GeneralTHDMcache::computeHeavyHiggs()
     pp_Hpm_tb_TH8=2.0*SigmaHp8*Br_Hptotb;
     pp_Hp_tb_TH8=SigmaHp8*Br_Hptotb;
     pp_Hpm_tb_TH13=2.0*SigmaHpm13*Br_Hptotb;
+    pp_Hpm_phi1W_bbW_TH13=2.0*SigmaHpm13*Br_Hptophi1W*GTHDM_BR_h_bb; //Included in late 2026 (ATLAS 2411.03969 limit includes BR(h->bb))
     
     //std::cout<<"\033[1;34m SigmaHp8 = \033[0m "<<SigmaHp8<<std::endl;
     //std::cout<<"\033[1;34m pp_Hpm_tb_TH13 = \033[0m "<<pp_Hpm_tb_TH13<<std::endl;
@@ -8309,6 +8777,13 @@ void GeneralTHDMcache::computeHeavyHiggs()
         THoEX_tt_phi3_tt_CMS13=tt_phi3_tt_TH13/ip_ex_tt_phi3_tt_CMS13(m3); 
     //    if(THoEX_tt_phi3_tt_CMS13 >5) return std::numeric_limits<double>::quiet_NaN();
     }
+    //CMS arXiv:2608.10148, 4% width; scalar limit for phi2, pseudoscalar limit for phi3 (Included in late 2026)
+    if(m2>= 500.0 && m2<4000.0) {
+        THoEX_tt_phi2_tt_2_CMS13=tt_phi2_tt_TH13/ip_ex_tt_phi2_tt_2_CMS13(m2);
+    }
+    if(m3>= 500.0 && m3<4000.0) {
+        THoEX_tt_phi3_tt_2_CMS13=tt_phi3_tt_TH13/ip_ex_tt_phi3_tt_2_CMS13(m3);
+    }
     
     
     
@@ -8361,14 +8836,16 @@ void GeneralTHDMcache::computeHeavyHiggs()
     
     
     
-    if(m2>= 300.0 && m2<1300.0) {
+    //if(m2>= 300.0 && m2<1300.0) {                                    //OLD before late 2026
+    if(m2>= 125.0 && m2<1800.0) {                                      //Updated in late 2026
                                         
         //std::cout<<"\033[1;31m   stop17 \033[0m "<<std::endl;
         
         THoEX_bb_phi2_bb_CMS13=bb_phi2_bb_TH13/ip_ex_bb_phi_bb_CMS13(m2);  
     //    if(THoEX_bb_phi2_bb_CMS13 >5) return std::numeric_limits<double>::quiet_NaN();      
     }
-    if(m3>= 300.0 && m3<1300.0) {
+    //if(m3>= 300.0 && m3<1300.0) {                                    //OLD before late 2026
+    if(m3>= 125.0 && m3<1800.0) {                                      //Updated in late 2026
                                         
         //std::cout<<"\033[1;31m   stop18 \033[0m "<<std::endl;
         
@@ -8779,6 +9256,15 @@ void GeneralTHDMcache::computeHeavyHiggs()
         THoEX_gg_phi3_Zga_CMS13=gg_phi3_Zga_TH13/ip_ex_gg_phi_Zga_CMS13(m3);      
     //    if(THoEX_gg_phi3_Zga_CMS13>5) return std::numeric_limits<double>::quiet_NaN();  
     }
+    //CMS arXiv:2511.14583 (Included in late 2026)
+    if(m2>= 700.0 && m2<3500.0)
+        {
+        THoEX_gg_phi2_Zga_bbga_CMS13=gg_phi2_Zga_TH13/ip_ex_gg_phi_Zga_bbga_CMS13(m2);
+        }
+    if(m3>= 700.0 && m3<3500.0)
+        {
+        THoEX_gg_phi3_Zga_bbga_CMS13=gg_phi3_Zga_TH13/ip_ex_gg_phi_Zga_bbga_CMS13(m3);
+        }
     if(m2>= 140.0 && m2<1000.0) 
         {
                                                                                         
@@ -8908,6 +9394,24 @@ void GeneralTHDMcache::computeHeavyHiggs()
         
              THoEX_pp_phi3_ZZ_qqnunu_CMS13=pp_phi3_ZZ_TH13/ip_ex_pp_phi_ZZ_qqnunu_CMS13(m3);
     //         if(THoEX_pp_phi3_ZZ_qqnunu_CMS13 >5) return std::numeric_limits<double>::quiet_NaN();
+             }
+    //CMS arXiv:2607.01589 (Included in late 2026)
+    if(m2>= 200.0 && m2<5000.0)
+            {
+             THoEX_gg_phi2_ZZ_bbtautau_CMS13=gg_phi2_ZZ_TH13/ip_ex_gg_phi_ZZ_bbtautau_CMS13(m2);
+             }
+    if(m3>= 200.0 && m3<5000.0)
+            {
+             THoEX_gg_phi3_ZZ_bbtautau_CMS13=gg_phi3_ZZ_TH13/ip_ex_gg_phi_ZZ_bbtautau_CMS13(m3);
+             }
+    //CMS arXiv:2605.26462 (Included in late 2026)
+    if(m2>= 130.0 && m2<3000.0)
+            {
+             THoEX_gg_phi2_ZZ_llll_CMS13=gg_phi2_ZZ_TH13/ip_ex_gg_phi_ZZ_llll_CMS13(m2);
+             }
+    if(m3>= 130.0 && m3<3000.0)
+            {
+             THoEX_gg_phi3_ZZ_llll_CMS13=gg_phi3_ZZ_TH13/ip_ex_gg_phi_ZZ_llll_CMS13(m3);
              }
     if(m2>= 300.0 && m2<1500.0)
             {
@@ -9324,6 +9828,15 @@ void GeneralTHDMcache::computeHeavyHiggs()
              THoEX_pp_phi3_phi1phi1_bbbb_2_CMS13=pp_phi3_phi1phi1_with_channel_bbbb_TH13/ip_ex_pp_phi_phi1phi1_bbbb_2_CMS13(m3);
     //         if(THoEX_pp_phi3_phi1phi1_bbbb_2_CMS13 >5) return std::numeric_limits<double>::quiet_NaN();
              }
+    //CMS 2605.02848 (Included in late 2026)
+    if(m2>= 400.0 && m2<1400.0)
+            {
+             THoEX_pp_phi2_phi1phi1_bbbb_3_CMS13=pp_phi2_phi1phi1_bbbb_TH13/ip_ex_pp_phi_phi1phi1_bbbb_3_CMS13(m2);
+             }
+    if(m3>= 400.0 && m3<1400.0)
+            {
+             THoEX_pp_phi3_phi1phi1_bbbb_3_CMS13=pp_phi3_phi1phi1_bbbb_TH13/ip_ex_pp_phi_phi1phi1_bbbb_3_CMS13(m3);
+             }
     if(m2>= 251.0 && m2<1000.0)
             {
                                                                                                                                                 
@@ -9430,6 +9943,24 @@ void GeneralTHDMcache::computeHeavyHiggs()
         THoEX_pp_phi3_phi1phi1_bbtautau_2_CMS13=pp_phi3_phi1phi1_with_channel_bbtautau_TH13/ip_ex_pp_phi_phi1phi1_bbtautau_2_CMS13(m3);
     //         if(THoEX_pp_phi3_phi1phi1_bbtautau_2_CMS13 >5) return std::numeric_limits<double>::quiet_NaN();
         }
+    //CMS-PAS-B2G-24-011 (Included in late 2026)
+    if(m2>= 250.0 && m2<3000.0)
+            {
+             THoEX_pp_phi2_phi1phi1_bbtautau_3_CMS13=pp_phi2_phi1phi1_with_channel_bbtautau_TH13/ip_ex_pp_phi_phi1phi1_bbtautau_3_CMS13(m2);
+             }
+    if(m3>= 250.0 && m3<3000.0)
+            {
+             THoEX_pp_phi3_phi1phi1_bbtautau_3_CMS13=pp_phi3_phi1phi1_with_channel_bbtautau_TH13/ip_ex_pp_phi_phi1phi1_bbtautau_3_CMS13(m3);
+             }
+    //CMS 2601.20011 (Included in late 2026)
+    if(m2>= 1000.0 && m2<4500.0)
+            {
+             THoEX_pp_phi2_phi1phi1_bbtautau_4_CMS13=pp_phi2_phi1phi1_with_channel_bbtautau_TH13/ip_ex_pp_phi_phi1phi1_bbtautau_4_CMS13(m2);
+             }
+    if(m3>= 1000.0 && m3<4500.0)
+            {
+             THoEX_pp_phi3_phi1phi1_bbtautau_4_CMS13=pp_phi3_phi1phi1_with_channel_bbtautau_TH13/ip_ex_pp_phi_phi1phi1_bbtautau_4_CMS13(m3);
+             }
     if(m2>= 260.0 && m2< 900.0) 
         {
                                                                                                                                                         
@@ -9521,6 +10052,15 @@ void GeneralTHDMcache::computeHeavyHiggs()
         THoEX_pp_phi3_phi1phi1_bbZZ_llnunu_CMS13=pp_phi3_phi1phi1_bbZZ_TH13/ip_ex_pp_phi_phi1phi1_bbZZ_llnunu_CMS13(m3);
     //         if(THoEX_pp_phi3_phi1phi1_bbZZ_llnunu_CMS13 >5) return std::numeric_limits<double>::quiet_NaN();
         } 
+    //CMS arXiv:2602.18223 (Included in late 2026)
+    if(m2>= 260.0 && m2< 4000.0)
+        {
+        THoEX_pp_phi2_phi1phi1_bbZZ_CMS13=pp_phi2_phi1phi1_with_channel_bbZZ_TH13/ip_ex_pp_phi_phi1phi1_bbZZ_CMS13(m2);
+        }
+    if(m3>= 260.0 && m3< 4000.0)
+        {
+        THoEX_pp_phi3_phi1phi1_bbZZ_CMS13=pp_phi3_phi1phi1_with_channel_bbZZ_TH13/ip_ex_pp_phi_phi1phi1_bbZZ_CMS13(m3);
+        }
     
     
     //ip_ex_pp_phi_phi1phi1_bbWWorbbtautau_CMS13
@@ -9586,6 +10126,33 @@ void GeneralTHDMcache::computeHeavyHiggs()
         THoEX_gg_phi3_phi1phi1_gagaWW_ATLAS13=gg_phi3_phi1phi1_gagaWW_TH13/ip_ex_gg_phi_phi1phi1_gagaWW_ATLAS13(m3);
     //     if(THoEX_gg_phi3_phi1phi1_gagaWW_ATLAS13 >5) return std::numeric_limits<double>::quiet_NaN();
         }
+    //CMS-PAS-B2G-24-010 (Included in late 2026)
+    if(m2>= 250.0 && m2<3000.0)
+            {
+             THoEX_gg_phi2_phi1phi1_gagaWW_CMS13=gg_phi2_phi1phi1_with_channel_gagaWW_TH13/ip_ex_gg_phi_phi1phi1_gagaWW_CMS13(m2);
+             }
+    if(m3>= 250.0 && m3<3000.0)
+            {
+             THoEX_gg_phi3_phi1phi1_gagaWW_CMS13=gg_phi3_phi1phi1_with_channel_gagaWW_TH13/ip_ex_gg_phi_phi1phi1_gagaWW_CMS13(m3);
+             }
+    //CMS arXiv:2506.23012 (Included in late 2026)
+    if(m2>= 260.0 && m2<1000.0)
+            {
+             THoEX_gg_phi2_phi1phi1_gagatautau_CMS13=gg_phi2_phi1phi1_with_channel_gagatautau_TH13/ip_ex_gg_phi_phi1phi1_gagatautau_CMS13(m2);
+             }
+    if(m3>= 260.0 && m3<1000.0)
+            {
+             THoEX_gg_phi3_phi1phi1_gagatautau_CMS13=gg_phi3_phi1phi1_with_channel_gagatautau_TH13/ip_ex_gg_phi_phi1phi1_gagatautau_CMS13(m3);
+             }
+    //ATLAS arXiv:2311.15956 (Included in late 2026)
+    if(m2>= 251.0 && m2<5000.0)
+            {
+             THoEX_gg_phi2_phi1phi1_ATLAS13=gg_phi2_phi1phi1_TH13/ip_ex_gg_phi_phi1phi1_ATLAS13(m2);
+             }
+    if(m3>= 251.0 && m3<5000.0)
+            {
+             THoEX_gg_phi3_phi1phi1_ATLAS13=gg_phi3_phi1phi1_TH13/ip_ex_gg_phi_phi1phi1_ATLAS13(m3);
+             }
     if(m2>= 220.0 && m2<1000.0)
         {
                                                                                                                                                                         
@@ -9713,21 +10280,31 @@ void GeneralTHDMcache::computeHeavyHiggs()
          }
     
     //ip_ex_bb_phi_phi1Z_tautaull_ATLAS13
-    if(m2>= 220.0 && m2<400.0)
-        {
+    //CMS 1910.11634 (2016 data): superseded by CMS 2501.14825 (THoEX_gg_phi{2,3}_phi1Z_tautaull_2_CMS13), OLD before late 2026
+//    if(m2>= 220.0 && m2<400.0)
+//        {
                                                                                                                                                                         
         //std::cout<<"\033[1;31m   stop171 \033[0m "<<std::endl;
         
-         THoEX_gg_phi2_phi1Z_tautaull_CMS13=gg_phi2_phi1Z_tautaull_TH13/ip_ex_gg_phi_phi1Z_tautaull_CMS13(m2);
+//         THoEX_gg_phi2_phi1Z_tautaull_CMS13=gg_phi2_phi1Z_tautaull_TH13/ip_ex_gg_phi_phi1Z_tautaull_CMS13(m2);
     //     if(THoEX_gg_phi2_phi1Z_tautaull_ATLAS13 >5) return std::numeric_limits<double>::quiet_NaN();
-         }
-    if(m3>= 220.0 && m3<400.0)
-        {
+//         }
+//    if(m3>= 220.0 && m3<400.0)
+//        {
                                                                                                                                                                         
         //std::cout<<"\033[1;31m   stop172 \033[0m "<<std::endl;
         
-         THoEX_gg_phi3_phi1Z_tautaull_CMS13=gg_phi3_phi1Z_tautaull_TH13/ip_ex_gg_phi_phi1Z_tautaull_CMS13(m3);
+//         THoEX_gg_phi3_phi1Z_tautaull_CMS13=gg_phi3_phi1Z_tautaull_TH13/ip_ex_gg_phi_phi1Z_tautaull_CMS13(m3);
     //     if(THoEX_gg_phi3_phi1Z_tautaull_ATLAS13 >5) return std::numeric_limits<double>::quiet_NaN();
+//         }
+    //CMS arXiv:2501.14825 (Included in late 2026)
+    if(m2>= 225.0 && m2<1000.0)
+         {
+         THoEX_gg_phi2_phi1Z_tautaull_2_CMS13=gg_phi2_phi1Z_with_channel_tautau_TH13/ip_ex_gg_phi_phi1Z_tautaull_2_CMS13(m2);
+         }
+    if(m3>= 225.0 && m3<1000.0)
+         {
+         THoEX_gg_phi3_phi1Z_tautaull_2_CMS13=gg_phi3_phi1Z_with_channel_tautau_TH13/ip_ex_gg_phi_phi1Z_tautaull_2_CMS13(m3);
          }
     
     
@@ -9854,6 +10431,36 @@ void GeneralTHDMcache::computeHeavyHiggs()
         
         THoEX_gg_phi3_phi2Z_WWZ_ATLAS13=gg_phi3_phi2Z_WWZ_TH13/ip_ex_gg_phii_phijZ_WWZ_ATLAS13(m2,m3);
     }
+    //CMS arXiv:2412.00570 (Included in late 2026)
+    if(m2 >= 430.0 && m2 <2100.0 && m3>=330.0 && m3<2000.0 && m2-m3>=100)
+        {
+        THoEX_gg_phi2_phi3Z_ttZ_CMS13=gg_phi2_phi3Z_ttZ_TH13/ip_ex_gg_phii_phijZ_ttZ_CMS13(m3,m2);
+        }
+    if(m3 >= 430.0 && m3 <2100.0 && m2>=330.0 && m2<2000.0 && m3-m2>=100)
+        {
+        THoEX_gg_phi3_phi2Z_ttZ_CMS13=gg_phi3_phi2Z_ttZ_TH13/ip_ex_gg_phii_phijZ_ttZ_CMS13(m2,m3);
+        }
+    //ATLAS arXiv:2401.04742 (Included in late 2026)
+    if(m2 >= 320.0 && m2 <1300.0 && m3>=220.0 && m3<1000.0 && m2-m3>=100)
+        {
+        THoEX_gg_phi2_phi3Z_ZZZ_ATLAS13=gg_phi2_phi3Z_ZZZ_TH13/ip_ex_gg_phii_phijZ_ZZZ_ATLAS13(m3,m2);
+        }
+    if(m3 >= 320.0 && m3 <1300.0 && m2>=220.0 && m2<1000.0 && m3-m2>=100)
+        {
+        THoEX_gg_phi3_phi2Z_ZZZ_ATLAS13=gg_phi3_phi2Z_ZZZ_TH13/ip_ex_gg_phii_phijZ_ZZZ_ATLAS13(m2,m3);
+        }
+    //Commented out in late 2026: CMS 2508.11494 (X -> Y h -> gamma gamma b b) needs CP violation, which GeneralTHDM does not implement (observable would be identically 0)
+    // //CMS arXiv:2508.11494 (Included in late 2026): X -> Y h, Y -> gamma gamma, h -> bb; limit is 0 outside the covered (mX,mY) region
+    // if(m3 >= 240.0 && m3 <= 1000.0 && m2 >= 70.0 && m2 <= 800.0)
+        // {
+        // double lim = ip_ex_gg_phii_phijphi1_gagabb_CMS13(m3,m2);
+        // if(lim > 0.0) THoEX_gg_phi3_phi2phi1_gagabb_CMS13=gg_phi3_phi2phi1_gagabb_TH13/lim;
+        // }
+    // if(m2 >= 240.0 && m2 <= 1000.0 && m3 >= 70.0 && m3 <= 800.0)
+        // {
+        // double lim = ip_ex_gg_phii_phijphi1_gagabb_CMS13(m2,m3);
+        // if(lim > 0.0) THoEX_gg_phi2_phi3phi1_gagabb_CMS13=gg_phi2_phi3phi1_gagabb_TH13/lim;
+        // }
     
     
     
@@ -9892,7 +10499,8 @@ void GeneralTHDMcache::computeHeavyHiggs()
         
     //    if(THoEX_pp_Hp_taunu_CMS8 >5) return std::numeric_limits<double>::quiet_NaN();
          }
-    if(mHp>= 180.0 && mHp<2000.0)//exp can start in 150 GeV but theoretical no, we should compute more points there
+    //if(mHp>= 180.0 && mHp<2000.0)//exp can start in 150 GeV but theoretical no, we should compute more points there   //OLD before late 2026
+    if(mHp>= 180.0 && mHp<3000.0)//exp (ATLAS 2412.17584) starts at 80 GeV but the theory cross section starts at 180 GeV   //Updated in late 2026
         {
                                                                                                                                                                         
         //////std::cout<<"\033[1;31m   stop189 \033[0m "<<std::endl;
@@ -9989,6 +10597,11 @@ void GeneralTHDMcache::computeHeavyHiggs()
         
         THoEX_pp_Hpm_tb_CMS13=pp_Hpm_tb_TH13/ip_ex_pp_Hpm_tb_CMS13(mHp);
     //    if(THoEX_pp_Hpm_tb_CMS13 >5) return std::numeric_limits<double>::quiet_NaN();
+         }
+    //ATLAS 2411.03969: pp -> tbHpm -> tbWh -> tbWbb, Included in late 2026
+    if(mHp>= 250.0 && mHp<3000.0)
+        {
+        THoEX_pp_Hpm_phi1W_bbW_ATLAS13=pp_Hpm_phi1W_bbW_TH13/ip_ex_pp_Hpm_phi1W_bbW_ATLAS13(mHp);
          }
 }
 
@@ -10396,7 +11009,8 @@ void GeneralTHDMcache::computeLowMass()
 
     THoEX_t_Hpb_csb_CMS13 = 0.0;
 
-    if(mHp >= 80.0 && mHp <= 160.0)
+    //if(mHp >= 80.0 && mHp <= 160.0)   //OLD before late 2026 (CMS-HIG-18-021)
+    if(mHp >= 40.0 && mHp <= 160.0)     //Updated in late 2026 (CMS 2604.27795)
     {
         THoEX_t_Hpb_csb_CMS13 = (Br_ttoHpb * Br_Hptocs) / ip_low_t_Hpb_csb_CMS13(mHp);
     }
@@ -10472,7 +11086,8 @@ void GeneralTHDMcache::computeLowMass()
 
     THoEX_pp_HpHm_taunutaunu_ATLAS13 = 0.0;
 
-    if(mHp >= 80.0 && mHp < 440.0)
+    //if(mHp >= 80.0 && mHp < 440.0)     //OLD before late 2026
+    if(mHp >= 80.0 && mHp < 560.0)     //Updated in late 2026 (ATLAS 2402.00603)
     {
         //One can try with LO cross-section too.
         THoEX_pp_HpHm_taunutaunu_ATLAS13 = (ip_csr_HpHm_pp_13_NLO(mHp) * Br_Hptotaunu * Br_Hptotaunu) / ip_susy_pp_HpHm_taunutaunu_ATLAS13(mHp);
