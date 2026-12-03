@@ -1279,6 +1279,36 @@ public:
      */
     virtual const double R0_f(const Particle f) const override;
     
+    /**
+     * @brief The new physics contribution to the ratio of invisible and leptonic (electron) decay widths of the @f$Z@f$ boson, @f$\delta R_{inv}@f$.
+     * @return @f$\delta R_{inv}@f$
+     */
+    virtual const double deltaR_inv() const override;
+
+    /**
+     * @brief The ratio of the invisible and leptonic (electron) decay widths of the @f$Z@f$ boson, @f$R_{inv}@f$.
+     * @return @f$R_{inv}@f$, including SM plus NP contributions
+     *
+     * @attention This function is applicable only to the NP model classes that
+     * are inherited from NPbase.
+     */
+    virtual const double R_inv() const override;
+    
+    /**
+     * @brief The new physics contribution to the number of neutrinos dervied from the @f$Z@f$ pole measurements.
+     * @return @f$\delta N_{\nu}@f$
+     */
+    virtual const double deltaN_nu() const override;
+
+    /**
+     * @brief The number of neutrinos dervied from the @f$Z@f$ pole measurements, @f$N_{\nu}@f$.
+     * @return @f$N_{\nu}@f$, including SM plus NP contributions
+     *
+     * @attention This function is applicable only to the NP model classes that
+     * are inherited from NPbase.
+     */
+    virtual const double N_nu() const override;
+    
     ////////////////////////////////////////////////////////////////////////
     
     // LEP2 definitions for 2 to 2 fermion processes

@@ -16880,6 +16880,100 @@ const double NPSMEFTd6General::R0_f(const Particle f) const
     return (trueSM.R0_f(f) + deltaR0_f(f));
 }
 
+
+const double NPSMEFTd6General::deltaR_inv() const
+{
+    double dR_inv = 0., delGVe = 0., delGAe = 0., deltaGe = 0., Ge = 0.;
+    bool nonZeroNP = false;
+
+    delGVe = deltaGV_f(leptons[ELECTRON]);
+    delGAe = deltaGA_f(leptons[ELECTRON]);
+    if (delGVe != 0.0 || delGAe != 0.0) nonZeroNP = true;
+
+    double delGVnu[3], delGAnu[3];
+    for (int p = 0; p < 3; ++p) {
+        delGVnu[p] = deltaGV_f(leptons[2*p]);
+        delGAnu[p] = deltaGA_f(leptons[2*p]);
+        if (delGVnu[p] != 0.0 || delGAnu[p] != 0.0 ) nonZeroNP = true;
+    }
+
+    if (nonZeroNP) {
+
+        double gVe = trueSM.gV_f(leptons[ELECTRON]).real();
+        double gAe = trueSM.gA_f(leptons[ELECTRON]).real();
+        Ge = gVe * gVe + gAe * gAe;
+        deltaGe = 2.0 * (gVe * delGVe + gAe * delGAe);
+
+        double Gnu[3], deltaGnu[3];
+        double gVnu, gAnu;
+        double Gnu_sum = 0.0, delGnu_sum = 0.0;
+        for (int p = 0; p < 3; ++p) {
+            gVnu = trueSM.gV_f(leptons[2*p]).real();
+            gAnu = trueSM.gA_f(leptons[2*p]).real();
+              
+
+            Gnu[p] = gVnu * gVnu + gAnu * gAnu;
+
+            deltaGnu[p] = 2.0 * (gVnu * delGVnu[p] + gAnu * delGAnu[p]);
+
+            Gnu_sum += Gnu[p];
+            delGnu_sum += deltaGnu[p];
+        }
+
+        dR_inv = delGnu_sum / Ge - Gnu_sum * deltaGe / Ge / Ge;
+    }
+    return dR_inv;
+}
+
+const double NPSMEFTd6General::R_inv() const
+{
+    return ( trueSM.R_inv() + deltaR_inv() );
+}
+
+
+const double NPSMEFTd6General::deltaN_nu() const
+{   
+    double dNnu = 0.0;
+    double Gl1, Gl2, Gl3, Gl, Ginv;
+    double dRl1, dRl2, dRl3, dRl;
+    double Rl1, Rl2, Rl3, Rl;
+    double shad0;
+    
+    Gl1 = trueSM.GammaZ(leptons[ELECTRON]);
+    Gl2 = trueSM.GammaZ(leptons[MU]);
+    Gl3 = trueSM.GammaZ(leptons[TAU]);
+    
+    Gl = (1.0/3.0) * (Gl1 + Gl2 + Gl3);
+    
+    Ginv = trueSM.GammaZ(leptons[NEUTRINO_1]) + 
+            trueSM.GammaZ(leptons[NEUTRINO_2]) +
+            trueSM.GammaZ(leptons[NEUTRINO_3]);
+    
+    dRl1 = deltaR0_f(leptons[ELECTRON]);
+    dRl2 = deltaR0_f(leptons[MU]);
+    dRl3 = deltaR0_f(leptons[TAU]);
+    
+    dRl = (1.0/3.0) * (dRl1 + dRl2 + dRl3);
+    
+    Rl1 = trueSM.R0_f(leptons[ELECTRON]);
+    Rl2 = trueSM.R0_f(leptons[MU]);
+    Rl3 = trueSM.R0_f(leptons[TAU]);
+    
+    Rl = (1.0/3.0) * (Rl1 + Rl2 + Rl3);
+    
+    shad0 = trueSM.sigma0_had();
+    
+    dNnu = -3.0*(Gl/Ginv)*dRl +
+            (Gl/Ginv)*sqrt(3.0*M_PI*Rl/Mz/Mz/shad0)*(-3.0*deltaSigmaHadron()/shad0 + 3.0* dRl/Rl);
+
+    return dNnu;
+}
+
+const double NPSMEFTd6General::N_nu() const
+{
+    return ( trueSM.N_nu() + deltaN_nu() );
+}
+
 ////////////////////////////////////////////////////////////////////////
 
 const double NPSMEFTd6General::deltaGV_f(const Particle p) const {
