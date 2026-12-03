@@ -1,0 +1,13 @@
+# CMS arXiv:2608.10148, Fig. 7a (scalar phi, relative width 4%), 138fb^-1 (13TeV) + 35fb^-1 (13.6TeV, scaled to 13TeV by the paper). HEPdata link: https://www.hepdata.net/record/ins3189959 (table 'Figure 7a', table_doi: 10.17182/hepdata.170073.v2/t19)
+# observed 95% exclusion limits on sig(pp->tt+phi)*BR(phi->tt) at 13TeV (s-channel only, no interference with SM tttt); HEPData values in fb, converted to pb
+# mH[GeV] | sig*BR_95% [pb]
+5.000000e+02	4.123800e-01
+7.500000e+02	1.667900e-01
+1.000000e+03	8.573600e-02
+1.250000e+03	4.464800e-02
+1.500000e+03	2.804200e-02
+1.750000e+03	2.579700e-02
+2.000000e+03	1.825400e-02
+2.500000e+03	1.208700e-02
+3.000000e+03	1.003000e-02
+4.000000e+03	8.733900e-03

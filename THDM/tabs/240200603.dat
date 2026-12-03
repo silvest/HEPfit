@@ -1,0 +1,28 @@
+# ATLAS, arXiv:2402.00603 (CERN-EP-2023-295), JHEP 05 (2024) 150, Auxiliary Table 1 (tau_L tau_L column)
+# data at https://www.hepdata.net/record/ins2754043, Table 53 (doi 10.17182/hepdata.145758.v1/t53)
+# observed 95% exclusion limits on sig(pp -> H+ H-)*BR(H+ -> tau nu)*BR(H- -> tau nu) at 13 TeV, 139 fb^-1
+# left-handed stau pair production interpreted as charged Higgs; m(neutralino1) = 1 GeV row interpreted as H+ -> tau + inv
+# supersedes arXiv:1911.06660 (ATLAS_CERN-EP-2019-191_7b.dat), same data set
+# original values in fb (2 significant figures), converted to pb
+# mH+[GeV] | sig[pb]*BR*BR_95%
+80.0	6.300000e-01
+100.0	1.900000e-01
+120.0	6.100000e-02
+140.0	2.300000e-02
+160.0	1.400000e-02
+180.0	9.100000e-03
+200.0	6.100000e-03
+220.0	4.300000e-03
+240.0	3.100000e-03
+260.0	2.500000e-03
+280.0	2.500000e-03
+300.0	2.200000e-03
+320.0	1.600000e-03
+340.0	1.400000e-03
+360.0	1.400000e-03
+380.0	1.200000e-03
+400.0	1.000000e-03
+440.0	8.900000e-04
+480.0	7.800000e-04
+520.0	6.800000e-04
+560.0	6.500000e-04

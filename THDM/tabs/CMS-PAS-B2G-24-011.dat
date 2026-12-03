@@ -1,0 +1,30 @@
+# CMS-PAS-B2G-24-011, Fig. 5-a (spin 0), 138fb^-1, 13TeV. Not in HEPdata; values extracted from the vector PDF of the figure:
+# https://cms-results.web.cern.ch/cms-results/public-results/preliminary-results/B2G-24-011/CMS-PAS-B2G-24-011_Figure_005-a.pdf
+# observed 95% exclusion limits on sig(pp->X->hh) (no h decay BRs included); figure values in fb, converted to pb
+# Note: at mX=320 GeV the figure gives 947.5 fb while the PAS text quotes 970.7 fb; figure value used
+# mH[GeV] | sig_95% [pb]
+2.500000e+02	2.069787e-01
+2.600000e+02	3.441182e-01
+2.700000e+02	2.523395e-01
+2.800000e+02	2.961513e-01
+3.000000e+02	4.548090e-01
+3.200000e+02	9.475279e-01
+3.500000e+02	2.322349e-01
+4.000000e+02	1.063071e-01
+4.500000e+02	5.265680e-02
+5.000000e+02	4.472139e-02
+5.500000e+02	3.466357e-02
+6.000000e+02	2.523467e-02
+6.500000e+02	1.860177e-02
+7.000000e+02	1.051742e-02
+7.500000e+02	9.158404e-03
+8.000000e+02	1.669057e-02
+8.500000e+02	1.468102e-02
+9.000000e+02	1.075456e-02
+1.000000e+03	1.233138e-02
+1.250000e+03	7.416461e-03
+1.500000e+03	1.116914e-02
+1.750000e+03	1.289346e-02
+2.000000e+03	1.047520e-02
+2.500000e+03	1.725675e-02
+3.000000e+03	3.456898e-02

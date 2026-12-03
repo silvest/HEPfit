@@ -1,0 +1,15 @@
+# 2601.20011 (CMS-B2G-24-014), Fig. 5a (spin 0). HEPdata link: https://www.hepdata.net/record/ins3112692 (table_doi: 10.17182/hepdata.166218.v2/t7)
+# Supersedes 1808.01365
+# observed 95% exclusion limits on sig(pp->X->hh) (SM h BRs assumed, no h decay BRs included); HEPData values in TeV and fb, converted to GeV and pb
+# mH[GeV] | sig_95% [pb]
+1.000000e+03	6.218700e-02
+1.200000e+03	4.610100e-02
+1.400000e+03	2.248000e-02
+1.600000e+03	1.697200e-02
+1.800000e+03	8.891900e-03
+2.000000e+03	6.916900e-03
+2.500000e+03	6.697100e-03
+3.000000e+03	4.754200e-03
+3.500000e+03	4.082400e-03
+4.000000e+03	3.808700e-03
+4.500000e+03	3.785800e-03

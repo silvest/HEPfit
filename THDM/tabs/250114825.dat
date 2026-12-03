@@ -1,0 +1,19 @@
+# CMS arXiv:2501.14825, Fig. 4 left (gg->A), 138fb^-1, 13TeV. HEPdata link: https://www.hepdata.net/record/ins2872775 (table 'Figure 4a', table_doi: 10.17182/hepdata.155628.v1/t1; the HEPData column label says tan(beta) but the values are the cross-section limits in pb, matching the paper abstract)
+# Supersedes 1910.11634 (as stated in the paper; that one starts at 220 GeV)
+# observed 95% exclusion limits on sig(gg->A)*BR(A->Zh) from the Z->ll, h->tautau final state (SM h->tautau and Z->ll BRs assumed)
+# mA[GeV] | sig*BR_95% [pb]
+2.250000e+02	9.430000e-01
+2.500000e+02	1.015000e+00
+2.750000e+02	7.810000e-01
+3.000000e+02	4.170000e-01
+3.250000e+02	4.160000e-01
+3.500000e+02	4.640000e-01
+3.750000e+02	3.330000e-01
+4.000000e+02	3.750000e-01
+4.500000e+02	3.380000e-01
+5.000000e+02	1.440000e-01
+6.000000e+02	9.100000e-02
+7.000000e+02	6.300000e-02
+8.000000e+02	6.000000e-02
+9.000000e+02	5.200000e-02
+1.000000e+03	4.900000e-02

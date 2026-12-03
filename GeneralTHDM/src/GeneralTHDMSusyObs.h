@@ -31,6 +31,7 @@ class GeneralTHDMcache;
  * @brief Ratio of the prediction and ATLAS upper limit for the cross-section times branching ratios
  * associated with the process @f$p p\to H^{+} H^{-} \to \tau^{+} \nu_{\tau} \tau^{-} \bar\nu_{\tau}@f$,
  * as interpreted from a search for pair-produced staus decaying into taus and neutralinos
+ * (left-handed staus, arXiv:2402.00603; updated in late 2026, previously arXiv:1911.06660)
  */
 class Hobs_pp_HpHm_taunutaunu_ATLAS13: public ThObservable {
 public:
