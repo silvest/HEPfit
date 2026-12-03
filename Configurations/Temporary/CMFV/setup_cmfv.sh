@@ -1,23 +1,25 @@
 #!/bin/bash
 # Assemble a run directory for the CMFV fit: the UTfit Winter27/Current configuration of this repository with the
 # model CMFV, plus the files of this directory.
-#   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions]
+#   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions] [--noepsp]
 #   (default) all five shifts dS (Ftt), dX, dY, dZ, dC7 free, rare-decay measurements in the likelihood
 #   --zdom        Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance; dC is CMFV_dX, on the
 #                 overlap [-3, 1.5] of the dX, dY, dZ ranges; CMFV_dY and CMFV_dZ are fixed and ignored)
 #   --smlike      only the SM-like solution, no flipped sign: dX > -2, dY > -0.95, dC7 < 0.5; with --zdom, dC > -0.95
 #   --predictions rare decays as noMCMC predictions only (likelihood computed outside HEPfit)
+#   --noepsp      eps'/eps as a noMCMC prediction only (as before the CMFV shifts entered K -> pi pi)
 # then: cd <output dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
-[ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
-ZDOM=0; SMLIKE=0; PRED=0
+[ -n "$OUT" ] || { sed -n 2,11p $0; exit 1; }
+ZDOM=0; SMLIKE=0; PRED=0; NOEPSP=0
 for a in "$@"; do
   case $a in
     --zdom) ZDOM=1 ;;
     --smlike) SMLIKE=1 ;;
     --predictions) PRED=1 ;;
+    --noepsp) NOEPSP=1 ;;
     *) echo "unknown option $a"; exit 1 ;;
   esac
 done
@@ -54,8 +56,13 @@ if [ $SMLIKE = 1 ]; then setflat CMFV_dC7 -0.6 0.5; fi
 for f in Flags_bsll.conf CMFV.conf Flavour_extra.conf FormFactors_DM.conf FormFactors_DM_cubic_placeholder.conf h_lambda.conf Observables_CMFV.conf; do
   [ -f $f ] && { grep -q "IncludeFile $f" StandardModel.conf || echo "IncludeFile $f" >> StandardModel.conf; }
 done
-# eps'/eps: the CMFV shifts do not enter the Delta S = 1 matching of K -> pi pi yet; B_s -> mu mu: our average of the
-# LHCb Run 1-3, CMS and ATLAS results enters through Observables_CMFV.conf instead of the UTfit one
-sed -i -E 's/^(\s*Observable\s+(EpsilonP_O_Epsilon|BRbar_Bsmumu)\s.*)\bMCMC(\s+)weight/\1noMCMC\3weight/' UTfit_SM.conf
-grep -E '^\s*Observable\s+(EpsilonP_O_Epsilon|BRbar_Bsmumu)\s' UTfit_SM.conf | grep -q -w MCMC && { echo "failed to disable eps'/eps, Bs->mumu"; exit 1; }
+# B_s -> mu mu: our average of the LHCb Run 1-3, CMS and ATLAS results enters through Observables_CMFV.conf instead of
+# the UTfit one. eps'/eps: the UTfit measurement stays in the likelihood (dX, dY, dZ enter the electroweak penguins of
+# K -> pi pi, CMFVMatching::CMK), unless --noepsp.
+NOFIT="BRbar_Bsmumu"; [ $NOEPSP = 1 ] && NOFIT="EpsilonP_O_Epsilon|BRbar_Bsmumu"
+sed -i -E "s/^(\s*Observable\s+($NOFIT)\s.*)\bMCMC(\s+)weight/\1noMCMC\3weight/" UTfit_SM.conf
+grep -E "^\s*Observable\s+($NOFIT)\s" UTfit_SM.conf | grep -q -w MCMC && { echo "failed to disable $NOFIT"; exit 1; }
+if [ $NOEPSP = 0 ]; then
+  grep -E '^\s*Observable\s+EpsilonP_O_Epsilon\s' UTfit_SM.conf | grep -q -w MCMC || { echo "eps'/eps not in the likelihood"; exit 1; }
+fi
 echo "CMFV configuration written to $OUT"

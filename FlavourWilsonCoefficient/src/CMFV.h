@@ -35,6 +35,12 @@
  *   @f$\Delta C_{10}=-\Delta Y/s_W^2@f$ and @f$\Delta C_9=\Delta Y/s_W^2-4\Delta Z@f$;
  * @li CMFV_dC7: shift of @f$C_7^{\rm eff}@f$ at the scale CMFV_muNP .
  *
+ * In @f$K\to\pi\pi@f$ (@f$\varepsilon'/\varepsilon@f$), @f$\Delta X@f$, @f$\Delta Y@f$, @f$\Delta Z@f$ shift the
+ * @f$O(\alpha_e)@f$ electroweak-penguin coefficients at @f$M_W@f$:
+ * @f$\Delta C_3=\frac{\alpha}{6\pi s_W^2}(2\Delta Y-\Delta X)@f$, @f$\Delta C_7=\frac{\alpha}{6\pi}4\Delta Z@f$,
+ * @f$\Delta C_9=\frac{\alpha}{6\pi}\left[4\Delta Z-\frac{2}{s_W^2}(\Delta X+\Delta Y)\right]@f$ (see CMFVMatching::CMK).
+ * The gluon penguin @f$E@f$ is not shifted.
+ *
  * Optional parameters CMFV_r_bsg, CMFV_r_bsll, CMFV_r_Bmumu (default 1): multiplicative theory-uncertainty factors,
  * applied in the configuration as "CMFV_r_bsg*BR_bsgamma" etc. (see ScaledObs).
  *

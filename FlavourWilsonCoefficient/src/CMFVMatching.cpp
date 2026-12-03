@@ -45,6 +45,32 @@ void CMFVMatching::zeroAll(WilsonCoefficient& w, unsigned int n, bool qed)
     }
 }
 
+// K -> pi pi (eps'/eps), Buras basis Q1..Q10 of StandardModelMatching::CMK. The SM O(alpha_e) matching at Muw,
+// Ale/(4 pi) * setWCbnlepEW, written with the gauge-independent master functions (2 B0 + C0 = 2 Y0 - X0,
+// 4 C0 + D0 = 4 Z0, 10 B0 - 4 C0 = -2 (X0 + Y0); Buras, Jamin, hep-ph/0306217) reads
+//   C3 = alpha/(6 pi s_W^2) (2 Y - X),   C7 = alpha/(6 pi) (4 Z - 4/9),   C9 = alpha/(6 pi) [4 Z - 4/9 - 2 (X + Y)/s_W^2],
+// with the CKM factor lambda_t carried by the "y" part of the coefficients (AmpDS1). The shifts dX, dY, dZ are added
+// to these NLO_QED11 coefficients of the SM block itself, with the same alpha = Ale and s_W^2 = pi Ale/(sqrt2 G_F M_W^2)
+// as setWCbnlepEW: HeffDS1::ComputeCoeffDS1PPv evolves only the first block returned by CMK(), so a separate NP block
+// would be ignored. Not shifted in this model: the gluon penguin E (C3..C6 at O(alpha_s)) and the chromomagnetic
+// operator, which is not in the Q1..Q10 basis.
+std::vector<WilsonCoefficient>& CMFVMatching::CMK()
+{
+    std::vector<WilsonCoefficient>& v = StandardModelMatching::CMK(); // rebuilt from the SM coefficients at each call
+    WilsonCoefficient& w = v.front();
+    if (w.getOrder_qed() < NLO_QED11) return (v);
+    double ale = myCMFV.getAle();
+    double Mw = myCMFV.Mw();
+    double sw2 = M_PI * ale / (sqrt(2.) * myCMFV.getGF() * Mw * Mw);
+    double dX = myCMFV.getdX(), dY = myCMFV.getdY(), dZ = myCMFV.getdZ();
+    double co = ale / 4. / M_PI * 2. / 3.; // alpha/(6 pi) = Ale/(4 pi) * 2/3, as in setWCbnlepEW
+    double dC[3] = {co * (2. * dY - dX) / sw2, co * 4. * dZ, co * (4. * dZ - 2. * (dX + dY) / sw2)};
+    const unsigned int idx[3] = {2, 6, 8}; // C3, C7, C9
+    for (unsigned int k = 0; k < 3; k++)
+        w.setCoeff(idx[k], (*w.getCoeff(NLO_QED11))(idx[k]) + dC[k], NLO_QED11);
+    return (v);
+}
+
 // K -> pi nu nu. SM: 4 G_F/sqrt2 * alpha(M_Z)/(2 pi s_W^2) * lambda_t * X_0(x_t)
 std::vector<WilsonCoefficient>& CMFVMatching::CMkpnn()
 {
