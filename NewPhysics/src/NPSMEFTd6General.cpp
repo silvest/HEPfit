@@ -15419,7 +15419,8 @@ const double NPSMEFTd6General::alphaMz() const {
             -0.000023 * getSMEFTCoeffEW("CHdR",2, 2) -0.000128 * getSMEFTCoeffEW("CllR",0, 0, 1, 1) +0.000495 * getSMEFTCoeffEW("CllR",0, 1, 1, 0) +0.00011 * getSMEFTCoeffEW("Clq3R",0, 0, 2, 2)  
             +0.00011 * getSMEFTCoeffEW("Clq3R",1, 1, 2, 2) ) * v2; 
     
-    return (trueSM.alphaMz() * (1.0 + 2.0 * delta_e + delta_A) + cNLOd6 * deltaNLO );
+//    return (trueSM.alphaMz() * (1.0 + 2.0 * delta_e + delta_A) + cNLOd6 * deltaNLO );    
+    return ( trueSM.alphaMz() + aleMz * ( 2.0 * delta_e + delta_A) + cNLOd6 * deltaNLO );
 }
 
 const double NPSMEFTd6General::Dalpha5hMz() const {
