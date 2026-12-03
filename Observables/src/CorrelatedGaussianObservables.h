@@ -56,8 +56,11 @@ public:
     virtual ~CorrelatedGaussianObservables();
 
     /**
-     * @brief Computes the covariance matrix for the correlated Gaussian observables set.
-     * @param Corr the correlation matrix for the correlated Gassian observables set
+     * @brief Computes the inverse covariance matrix and the normalisation for the correlated Gaussian observables set.
+     * @details From the Cholesky decomposition of the correlation matrix and the Gaussian errors. Throws if a
+     * Gaussian error is not positive or the correlation matrix is not positive definite. With an inverse
+     * covariance given in the configuration file (ObservablesWithCovarianceInverse), that matrix is used as it is.
+     * @param Corr the correlation matrix (or the inverse covariance matrix) for the correlated Gaussian observables set
      */
     void ComputeCov(const TMatrixDSym& Corr);
 
@@ -65,7 +68,7 @@ public:
      * @brief A method to compute the weight associated with the observable.
      * @details The log of the multivariate Gaussian density normalised to 1,
      * @f$-\frac12 r^T C^{-1} r - \frac12\ln\det(2\pi C)@f$ (see Observable::computeWeight(double)); the
-     * normalisation is omitted (0) if the (inverse) covariance matrix is not positive definite.
+     * normalisation is omitted (0) if an inverse covariance matrix given in the configuration file is not positive definite.
      */
     virtual double computeWeight();
 

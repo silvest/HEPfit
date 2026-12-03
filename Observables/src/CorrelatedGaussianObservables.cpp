@@ -12,8 +12,10 @@
 #include <fstream>
 #include <TMatrixD.h>
 #include <TVectorD.h>
+#include <TDecompChol.h>
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 
 CorrelatedGaussianObservables::CorrelatedGaussianObservables(std::string name_i) {
     name = name_i;
@@ -88,47 +90,38 @@ void CorrelatedGaussianObservables::ComputeCov(const TMatrixDSym& Corr) {
                 throw std::runtime_error("The correlated observable " + Obs.at(i).getName() + " in " + name + " has a non-positive Gaussian error!");
         }
 
-        // Check the correlation (hence the covariance) matrix is positive definite
-        TMatrixDSymEigen corrES(Corr);
-        TVectorD egval(corrES.GetEigenValues());
-        unsigned int EVbad = 0;
-        for (unsigned int i = 0; i < size; i++) {
-            if (egval(i) <= 0.) {
-                EVbad++;
-            }
+        /* C = D R D with D = diag(err), so C^-1 = D^-1 R^-1 D^-1 and ln det C = ln det R + 2 sum ln err.
+           Only the correlation matrix R, whose entries are of order 1, is decomposed: ROOT declares an LU
+           pivot of the covariance below DBL_EPSILON singular (an absolute threshold) and then leaves the
+           matrix unchanged, which silently dropped sets with small errors from the likelihood.
+           The Cholesky decomposition R = U^T U exists only if R is positive definite. */
+        TDecompChol chol(Corr);
+        if (!chol.Decompose()) {
+            TMatrixDSymEigen corrES(Corr);
+            const TVectorD egval(corrES.GetEigenValues());
+            double minEigenvalue = egval(0);
+            for (unsigned int i = 1; i < size; i++)
+                minEigenvalue = std::min(minEigenvalue, egval(i));
+            std::ostringstream out;
+            out << "The correlation matrix of the correlated observables in " << name
+                << " is not positive definite (smallest eigenvalue " << minEigenvalue
+                << "): check its entries, e.g. correlations rounded inconsistently.";
+            throw std::runtime_error(out.str());
         }
-        if (EVbad > 0) {
-            std::cout << "WARNING: Covariance matrix of the correlated observables in "<< name <<" is not a positive definite matrix!" << std::endl;
-            std::cout << "("<< EVbad <<" non positive eigenvalue(s).)" << std::endl;
-            sleep(2);
-        }
-        // normalisation -1/2 ln det(2 pi C); left at 0 if C is not positive definite
-        logNorm = 0.;
-        if (EVbad == 0) {
-            double logDet = 0.;
-            for (unsigned int i = 0; i < size; i++)
-                logDet += log(egval(i)) + 2. * log(err(i));
-            logNorm = -0.5 * size * log(2. * M_PI) - 0.5 * logDet;
-        }
+        const TMatrixD& U = chol.GetU();
+        double logDet = 0.;
+        for (unsigned int i = 0; i < size; i++)
+            logDet += 2. * log(U(i, i)) + 2. * log(err(i));
+        logNorm = -0.5 * size * log(2. * M_PI) - 0.5 * logDet;
 
-        // Invert the correlation matrix and check the result: Invert() does not report a failure
-        TMatrixDSym CorrInv(Corr);
-        CorrInv.Invert();
-        double maxDev = 0.;
-        for (unsigned int i = 0; i < size; i++) {
-            for (unsigned int j = 0; j < size; j++) {
-                double s = 0.;
-                for (unsigned int k = 0; k < size; k++)
-                    s += Corr(i, k) * CorrInv(k, j);
-                maxDev = std::max(maxDev, std::fabs(s - (i == j ? 1. : 0.)));
-            }
-        }
-        if (!(maxDev < 1.e-8))
+        TMatrixDSym CorrInv(size);
+        if (!chol.Invert(CorrInv))
             throw std::runtime_error("Inversion of the correlation matrix of the correlated observables in " + name + " failed!");
 
+        // symmetrised: the inverse is computed column by column
         for (unsigned int i = 0; i < size; i++) {
             for (unsigned int j = 0; j < size; j++)
-                InvCov(i, j) = CorrInv(i, j) / (err(i) * err(j));
+                InvCov(i, j) = 0.5 * (CorrInv(i, j) + CorrInv(j, i)) / (err(i) * err(j));
         }
     }
 }
