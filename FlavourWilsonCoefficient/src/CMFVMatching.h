@@ -21,8 +21,8 @@ class CMFV;
  * @details The shift of S enters through S0(x_t, x_t). The shifts
  * of X, Y, Z and C7eff enter as one additional leading-order Wilson-coefficient block per
  * Delta F = 1 sector, with the normalisation of the corresponding SM matching. In the
- * K -> pi pi sector (CMK, used by eps'/eps) the shifts of X, Y, Z are added to the
- * O(alpha_e) electroweak-penguin coefficients of the SM block itself.
+ * K -> pi pi sector (CMK, used by eps'/eps) the NP block carries the shifts of the
+ * O(alpha_e) electroweak-penguin coefficients C3, C7, C9 due to X, Y, Z.
  */
 class CMFVMatching : public StandardModelMatching {
 public:
@@ -46,8 +46,8 @@ private:
 
     // 
     void zeroAll(WilsonCoefficient& w, unsigned int n, bool qed);
-    WilsonCoefficient npkpnn, npbsnn, npbdnn, npbsmm, npbdmm, npbsg, npBMll;
-    std::vector<WilsonCoefficient> vkpnn, vbsnn, vbdnn, vbsmm, vbdmm, vbsg, vBMll;
+    WilsonCoefficient npk, npkpnn, npbsnn, npbdnn, npbsmm, npbdmm, npbsg, npBMll;
+    std::vector<WilsonCoefficient> vk, vkpnn, vbsnn, vbdnn, vbsmm, vbdmm, vbsg, vBMll;
     std::vector<WilsonCoefficientNew> vDF1;
 };
 

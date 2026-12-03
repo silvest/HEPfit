@@ -36,36 +36,37 @@ gslpp::vector<gslpp::complex>** HeffDS1::ComputeCoeffDS1PPv(double mu, schemes s
 
     switch (scheme) {
         case NDR:
+            // all matching blocks (SM and, e.g., new physics) are evolved and summed
             for (unsigned int i = 0; i < mcb.size(); i++) {
-                if (i == 0) {
-                    for (int j = LO; j <= ordDF1; j++) {
-                        for (int k = LO; k <= j; k++) {
-                            //Evolves the LO terms and the ones proportional to alpha_s 
-                            coeffds1.setCoeff(*coeffds1.getCoeff(orders(j)) +
-                                    u->Df1Evolnlep(mu, mcb[i].getMu(),
-                                    orders(k), NO_QED, mcb[i].getScheme())*
-                                    (*(mcb[i].getCoeff(orders(j - k)))), orders(j));
-                        }
+                for (int j = LO; j <= ordDF1; j++) {
+                    for (int k = LO; k <= j; k++) {
+                        //Evolves the LO terms and the ones proportional to alpha_s 
+                        coeffds1.setCoeff(*coeffds1.getCoeff(orders(j)) +
+                                u->Df1Evolnlep(mu, mcb[i].getMu(),
+                                orders(k), NO_QED, mcb[i].getScheme())*
+                                (*(mcb[i].getCoeff(orders(j - k)))), orders(j));
                     }
-                    switch (ordqedDF1) {
-                        case NLO_QED11:
-                            coeffds1.setCoeff(u->Df1Evolnlep(mu, mcb[i].getMu(),
-                                    LO, LO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(NLO))) +
-                                    u->Df1Evolnlep(mu, mcb[i].getMu(),
-                                    LO, NO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(NLO_QED11))) +
-                                    u->Df1Evolnlep(mu, mcb[i].getMu(),
-                                    LO, NLO_QED11, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO))) +
-                                    u->Df1Evolnlep(mu, mcb[i].getMu(),
-                                    NLO, NO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO_QED))), NLO_QED11);
-                        case LO_QED:
-                            coeffds1.setCoeff(u->Df1Evolnlep(mu, mcb[i].getMu(),
-                                    LO, LO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO))) +
-                                    u->Df1Evolnlep(mu, mcb[i].getMu(),
-                                    LO, NO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO_QED))), LO_QED);
-                            break;
-                        default:
-                            throw std::runtime_error("Error in EvolDF1nlep::Df1Evolnlep()");
-                    }
+                }
+                switch (ordqedDF1) {
+                    case NLO_QED11:
+                        coeffds1.setCoeff(*coeffds1.getCoeff(NLO_QED11) +
+                                u->Df1Evolnlep(mu, mcb[i].getMu(),
+                                LO, LO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(NLO))) +
+                                u->Df1Evolnlep(mu, mcb[i].getMu(),
+                                LO, NO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(NLO_QED11))) +
+                                u->Df1Evolnlep(mu, mcb[i].getMu(),
+                                LO, NLO_QED11, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO))) +
+                                u->Df1Evolnlep(mu, mcb[i].getMu(),
+                                NLO, NO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO_QED))), NLO_QED11);
+                    case LO_QED:
+                        coeffds1.setCoeff(*coeffds1.getCoeff(LO_QED) +
+                                u->Df1Evolnlep(mu, mcb[i].getMu(),
+                                LO, LO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO))) +
+                                u->Df1Evolnlep(mu, mcb[i].getMu(),
+                                LO, NO_QED, mcb[i].getScheme()) * (*(mcb[i].getCoeff(LO_QED))), LO_QED);
+                        break;
+                    default:
+                        throw std::runtime_error("Error in EvolDF1nlep::Df1Evolnlep()");
                 }
             }
             return coeffds1.getCoeff();
