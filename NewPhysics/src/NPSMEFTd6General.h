@@ -1188,7 +1188,21 @@ public:
      * @return @f$R_{W,c)@f$ in GeV
      */
     virtual const double  RWc() const override;
-
+        
+    /**
+     * @brief The new physics contribution to the hadronic decay width of the @f$Z@f$ boson, @f$\delta \Gamma_{Z,had}@f$.
+     * @return @f$\delta \Gamma_{Z,had}@f$ in GeV
+     */
+    virtual const double deltaGamma_Zhad() const override;
+    
+    /**
+     * @brief The hadronic decay width of the @f$Z@f$ boson, @f$\Gamma_{Z,had}@f$.
+     * @details
+     * \Gamma_{Z,had} = \Gamma_Z,had}^{SM} + \Delta \Gamma_{Z,had}^{(1)} + \Delta \Gamma_{Z,had}^{(2)}
+     *
+     */
+    virtual const double Gamma_had() const override;
+    
     /**
      * @brief The lepton universality ratio @f$R_{Z,l_i/l_j)=\Gamma(Z\to l_i^+ l_i^-)/\Gamma(Z\to l_j^+ l_j^-)@f$.
      * @return @f$R_{Z,l_i/l_j)@f$ in GeV
@@ -1213,6 +1227,14 @@ public:
      * @return @f$\sigma_h^0@f$ in GeV@f$^{-2}@f$, including SM plus @f$\mathcal{O}(\Lambda^{-2})@f$ and @f$\mathcal{O}(\Lambda^{-4})@f$ NP contributions
      */
     virtual const double sigma0_had() const override;
+    
+    /**
+     * @brief The tree-level new physics contribution to the left-right asymmetry in @f$e^+e^-\to Z\to f \bar{f}@f$ at the
+     * @f$Z@f$-pole, @f$\delta \mathcal{A}_f@f$. 
+     * @param[in] f a lepton or quark
+     * @return @f$\delta \mathcal{A}_f@f$
+     */
+    virtual const double deltaA_f_tree(const Particle f) const;
 
     /**
      * @brief The new physics contribution to the left-right asymmetry in @f$e^+e^-\to Z\to f \bar{f}@f$ at the
@@ -1308,6 +1330,32 @@ public:
      * are inherited from NPbase.
      */
     virtual const double N_nu() const override;
+    
+    ////////////////////////////////////////////////////////////////////////
+    // Zff SM tree-level effective couplings to be used at the Z-pole
+    // The couplings for the top quark are set to zero, to avoid its contributions in some of the sums
+    
+    /**
+     * @brief The tree-level femionic neutral-current axial-vector coupling @f$g_A^f@f$ in the SM.
+     * @details
+     * @f[
+     * g_A^f = I_3^f\,.
+     * @f]
+     * @param[in] f a lepton or quark
+     * @return @f$g_{A,\,\mathrm{SM}}^f@f$
+     */
+    virtual const double gA_f_tree(const Particle f) const;
+
+    /**
+     * @brief The tree-level femionic neutral-current vector coupling @f$g_V^f@f$ in the SM.
+     * @details
+     * @f[
+     * g_V^f = g_A^f (1 - 4|Q_f| s_W^2)\,.
+     * @f]
+     * @param[in] f a lepton or quark
+     * @return @f$g_{V,\,\mathrm{SM}}^f@f$
+     */
+    virtual const double gV_f_tree(const Particle f) const;
     
     ////////////////////////////////////////////////////////////////////////
     

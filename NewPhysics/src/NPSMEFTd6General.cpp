@@ -8419,9 +8419,9 @@ void NPSMEFTd6General::GenerateSMInitialConditions()  {
     v2_over_LambdaNP2 = v2 / LambdaNP2;
 
     // SM parameters using tree-level relations, depending on the input scheme
-    aleMz = trueSM.alphaMz();
-    eeMz = cAsch * sqrt(4.0 * M_PI * aleMz)
-            + cWsch * sqrt(4.0 * sqrt(2.0) * GF * Mw_inp * Mw_inp * (1.0 - Mw_inp * Mw_inp / Mz / Mz));
+    aleMz = cAsch * (trueSM.alphaMz())
+            + cWsch * (4.0 * sqrt(2.0) * GF * Mw_inp * Mw_inp * (1.0 - Mw_inp * Mw_inp / Mz / Mz))/(4.0 * M_PI);
+    eeMz = sqrt(4.0 * M_PI * aleMz);
     eeMz2 = eeMz*eeMz;
 
     sW2_tree = cAsch * (0.5 * (1.0 - sqrt(1.0 - eeMz2 / (sqrt(2.0) * GF * Mz * Mz))))
@@ -8897,7 +8897,8 @@ bool NPSMEFTd6General::PostUpdate() {
     // In the W scheme, that is the case of alphaMz(), which is computed from Mw
     // In the alpha scheme this is an input so this does nothing. All derived quantities in
     // GenerateSMInitialConditions() stay at the same value
-    aleMz = trueSM.alphaMz();   
+    aleMz = cAsch * (trueSM.alphaMz())
+            + cWsch * (4.0 * sqrt(2.0) * GF * Mw_inp * Mw_inp * (1.0 - Mw_inp * Mw_inp / Mz / Mz))/(4.0 * M_PI);   
 
     //  NP corrections to Total Higgs width
     dGammaHTotR1 = deltaGammaTotalRatio1();
@@ -15634,8 +15635,8 @@ const double NPSMEFTd6General::deltaGamma_Zf(const Particle f) const
     double delGVf = deltaGV_f(f);
     double delGAf = deltaGA_f(f);
     
-    double gVf = trueSM.gV_f(f).real();
-    double gAf = trueSM.gA_f(f).real(); 
+    double gVf = gV_f_tree(f);
+    double gAf = gA_f_tree(f); 
     
     double Nf;
     
@@ -15653,9 +15654,9 @@ const double NPSMEFTd6General::deltaGamma_Zf(const Particle f) const
         Nf = 3.0;
     }
     
-    double alpha = trueSM.alphaMz();
-    double sW2_SM = trueSM.sW2();
-    double cW2_SM = trueSM.cW2();
+    double alpha = aleMz;
+    double sW2_SM = sW2_tree;
+    double cW2_SM = cW2_tree;
     
     if (delGVf != 0.0 || delGAf != 0.0)
             nonZeroNP = true;
@@ -15932,20 +15933,20 @@ double NPSMEFTd6General::computeDeltaGamma_Z() const
         double deltaGl[6], deltaGq[6];
         double delGammaZ = 0.0;
         for (int p = 0; p < 6; ++p) {
-            gVf = trueSM.gV_f(leptons[p]).real();
-            gAf = trueSM.gA_f(leptons[p]).real();
+            gVf = gV_f_tree(leptons[p]);
+            gAf = gA_f_tree(leptons[p]);
             deltaGl[p] = 2.0 * (gVf * delGVl[p] + gAf * delGAl[p]);
 
-            gVf = trueSM.gV_f(quarks[p]).real();
-            gAf = trueSM.gA_f(quarks[p]).real();
+            gVf = gV_f_tree(quarks[p]);
+            gAf = gA_f_tree(quarks[p]);
             deltaGq[p] = 2.0 * (gVf * delGVq[p] + gAf * delGAq[p]);
 
             delGammaZ += deltaGl[p] + 3.0 * deltaGq[p];
         }
 
-        double alpha = trueSM.alphaMz();       
-        double sW2_SM = trueSM.sW2();
-        double cW2_SM = trueSM.cW2();
+        double alpha = aleMz;       
+        double sW2_SM = sW2_tree;
+        double cW2_SM = cW2_tree;
         deltaGamma_Z = alpha * Mz / 12.0 / sW2_SM / cW2_SM
                 * delGammaZ;
     }
@@ -16087,6 +16088,49 @@ const double NPSMEFTd6General::RWc() const {
     return GammWcX0 / GammWhad0 + dGammWcX / GammWhad0 - GammWcX0 * dGammWhad / GammWhad0 / GammWhad0;
 }
 
+
+const double NPSMEFTd6General::deltaGamma_Zhad() const
+{
+    double deltaGamma_Zhad = 0.;
+    bool nonZeroNP = false;
+
+    double delGVq[6], delGAq[6];
+    for (int p = 0; p < 6; ++p) {
+        delGVq[p] = deltaGV_f(quarks[p]);
+        delGAq[p] = deltaGA_f(quarks[p]);
+        if (delGVq[p] != 0.0 || delGAq[p] != 0.0)
+            nonZeroNP = true;
+    }
+
+    if (nonZeroNP) {
+        double gVf, gAf;
+        double deltaGq[6];
+        double delGammaZhad = 0.0;
+        for (int p = 0; p < 6; ++p) {
+
+            gVf = gV_f_tree(quarks[p]);
+            gAf = gA_f_tree(quarks[p]);
+            deltaGq[p] = 2.0 * (gVf * delGVq[p] + gAf * delGAq[p]);
+
+            delGammaZhad += 3.0 * deltaGq[p];
+        }
+
+        double alpha = aleMz;
+        double sW2_SM = sW2_tree;
+        double cW2_SM = cW2_tree;
+        deltaGamma_Zhad = alpha * Mz / 12.0 / sW2_SM / cW2_SM
+                * delGammaZhad;
+    }
+
+    return deltaGamma_Zhad;
+}
+
+const double NPSMEFTd6General::Gamma_had() const                   
+{
+    return (trueSM.Gamma_had() + deltaGamma_Zhad());
+}
+
+
 const double NPSMEFTd6General::RZlilj(const Particle li, const Particle lj) const {
     double GammZli0, GammZlj0;
     double dGammZli, dGammZlj;
@@ -16133,13 +16177,13 @@ const double NPSMEFTd6General::deltaSigmaHadron() const
         double Gq_sum = 0.0, delGq_sum = 0.0;
         double Gf_sum = 0.0, delGf_sum = 0.0;
         for (int p = 0; p < 6; ++p) {
-            gVf = trueSM.gV_f(leptons[p]).real();
-            gAf = trueSM.gA_f(leptons[p]).real();
+            gVf = gV_f_tree(leptons[p]);
+            gAf = gA_f_tree(leptons[p]);
             Gl[p] = gVf * gVf + gAf*gAf;
             deltaGl[p] = 2.0 * (gVf * delGVl[p] + gAf * delGAl[p]);
 
-            gVf = trueSM.gV_f(quarks[p]).real();
-            gAf = trueSM.gA_f(quarks[p]).real();
+            gVf = gV_f_tree(quarks[p]);
+            gAf = gA_f_tree(quarks[p]);
             Gq[p] = gVf * gVf + gAf*gAf;
             deltaGq[p] = 2.0 * (gVf * delGVq[p] + gAf * delGAq[p]);
 
@@ -16214,22 +16258,43 @@ const double NPSMEFTd6General::sigma0_had() const
 }
 
 
-const double NPSMEFTd6General::deltaA_f(const Particle f) const
+const double NPSMEFTd6General::deltaA_f_tree(const Particle f) const
 {
     double dAf = 0.;
     double delGVf = deltaGV_f(f);
     double delGAf = deltaGA_f(f);
-    
-    double deltaNLO;  
-    
+        
     if (delGVf != 0.0 || delGAf != 0.0) {
-        double gVf = trueSM.gV_f(f).real();
-        double gAf = trueSM.gA_f(f).real();
+        double gVf = gV_f_tree(f);
+        double gAf = gA_f_tree(f);
         double Gf = gVf * gVf + gAf*gAf;
         double delGVfOverGAf = (gAf * delGVf - gVf * delGAf) / gAf / gAf;
 
         dAf = -2.0 * (gVf * gVf - gAf * gAf) * gAf * gAf / Gf / Gf*delGVfOverGAf;
     }
+
+    return dAf;
+}
+
+
+const double NPSMEFTd6General::deltaA_f(const Particle f) const
+{
+//    double dAf = 0.;
+//    double delGVf = deltaGV_f(f);
+//    double delGAf = deltaGA_f(f);
+    
+    double deltaNLO;  
+    
+//    if (delGVf != 0.0 || delGAf != 0.0) {
+//        double gVf = gV_f_tree(f);
+//        double gAf = gA_f_tree(f);
+//        double Gf = gVf * gVf + gAf*gAf;
+//        double delGVfOverGAf = (gAf * delGVf - gVf * delGAf) / gAf / gAf;
+
+//        dAf = -2.0 * (gVf * gVf - gAf * gAf) * gAf * gAf / Gf / Gf*delGVfOverGAf;
+//    }
+    
+    double dAf = deltaA_f_tree(f);
 
     // Finite NLO corrections: Not available for u and d    
     switch(f.getIndex()){
@@ -16376,46 +16441,56 @@ const double NPSMEFTd6General::deltaAFB(const Particle f) const
     //double deltaNLO;
     
     // The electron part is needed for any final state
-    //double gVe = trueSM.gV_f(f).real();
-    //double gAe = trueSM.gA_f(f).real();
-    //double Ge = gVe * gVe + gAe * gAe;
+    double gVe = gV_f_tree(leptons[ELECTRON]);
+    double gAe = gA_f_tree(leptons[ELECTRON]);
+    double Ge = gVe * gVe + gAe * gAe;
         
-    double AeSM = trueSM.A_f(leptons[ELECTRON]); //2.0 * gAe * gVe / Ge;
+    double AeSM = 2.0 * gAe * gVe / Ge;   // trueSM.A_f(leptons[ELECTRON]);
+    double delAe0 = deltaA_f_tree(leptons[ELECTRON]);
     double delAe = deltaA_f(leptons[ELECTRON]);
+    
+    // SM-loop correction
+    double delAeSM = (trueSM.A_f(leptons[ELECTRON]) - AeSM);
     
     //if (f.is("ELECTRON")) {
     if ( f.getIndex() == 1 ) {
         
-        dAFB = (3.0/2.0) * AeSM * delAe;
+        dAFB = (3.0/2.0) * ( AeSM * delAe
+                + cNLOd6 * ( delAeSM * delAe0 ) ); //Missing NLO pieces in the product 3/4 * Ae^2 not contained above
         
         //if (delGVf != 0.0 || delGAf != 0.0) {
-        //    double gVe = trueSM.gV_f(f).real();
-        //    double gAe = trueSM.gA_f(f).real();
+        //    double gVe = gV_f_tree(leptons[ELECTRON]);
+        //    double gAe = gA_f_tree(leptons[ELECTRON]);
         //    double Ge = gVe * gVe + gAe*gAe;
         //    double delGVeOverGAe = (gAe * delGVf - gVe * delGAf) / gAe / gAe;
         //    dAFB = -6.0 * gVe * gAe * (gVe * gVe - gAe * gAe) * gAe * gAe / Ge / Ge / Ge*delGVeOverGAe;
         //}
     } else {
 
-        //double gVf = trueSM.gV_f(f).real();
-        //double gAf = trueSM.gA_f(f).real();
-        //double Gf = gVf * gVf + gAf * gAf;
+        double gVf = gV_f_tree(f);
+        double gAf = gA_f_tree(f);
+        double Gf = gVf * gVf + gAf * gAf;
         
-        double AfSM = trueSM.A_f(f); //2.0 * gAf * gVf / Gf;
-        double delAf = deltaA_f(f);      
+        double AfSM = 2.0 * gAf * gVf / Gf;  // trueSM.A_f(f); 
+        double delAf0 = deltaA_f_tree(f);
+        double delAf = deltaA_f(f); 
         
-        dAFB = (3.0/4.0) * ( AfSM * delAe + AeSM * delAf );
+    // SM-loop correction
+        double delAfSM = (trueSM.A_f(f) - AfSM);
+        
+        dAFB = (3.0/4.0) * ( ( AfSM * delAe + AeSM * delAf )
+                + cNLOd6 * ( delAeSM * delAf0 + delAfSM * delAe0 ) ); //Missing NLO pieces in the product 3/4 * Ae * Af not contained above
                 
         //double delGVe = deltaGV_f(leptons[ELECTRON]);
         //double delGAe = deltaGA_f(leptons[ELECTRON]);
         //if (delGVe != 0.0 || delGAe != 0.0 || delGVf != 0.0 || delGAf != 0.0) {
-        //    double gVe = trueSM.gV_f(leptons[ELECTRON]).real();
-        //    double gAe = trueSM.gA_f(leptons[ELECTRON]).real();
+        //    double gVe = gV_f_tree(leptons[ELECTRON]);
+        //    double gAe = gA_f_tree(leptons[ELECTRON]);
         //    double Ge = gVe * gVe + gAe*gAe;
         //    double delGVeOverGAe = (gAe * delGVe - gVe * delGAe) / gAe / gAe;
             //
-        //    double gVf = trueSM.gV_f(f).real();
-        //    double gAf = trueSM.gA_f(f).real();
+        //    double gVf = gV_f_tree(f);
+        //    double gAf = gA_f_tree(f);
         //    double Gf = gVf * gVf + gAf*gAf;
         //    double delGVfOverGAf = (gAf * delGVf - gVf * delGAf) / gAf / gAf;
 
@@ -16622,8 +16697,8 @@ const double NPSMEFTd6General::deltaR0_f(const Particle f) const
         double CF = 1.;
         //if (f.is("LEPTON")) {
         if ( findex < 6 ) {
-            double gVl = trueSM.gV_f(f).real();
-            double gAl = trueSM.gA_f(f).real();
+            double gVl = gV_f_tree(f);
+            double gAl = gA_f_tree(f);
             Gl = gVl * gVl + gAl*gAl;
             deltaGl = 2.0 * (gVl * delGVl + gAl * delGAl);
             CF = 3.;
@@ -16632,8 +16707,8 @@ const double NPSMEFTd6General::deltaR0_f(const Particle f) const
         double gVq, gAq;
         double Gq_sum = 0.0, delGq_sum = 0.0;
         for (int q = 0; q < 6; ++q) {
-            gVq = trueSM.gV_f(quarks[q]).real();
-            gAq = trueSM.gA_f(quarks[q]).real();
+            gVq = gV_f_tree(quarks[q]);
+            gAq = gA_f_tree(quarks[q]);
             Gq[q] = gVq * gVq + gAq*gAq;
             deltaGq[q] = 2.0 * (gVq * delGVq[q] + gAq * delGAq[q]);
 
@@ -16899,8 +16974,8 @@ const double NPSMEFTd6General::deltaR_inv() const
 
     if (nonZeroNP) {
 
-        double gVe = trueSM.gV_f(leptons[ELECTRON]).real();
-        double gAe = trueSM.gA_f(leptons[ELECTRON]).real();
+        double gVe = gV_f_tree(leptons[ELECTRON]);
+        double gAe = gA_f_tree(leptons[ELECTRON]);
         Ge = gVe * gVe + gAe * gAe;
         deltaGe = 2.0 * (gVe * delGVe + gAe * delGAe);
 
@@ -16908,8 +16983,8 @@ const double NPSMEFTd6General::deltaR_inv() const
         double gVnu, gAnu;
         double Gnu_sum = 0.0, delGnu_sum = 0.0;
         for (int p = 0; p < 3; ++p) {
-            gVnu = trueSM.gV_f(leptons[2*p]).real();
-            gAnu = trueSM.gA_f(leptons[2*p]).real();
+            gVnu = gV_f_tree(leptons[2*p]);
+            gAnu = gA_f_tree(leptons[2*p]);
               
 
             Gnu[p] = gVnu * gVnu + gAnu * gAnu;
@@ -16972,6 +17047,25 @@ const double NPSMEFTd6General::deltaN_nu() const
 const double NPSMEFTd6General::N_nu() const
 {
     return ( trueSM.N_nu() + deltaN_nu() );
+}
+
+////////////////////////////////////////////////////////////////////////
+// Zff SM tree-level effective couplings to be used at the Z-pole
+// The couplings for the top quark are set to zero, to avoid its contributions in some of the sums
+
+const double NPSMEFTd6General::gA_f_tree(const Particle f) const
+{
+    if (f.getName().compare("TOP") == 0){
+        return (0.0); // To avoid top contributions. It cancels the vector coupling as well
+    } else {
+        return ( f.getIsospin() );
+    }
+}
+
+const double NPSMEFTd6General::gV_f_tree(const Particle f) const
+{
+    return ( gA_f_tree(f)
+            *(1.0 - 4.0 * fabs(f.getCharge()) * sW2_tree) );
 }
 
 ////////////////////////////////////////////////////////////////////////
@@ -45776,7 +45870,7 @@ const double NPSMEFTd6General::deltaMLR2_f(const Particle f, const double s) con
     }
 
     // Add the remaining factors that enter with the four-fermion operator
-    Aeeff = Aeeff * s / (4. * M_PI * trueSM.alphaMz());
+    Aeeff = Aeeff * s / (4. * M_PI * aleMz);
 
     deltaGammaZ = deltaGamma_Z();
 
@@ -45885,7 +45979,7 @@ const double NPSMEFTd6General::deltaMRL2_f(const Particle f, const double s) con
     }
 
     // Add the remaining factors that enter with the four-fermion operator
-    Aeeff = Aeeff * s / (4. * M_PI * trueSM.alphaMz());
+    Aeeff = Aeeff * s / (4. * M_PI * aleMz);
 
     deltaGammaZ = deltaGamma_Z();
 
@@ -45938,7 +46032,7 @@ const double NPSMEFTd6General::deltaMLR2t_e(const double s, const double t) cons
     deltagf = deltaGR_f_mu(leptons[ELECTRON], muRG);
 
     // Add the remaining factors that enter with the four-fermion operator
-    Aeeff = Aeeff * t / (4. * M_PI * trueSM.alphaMz());
+    Aeeff = Aeeff * t / (4. * M_PI * aleMz);
 
     // -------------------------------------------
 
@@ -46047,7 +46141,7 @@ const double NPSMEFTd6General::deltaMLL2_f(const Particle f, const double s, con
     }
 
     // Add the remaining factors that enter with the four-fermion operator
-    Aeeff = Aeeff * s / (4. * M_PI * trueSM.alphaMz());
+    Aeeff = Aeeff * s / (4. * M_PI * aleMz);
 
     deltaGammaZ = deltaGamma_Z();
 
@@ -46165,7 +46259,7 @@ const double NPSMEFTd6General::deltaMRR2_f(const Particle f, const double s, con
     }
 
     // Add the remaining factors that enter with the four-fermion operator
-    Aeeff = Aeeff * s / (4. * M_PI * trueSM.alphaMz());
+    Aeeff = Aeeff * s / (4. * M_PI * aleMz);
 
     deltaGammaZ = deltaGamma_Z();
 
@@ -46243,7 +46337,7 @@ const double NPSMEFTd6General::delta_Dsigma_f(const Particle f, const double pol
         sumM2 = sumM2 + (pLLH * deltaMLR2t_e(s,t) + pRRH * deltaMRL2t_e(s,t)) * s * s / t / t;
     }
 
-    dsigma = Nf * 0.5 * M_PI * (trueSM.alphaMz())*(trueSM.alphaMz()) * sumM2 / s;
+    dsigma = Nf * 0.5 * M_PI * (aleMz)*(aleMz) * sumM2 / s;
 
     return topb * dsigma;
 }
@@ -46271,7 +46365,7 @@ const double NPSMEFTd6General::delta_sigma_f(const Particle f, const double pol_
     sumM2 = (pLH * deltaMLR2_f(f, s) + pRH * deltaMRL2_f(f, s)) * tovers2(cosmin, cosmax)
             + (pLH * deltaMLL2_f(f, s, tdumm) + pRH * deltaMRR2_f(f, s, tdumm)) * uovers2(cosmin, cosmax);
 
-    dsigma = Nf * 0.5 * M_PI * (trueSM.alphaMz())*(trueSM.alphaMz()) * sumM2 / s;
+    dsigma = Nf * 0.5 * M_PI * (aleMz)*(aleMz) * sumM2 / s;
 
     return topb * dsigma;
 }
@@ -46432,7 +46526,7 @@ const double NPSMEFTd6General::intDMLL2eus2(const double s, const double t0, con
     
     muRG = sqrt(s);
     
-    aEM = trueSM.alphaMz();
+    aEM = aleMz;
     sw2cw2 = sW2_tree * cW2_tree;
     Aeeee = CeeLL_e(muRG);
     gLeSM = gZlL;
@@ -46468,7 +46562,7 @@ const double NPSMEFTd6General::intDMRR2eus2(const double s, const double t0, con
     
     muRG = sqrt(s);
     
-    aEM = trueSM.alphaMz();
+    aEM = aleMz;
     sw2cw2 = sW2_tree * cW2_tree;
     Aeeee = CeeRR_e(muRG);
     gReSM = gZlR;
@@ -46521,7 +46615,7 @@ const double NPSMEFTd6General::intDMLR2etildest2(const double s, const double t0
     
     muRG = sqrt(s);
     
-    aEM = trueSM.alphaMz();
+    aEM = aleMz;
     sw2cw2 = sW2_tree * cW2_tree;
     Aeeee = CeeLR_e(muRG);
     gLeSM = gZlL;
@@ -46552,7 +46646,7 @@ const double NPSMEFTd6General::intDMRL2etildest2(const double s, const double t0
     
     muRG = sqrt(s);
     
-    aEM = trueSM.alphaMz();
+    aEM = aleMz;
     sw2cw2 = sW2_tree * cW2_tree;
     Aeeee = CeeRL_e(muRG);
     gLeSM = gZlL;
@@ -46599,7 +46693,7 @@ const double NPSMEFTd6General::delta_sigma_ee(const double pol_e, const double p
             pLLH * intDMLR2etildest2(s, t0, t1) + pRRH * intDMRL2etildest2(s, t0, t1);   
     
     // Build the cross section
-    dsigma = M_PI * (trueSM.alphaMz())*(trueSM.alphaMz()) * sumM2 / s / sqrt(lambdaK);
+    dsigma = M_PI * (aleMz)*(aleMz) * sumM2 / s / sqrt(lambdaK);
     
     return topb * dsigma;
 }

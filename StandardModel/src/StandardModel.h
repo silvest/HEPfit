@@ -1772,24 +1772,24 @@ public:
     // Zff effective couplings
 
     /**
-     * @brief The effective leptonic neutral-current vector coupling @f$g_V^l@f$ in the SM.
+     * @brief The effective fermionic neutral-current vector coupling @f$g_V^f@f$ in the SM.
      * @details
      * @f[
-     * g_V^l = g_A^l (1 - 4|Q_l|\kappa_Z^l s_W^2)\,.
+     * g_V^f = g_A^f (1 - 4|Q_f|\kappa_Z^f s_W^2)\,.
      * @f]
      * @param[in] f a lepton or quark
-     * @return @f$g_{V,\,\mathrm{SM}}^l@f$
+     * @return @f$g_{V,\,\mathrm{SM}}^f@f$
      */
     virtual const gslpp::complex gV_f(const Particle f) const;
 
     /**
-     * @brief The effective leptonic neutral-current axial-vector coupling @f$g_A^l@f$ in the SM.
+     * @brief The effective fermionic neutral-current axial-vector coupling @f$g_A^f@f$ in the SM.
      * @details
      * @f[
-     * g_A^l = \sqrt{\rho_Z^l}\, I_3^l\,.
+     * g_A^f = \sqrt{\rho_Z^f}\, I_3^f\,.
      * @f]
      * @param[in] f a lepton or quark
-     * @return @f$g_{A,\,\mathrm{SM}}^l@f$
+     * @return @f$g_{A,\,\mathrm{SM}}^f@f$
      */
     virtual const gslpp::complex gA_f(const Particle f) const;
 
