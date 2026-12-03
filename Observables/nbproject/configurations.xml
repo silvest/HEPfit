@@ -11,6 +11,7 @@
       <itemPath>src/Observable.h</itemPath>
       <itemPath>src/Observable2D.h</itemPath>
       <itemPath>src/ParamObs.h</itemPath>
+      <itemPath>src/ScaledObs.h</itemPath>
       <itemPath>src/ThObservable.h</itemPath>
     </logicalFolder>
     <logicalFolder name="ResourceFiles"
@@ -27,6 +28,7 @@
       <itemPath>src/Observable.cpp</itemPath>
       <itemPath>src/Observable2D.cpp</itemPath>
       <itemPath>src/ParamObs.cpp</itemPath>
+      <itemPath>src/ScaledObs.cpp</itemPath>
     </logicalFolder>
     <logicalFolder name="TestFiles"
                    displayName="Test Files"
@@ -101,6 +103,10 @@
       </item>
       <item path="src/ParamObs.h" ex="false" tool="3" flavor2="0">
       </item>
+      <item path="src/ScaledObs.cpp" ex="false" tool="1" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.h" ex="false" tool="3" flavor2="0">
+      </item>
       <item path="src/ThObservable.h" ex="false" tool="3" flavor2="0">
       </item>
     </conf>
@@ -171,6 +177,10 @@
       <item path="src/ParamObs.cpp" ex="false" tool="1" flavor2="0">
       </item>
       <item path="src/ParamObs.h" ex="false" tool="3" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.cpp" ex="false" tool="1" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.h" ex="false" tool="3" flavor2="0">
       </item>
       <item path="src/ThObservable.h" ex="false" tool="3" flavor2="0">
       </item>
@@ -244,6 +254,10 @@
       </item>
       <item path="src/ParamObs.h" ex="false" tool="3" flavor2="0">
       </item>
+      <item path="src/ScaledObs.cpp" ex="false" tool="1" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.h" ex="false" tool="3" flavor2="0">
+      </item>
       <item path="src/ThObservable.h" ex="false" tool="3" flavor2="0">
       </item>
     </conf>
@@ -305,6 +319,10 @@
       <item path="src/ParamObs.cpp" ex="false" tool="1" flavor2="0">
       </item>
       <item path="src/ParamObs.h" ex="false" tool="3" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.cpp" ex="false" tool="1" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.h" ex="false" tool="3" flavor2="0">
       </item>
       <item path="src/ThObservable.h" ex="false" tool="3" flavor2="0">
       </item>
@@ -376,6 +394,10 @@
       <item path="src/ParamObs.cpp" ex="false" tool="1" flavor2="0">
       </item>
       <item path="src/ParamObs.h" ex="false" tool="3" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.cpp" ex="false" tool="1" flavor2="0">
+      </item>
+      <item path="src/ScaledObs.h" ex="false" tool="3" flavor2="0">
       </item>
       <item path="src/ThObservable.h" ex="false" tool="3" flavor2="0">
       </item>
