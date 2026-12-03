@@ -15427,7 +15427,8 @@ const double NPSMEFTd6General::Dalpha5hMz() const {
     
     double deltaNLO, alphaZ;
     
-    alphaZ = trueSM.alphaMz();
+    //alphaZ = trueSM.alphaMz();
+    alphaZ = aleMz;
     
     // Finite NLO corrections in W mass scheme
     deltaNLO = cWsch * (-0.000072 * getSMEFTCoeffEW("CW")  -0.000016 * getSMEFTCoeffEW("CHbox")  -0.000478 * getSMEFTCoeffEW("CHD")  -0.000014 * getSMEFTCoeffEW("CHB")   
