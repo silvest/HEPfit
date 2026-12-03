@@ -22,6 +22,8 @@ CMFV::CMFV() : StandardModel(), CMFVM(*this) {
     ModelParamMap.insert(std::make_pair("CMFV_r_bsg", std::cref(r_bsg)));
     ModelParamMap.insert(std::make_pair("CMFV_r_bsll", std::cref(r_bsll)));
     ModelParamMap.insert(std::make_pair("CMFV_r_Bmumu", std::cref(r_Bmumu)));
+    // optional shift of the gluon-penguin function E (Delta S = 1 QCD penguins, K -> pi pi; default 0)
+    ModelParamMap.insert(std::make_pair("CMFV_dE", std::cref(dE)));
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -46,6 +48,8 @@ void CMFV::setParameter(const std::string name, const double& value){
         r_bsll = value;
     else if(name.compare("CMFV_r_Bmumu") == 0)
         r_Bmumu = value;
+    else if(name.compare("CMFV_dE") == 0)
+        dE = value;
     else
         StandardModel::setParameter(name,value);
 }

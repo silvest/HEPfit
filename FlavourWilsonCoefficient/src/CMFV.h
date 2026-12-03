@@ -90,6 +90,8 @@ public:
     double getdZ() const { return FlagZPenguinDominance ? dX : dZ; }
     /** @return true with the flag CMFV_ZPenguinDominance: dX = dY = dZ = dC, CMFV_dY and CMFV_dZ ignored */
     bool getFlagZPenguinDominance() const { return FlagZPenguinDominance; }
+    /** @return the shift of the gluon-penguin function E (optional parameter CMFV_dE, default 0; K -> pi pi only) */
+    double getdE() const { return dE; }
     /** @return the shift of C7eff at the scale muNP */
     double getdC7() const { return dC7; }
     /** @return the scale of the low-energy shifts dC7, dC9, dC10 */
@@ -111,6 +113,7 @@ private:
     double dX, dY, dZ, dC7, muNP; ///< 
     bool FlagZPenguinDominance = false; ///< Z0-penguin dominance: dY and dZ follow dX
     double r_bsg = 1., r_bsll = 1., r_Bmumu = 1.; ///< theory-uncertainty factors (optional parameters)
+    double dE = 0.; ///< shift of the gluon-penguin function E (optional parameter CMFV_dE)
 
 };
 

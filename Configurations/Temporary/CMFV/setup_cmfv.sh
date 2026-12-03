@@ -2,6 +2,7 @@
 # Assemble a run directory for the CMFV fit: the UTfit Winter27/Current configuration of this repository with the
 # model CMFV, plus the files of this directory.
 #   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm]
+#                                               [--epsprime] [--dE LO:HI]
 #   (default) all five shifts dS (Ftt), dX, dY, dZ, dC7 free, rare-decay measurements in the likelihood
 #   --zdom        Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance; dC is CMFV_dX, on the
 #                 overlap [-3, 1.5] of the dX, dY, dZ ranges; CMFV_dY and CMFV_dZ are fixed and ignored)
@@ -10,15 +11,23 @@
 #   --sm          SM predictions: all shifts fixed to 0, rare decays computed but not in the likelihood (noMCMC
 #                 weight), theory factors sampled
 #   --fix-irrelevant  hold the parameters of irrelevant_parameters.list at their central values (they enter neither the
-#                 likelihood nor the predictions; fewer sampled dimensions)
+#                 likelihood nor the predictions; fewer sampled dimensions); with --epsprime the K -> pi pi inputs
+#                 (lines tagged epsprime) stay free
+#   --epsprime    eps'/eps in the likelihood, as in the UTfit configuration (16.6 +- 3.3 x 10^-4, experiment and theory);
+#                 the shifts of X, Y, Z (and E) enter through the K -> pi pi matching (CMFVMatching::CMK)
+#   --dE LO:HI    shift of the gluon-penguin function E free with a flat prior on [LO, HI] (CMFV_dE, default 0;
+#                 E0(x_t) ~ 0.26 in the SM); it enters only K -> pi pi
 # then: cd <output dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
 [ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
-ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0
-for a in "$@"; do
+ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""
+while [ $# -gt 0 ]; do
+  a=$1
   case $a in
+    --epsprime) EPSP=1 ;;
+    --dE) DE=$2; shift; [[ $DE =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--dE LO:HI"; exit 1; } ;;
     --zdom) ZDOM=1 ;;
     --smlike) SMLIKE=1 ;;
     --predictions) PRED=1 ;;
@@ -26,6 +35,7 @@ for a in "$@"; do
     --sm) SM=1 ;;
     *) echo "unknown option $a"; exit 1 ;;
   esac
+  shift
 done
 mkdir -p $OUT && cp -r $HF/Configurations/Temporary/UTFit/Winter27/Current/. $OUT/ && cd $OUT
 rm -f generateConf.sh run_*.sh submit_job*.sh NPDF2.conf NPWC*.conf UTfit_NP.conf
@@ -57,23 +67,34 @@ elif [ $SMLIKE = 1 ]; then
   setflat CMFV_dX -2 3; setflat CMFV_dY -0.95 1.5
 fi
 if [ $SMLIKE = 1 ]; then setflat CMFV_dC7 -0.6 0.5; fi
+if [ -n "$DE" ]; then
+  grep -qE '^ModelParameter\s+CMFV_dE\s' CMFV.conf || sed -i -E '/^ModelParameter\s+CMFV_dC7\s/a ModelParameter  CMFV_dE     0.     0.   0.' CMFV.conf
+  setflat CMFV_dE ${DE%%:*} ${DE##*:}
+fi
 if [ $SM = 1 ]; then
   for p in Ftt CMFV_dX CMFV_dY CMFV_dZ CMFV_dC7; do setflat $p 0 0; done
+  [ -n "$DE" ] && setflat CMFV_dE 0 0
   sed -i -E 's/\bMCMC(\s+)weight/noMCMC\1weight/' Observables_CMFV.conf
 fi
 if [ $FIXIRR = 1 ]; then
-python3 - $HERE/irrelevant_parameters.list *.conf <<'PYEOF'
-# zero the widths of the listed parameters; replace the listed CorrelatedGaussianParameters blocks by fixed parameters
+python3 - $HERE/irrelevant_parameters.list $EPSP *.conf <<'PYEOF'
+# zero the widths of the listed parameters; replace the listed CorrelatedGaussianParameters blocks by fixed parameters.
+# With eps'/eps (argument 2 = 1) the lines tagged "epsprime" are relevant and skipped.
 import re, sys
 names, blocks = set(), set()
+epsp = sys.argv[2] == "1"
 for line in open(sys.argv[1]):
     t = line.split("#")[0].split()
+    if t and t[0] == "epsprime":
+        if epsp:
+            continue
+        t = t[1:]
     if t and t[0] == "block":
         blocks.add(t[1])
     else:
         names.update(t)
 done = set()
-for path in sys.argv[2:]:
+for path in sys.argv[3:]:
     out, skip = [], 0
     lines = open(path).read().split("\n")
     i = 0
@@ -104,8 +125,12 @@ fi
 for f in Flags_bsll.conf CMFV.conf Flavour_extra.conf FormFactors_DM.conf FormFactors_DM_cubic_placeholder.conf h_lambda.conf Observables_CMFV.conf; do
   [ -f $f ] && { grep -q "IncludeFile $f" StandardModel.conf || echo "IncludeFile $f" >> StandardModel.conf; }
 done
-# eps'/eps: the CMFV shifts do not enter the Delta S = 1 matching of K -> pi pi yet; B_s -> mu mu: our average of the
-# LHCb Run 1-3, CMS and ATLAS results enters through Observables_CMFV.conf instead of the UTfit one
-sed -i -E 's/^(\s*Observable\s+(EpsilonP_O_Epsilon|BRbar_Bsmumu)\s.*)\bMCMC(\s+)weight/\1noMCMC\3weight/' UTfit_SM.conf
-grep -E '^\s*Observable\s+(EpsilonP_O_Epsilon|BRbar_Bsmumu)\s' UTfit_SM.conf | grep -q -w MCMC && { echo "failed to disable eps'/eps, Bs->mumu"; exit 1; }
+# B_s -> mu mu: our average of the LHCb Run 1-3, CMS and ATLAS results enters through Observables_CMFV.conf instead of
+# the UTfit one; eps'/eps only with --epsprime (as UTfit; with --sm a prediction, like the rare decays)
+OFF="BRbar_Bsmumu"; [ $EPSP = 1 ] && [ $SM = 0 ] || OFF="EpsilonP_O_Epsilon|BRbar_Bsmumu"
+sed -i -E "s/^(\s*Observable\s+($OFF)\s.*)\bMCMC(\s+)weight/\1noMCMC\3weight/" UTfit_SM.conf
+grep -E "^\s*Observable\s+($OFF)\s" UTfit_SM.conf | grep -q -w MCMC && { echo "failed to disable $OFF"; exit 1; }
+if [ $EPSP = 1 ] && [ $SM = 0 ]; then
+  grep -E '^\s*Observable\s+EpsilonP_O_Epsilon\s' UTfit_SM.conf | grep -qw MCMC || { echo "eps'/eps not in the likelihood"; exit 1; }
+fi
 echo "CMFV configuration written to $OUT"
