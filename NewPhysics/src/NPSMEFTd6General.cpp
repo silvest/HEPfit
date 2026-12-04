@@ -15406,7 +15406,7 @@ const double NPSMEFTd6General::deltaMw2() const {
 
 const double NPSMEFTd6General::alphaMz() const {
     
-    double deltaNLO;
+    double deltaNLO = 0.;
     
     // Finite NLO corrections in W mass scheme
     deltaNLO = cWsch * (-0.000072 * getSMEFTCoeffEW("CW")  -0.000016 * getSMEFTCoeffEW("CHbox")  -0.000478 * getSMEFTCoeffEW("CHD")  -0.000014 * getSMEFTCoeffEW("CHB")   
@@ -15425,7 +15425,7 @@ const double NPSMEFTd6General::alphaMz() const {
 
 const double NPSMEFTd6General::Dalpha5hMz() const {
     
-    double deltaNLO, alphaZ, delAMz;
+    double deltaNLO = 0., alphaZ, delAMz;
     
     //alphaZ = trueSM.alphaMz();
     alphaZ = aleMz;
@@ -15461,10 +15461,10 @@ const double NPSMEFTd6General::deltaMwd6() const {
     //            + cW2_tree * getSMEFTCoeffEW("CHD") * v2_over_LambdaNP2
     //            + 2.0 * sW2_tree * delta_GF));
     
-    double deltaNLO;
+    double deltaNLO = 0.;
 
     // Finite NLO corrections in alpha scheme (set to zero for the moment)
-    deltaNLO = 0.; 
+    //deltaNLO = 0.; 
 
     return (delta_e - 0.5 * delta_sW2 + delta_v + cNLOd6 * deltaNLO);
 }
@@ -15487,14 +15487,12 @@ const double NPSMEFTd6General::getDelta_UgCC() const {
     return delta_UgCC;
 }
 
-const double NPSMEFTd6General::deltaGamma_Wff(const Particle fi, const Particle fj) const {
+const double NPSMEFTd6General::deltaGamma_Wff_tree(const Particle fi, const Particle fj) const {
     double G0 = GF * pow(Mz*cW_tree, 3.0) / 6.0 / sqrt(2.0) / M_PI;
     double deltaGamma_Wij;
     double GammaW_tree;
     double CHF3ij;
-    
-    double deltaNLO;
-    
+        
     if (fj.getIndex() - fi.getIndex() == 1)
         //CHF3ij = CHF3_diag(fi);
         CHF3ij = CHF3CC_diag(fi).real();
@@ -15518,6 +15516,17 @@ const double NPSMEFTd6General::deltaGamma_Wff(const Particle fi, const Particle 
     deltaGamma_Wij = deltaMwd6() + 2.0 * delta_UgCC;
 
     deltaGamma_Wij = GammaW_tree * (deltaGamma_Wij + 2.0 * CHF3ij * v2);
+
+    return deltaGamma_Wij;    
+}
+
+const double NPSMEFTd6General::deltaGamma_Wff(const Particle fi, const Particle fj) const {
+
+    double deltaGamma_Wij;
+    
+    double deltaNLO = 0.;
+    
+    deltaGamma_Wij = deltaGamma_Wff_tree(fi, fj);
 
     // Finite NLO corrections    
     // NLO only for leptonic decays for lepton universality tests. 
@@ -15551,8 +15560,8 @@ const double NPSMEFTd6General::deltaGamma_Wff(const Particle fi, const Particle 
             +0.003307 * getSMEFTCoeffEW("Clq3R",0, 0, 2, 2) +0.003307 * getSMEFTCoeffEW("Clq3R",1, 1, 2, 2) -0.002352 * getSMEFTCoeffEW("Clq3R",2, 2, 0, 0) -0.002352 * getSMEFTCoeffEW("Clq3R",2, 2, 1, 1)  
             -0.005561 * getSMEFTCoeffEW("Clq3R",2, 2, 2, 2) ) * v2; 
         break;
-    //} else if (fi.is("UP")) {
-        case 6:
+    //} else if (fj.is("DOWN")) {
+        case 7:
             deltaNLO = (-0.000382 * getSMEFTCoeffEW("CW")  -0.000047 * getSMEFTCoeffEW("CHbox")  +0.00701 * getSMEFTCoeffEW("CHD")  -0.000384 * getSMEFTCoeffEW("CHW")   
             +0.015722 * getSMEFTCoeffEW("CHWB")  +0.001359 * getSMEFTCoeffEW("CuWR",2, 2) -0.000697 * getSMEFTCoeffEW("CHl1R",0, 0) -0.000697 * getSMEFTCoeffEW("CHl1R",1, 1)  
             -0.035975 * getSMEFTCoeffEW("CHl3R",0, 0) -0.035975 * getSMEFTCoeffEW("CHl3R",1, 1) +0.001225 * getSMEFTCoeffEW("CHl3R",2, 2) +0.000171 * getSMEFTCoeffEW("CHq1R",0, 0)  
@@ -15562,8 +15571,8 @@ const double NPSMEFTd6General::deltaGamma_Wff(const Particle fi, const Particle 
             +0.012833 * getSMEFTCoeffEW("Cqq3R",0, 2, 2, 0) -0.002352 * getSMEFTCoeffEW("Clq3R",0, 0, 0, 0) +0.00992 * getSMEFTCoeffEW("Clq3R",0, 0, 2, 2) -0.002352 * getSMEFTCoeffEW("Clq3R",1, 1, 0, 0)  
             +0.00992 * getSMEFTCoeffEW("Clq3R",1, 1, 2, 2) -0.002352 * getSMEFTCoeffEW("Clq3R",2, 2, 0, 0) ) * v2; 
         break;
-    //} else if (fi.is("CHARM")) {
-        case 8:
+    //} else if (fj.is("STRANGE")) {
+        case 9:
             deltaNLO = (-0.000382 * getSMEFTCoeffEW("CW")  -0.000047 * getSMEFTCoeffEW("CHbox")  +0.00701 * getSMEFTCoeffEW("CHD")  -0.000384 * getSMEFTCoeffEW("CHW")   
             +0.015722 * getSMEFTCoeffEW("CHWB")  +0.001359 * getSMEFTCoeffEW("CuWR",2, 2) -0.000697 * getSMEFTCoeffEW("CHl1R",0, 0) -0.000697 * getSMEFTCoeffEW("CHl1R",1, 1)  
             -0.035975 * getSMEFTCoeffEW("CHl3R",0, 0) -0.035975 * getSMEFTCoeffEW("CHl3R",1, 1) +0.001225 * getSMEFTCoeffEW("CHl3R",2, 2) +0.000171 * getSMEFTCoeffEW("CHq1R",1, 1)  
@@ -15585,7 +15594,7 @@ const double NPSMEFTd6General::GammaW(const Particle fi, const Particle fj) cons
     return ( trueSM.GammaW(fi, fj) + deltaGamma_Wff(fi, fj));
 }
 
-const double NPSMEFTd6General::deltaGamma_W() const {
+const double NPSMEFTd6General::deltaGamma_W_tree() const {
     double G0 = GF * pow(Mz*cW_tree, 3.0) / 6.0 / sqrt(2.0) / M_PI;
     double GammaW_tree = (3.0 + 2.0 * Nc) * G0;
 
@@ -15594,8 +15603,14 @@ const double NPSMEFTd6General::deltaGamma_W() const {
     //            + cW2_tree * getSMEFTCoeffEW("CHD") * v2_over_LambdaNP2
     //            + 2.0 * (1.0 + cW2_tree) / 3.0 * delta_GF)
     //            + 2.0 * G0 * (getSMEFTCoeffEW("CHl3R",0,0) + getSMEFTCoeffEW("CHl3R",1,1) + getSMEFTCoeffEW("CHl3R",2,2) + Nc*(getSMEFTCoeffEW("CHq3R",0,0) + getSMEFTCoeffEW("CHq3R",1,1))) * v2_over_LambdaNP2);          
+    
+    return ( GammaW_tree * (deltaMwd6() + 2.0 * delta_UgCC)
+            + 2.0 * G0 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1) + getSMEFTCoeffEW("CHl3R", 2, 2) + Nc * (getSMEFTCoeffEW("CHq3R", 0, 0) + getSMEFTCoeffEW("CHq3R", 1, 1))) * v2 );
+}
 
-    double deltaNLO;
+const double NPSMEFTd6General::deltaGamma_W() const {
+
+    double deltaNLO = 0.;
 
     // Finite NLO corrections    
     deltaNLO = (-0.001145 * getSMEFTCoeffEW("CW")  -0.000142 * getSMEFTCoeffEW("CHbox")  +0.020351 * getSMEFTCoeffEW("CHD")  -0.001153 * getSMEFTCoeffEW("CHW")   
@@ -15611,9 +15626,7 @@ const double NPSMEFTd6General::deltaGamma_W() const {
             -0.004703 * getSMEFTCoeffEW("Clq3R",1, 1, 0, 0) -0.004703 * getSMEFTCoeffEW("Clq3R",1, 1, 1, 1) +0.024198 * getSMEFTCoeffEW("Clq3R",1, 1, 2, 2) -0.004703 * getSMEFTCoeffEW("Clq3R",2, 2, 0, 0)  
             -0.004703 * getSMEFTCoeffEW("Clq3R",2, 2, 1, 1) -0.005561 * getSMEFTCoeffEW("Clq3R",2, 2, 2, 2) ) * v2; 
     
-    return ( GammaW_tree * (deltaMwd6() + 2.0 * delta_UgCC)
-            + 2.0 * G0 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1) + getSMEFTCoeffEW("CHl3R", 2, 2) + Nc * (getSMEFTCoeffEW("CHq3R", 0, 0) + getSMEFTCoeffEW("CHq3R", 1, 1))) * v2
-            + cNLOd6 * deltaNLO );
+    return ( deltaGamma_W_tree() + cNLOd6 * deltaNLO );
 }
 
 const double NPSMEFTd6General::GammaW() const {
@@ -15630,7 +15643,8 @@ const double NPSMEFTd6General::deltaGwd62() const {
     return (dWW * dWW);
 }
 
-const double NPSMEFTd6General::deltaGamma_Zf(const Particle f) const
+
+const double NPSMEFTd6General::deltaGamma_Zf_tree(const Particle f) const
 {
     double deltaGamma_Zf = 0.;
     bool nonZeroNP = false;
@@ -15642,8 +15656,6 @@ const double NPSMEFTd6General::deltaGamma_Zf(const Particle f) const
     double gAf = gA_f_tree(f); 
     
     double Nf;
-    
-    double deltaNLO;
     
     //if (f.is("LEPTON")) {
     //    Nf = 1.0;
@@ -15670,6 +15682,17 @@ const double NPSMEFTd6General::deltaGamma_Zf(const Particle f) const
         
         deltaGamma_Zf = alpha * Mz / 12.0 / sW2_SM / cW2_SM * delGammaZf;
     }
+
+    return deltaGamma_Zf;
+}
+
+const double NPSMEFTd6General::deltaGamma_Zf(const Particle f) const
+{
+    double deltaGamma_Zf = 0.;
+    
+    double deltaNLO = 0.;
+    
+    deltaGamma_Zf = deltaGamma_Zf_tree(f);
 
     // Finite NLO corrections    
     // NLO only for leptonic decays for lepton universality tests . 
@@ -15918,7 +15941,7 @@ double NPSMEFTd6General::computeDeltaGamma_Z() const
     double deltaGamma_Z = 0.;
     bool nonZeroNP = false;
     
-    double deltaNLO;
+    double deltaNLO = 0.;
     
     double delGVl[6], delGAl[6], delGVq[6], delGAq[6];
     for (int p = 0; p < 6; ++p) {
@@ -16020,66 +16043,109 @@ const double NPSMEFTd6General::deltaGzd62() const {
 }
 
 const double NPSMEFTd6General::BrW(const Particle fi, const Particle fj) const {
-    double GammW0 = trueSM.GammaW();
-    double dGammW = deltaGamma_W();
     
-    double GammWij0 = trueSM.GammaW(fi, fj);
-    double dGammWij = deltaGamma_Wff(fi, fj);
+    double G0 = GF * pow(Mz*cW_tree, 3.0) / 6.0 / sqrt(2.0) / M_PI;
 
-    return GammWij0 / GammW0 + dGammWij / GammW0 - GammWij0 * dGammW / GammW0 / GammW0;
+    double GammW0 = (3.0 + 2.0 * Nc) * G0;
+    double GammW = trueSM.GammaW();
+    double dGammW = deltaGamma_W();
+    double dGammW_tree = deltaGamma_W_tree();
+    
+    double GammWij0;
+    double GammWij = trueSM.GammaW(fi, fj);
+    double dGammWij = deltaGamma_Wff(fi, fj);
+    double dGammWij_tree = deltaGamma_Wff_tree(fi, fj);
+    
+    if ( fi.getIndex() > 5 ) {
+        GammWij0 = Nc * G0;
+    } else {
+        GammWij0 = G0;
+    }
+    
+    // SM-loop corrections
+    double delGammWijSM = (GammWij - GammWij0);
+    double delGammWSM = (GammW - GammW0);
+
+    return ( GammWij / GammW + dGammWij / GammW0 - GammWij0 * dGammW / GammW0 / GammW0
+            + cNLOd6 * ( -(GammW0 * (delGammWijSM * dGammW_tree + delGammWSM * dGammWij_tree ) - 2.0 * GammWij0 * dGammW_tree * delGammWSM  ) /GammW0/GammW0/GammW0  ) ); //Missing NLO pieces not contained above
 }
 
 const double NPSMEFTd6General::RWlilj(const Particle li, const Particle lj) const {
-    double GammWli0, GammWlj0;
+    double G0 = GF * pow(Mz*cW_tree, 3.0) / 6.0 / sqrt(2.0) / M_PI;
+    
+    double GammWli0 = G0, GammWlj0 = G0;
+    double GammWli, GammWlj;
     double dGammWli, dGammWlj;
+    double dGammWli_tree, dGammWlj_tree;
 
     if (li.is("ELECTRON")) {
-        GammWli0 = trueSM.GammaW(leptons[NEUTRINO_1], li);
+        GammWli = trueSM.GammaW(leptons[NEUTRINO_1], li);
         dGammWli = deltaGamma_Wff(leptons[NEUTRINO_1], li);
+        dGammWli_tree = deltaGamma_Wff_tree(leptons[NEUTRINO_1], li);
     } else if (li.is("MU")) {
-        GammWli0 = trueSM.GammaW(leptons[NEUTRINO_2], li);
+        GammWli = trueSM.GammaW(leptons[NEUTRINO_2], li);
         dGammWli = deltaGamma_Wff(leptons[NEUTRINO_2], li);
+        dGammWli_tree = deltaGamma_Wff_tree(leptons[NEUTRINO_2], li);
     } else if (li.is("TAU")) {
-        GammWli0 = trueSM.GammaW(leptons[NEUTRINO_3], li);
+        GammWli = trueSM.GammaW(leptons[NEUTRINO_3], li);
         dGammWli = deltaGamma_Wff(leptons[NEUTRINO_3], li);
+        dGammWli_tree = deltaGamma_Wff_tree(leptons[NEUTRINO_3], li);
     } else {
         throw std::runtime_error("Error in NPSMEFTd6General::RWlilj. li must be a charged lepton");
     }
 
     if (lj.is("ELECTRON")) {
-        GammWlj0 = trueSM.GammaW(leptons[NEUTRINO_1], lj);
+        GammWlj = trueSM.GammaW(leptons[NEUTRINO_1], lj);
         dGammWlj = deltaGamma_Wff(leptons[NEUTRINO_1], lj);
+        dGammWlj_tree = deltaGamma_Wff_tree(leptons[NEUTRINO_1], lj);
     } else if (lj.is("MU")) {
-        GammWlj0 = trueSM.GammaW(leptons[NEUTRINO_2], lj);
+        GammWlj = trueSM.GammaW(leptons[NEUTRINO_2], lj);
         dGammWlj = deltaGamma_Wff(leptons[NEUTRINO_2], lj);
+        dGammWlj_tree = deltaGamma_Wff_tree(leptons[NEUTRINO_2], lj);
     } else if (lj.is("TAU")) {
-        GammWlj0 = trueSM.GammaW(leptons[NEUTRINO_3], lj);
+        GammWlj = trueSM.GammaW(leptons[NEUTRINO_3], lj);
         dGammWlj = deltaGamma_Wff(leptons[NEUTRINO_3], lj);
+        dGammWlj_tree = deltaGamma_Wff_tree(leptons[NEUTRINO_3], lj);
     } else {
         throw std::runtime_error("Error in NPSMEFTd6General::RWlilj. lj must be a charged lepton");
     }
+    
+    // SM-loop corrections
+    double delGammWliSM = (GammWli - GammWli0);
+    double delGammWljSM = (GammWlj - GammWlj0);
 
-    return GammWli0 / GammWlj0 + dGammWli / GammWlj0 - GammWli0 * dGammWlj / GammWlj0 / GammWlj0;
+    return ( GammWli / GammWlj + dGammWli / GammWlj0 - GammWli0 * dGammWlj / GammWlj0 / GammWlj0
+            + cNLOd6 * ( -(GammWlj0 * (delGammWliSM * dGammWlj_tree + delGammWljSM * dGammWli_tree ) - 2.0 * GammWli0 * dGammWlj_tree * delGammWljSM  ) /GammWlj0/GammWlj0/GammWlj0  ) ); //Missing NLO pieces not contained above
 }
 
 const double NPSMEFTd6General::RWc() const {
-    double GammWcX0, GammWhad0;
+    
+    double G0 = GF * pow(Mz*cW_tree, 3.0) / 6.0 / sqrt(2.0) / M_PI;
+    
+    double GammWcX0 = Nc * G0, GammWhad0 = 2.0 * Nc * G0;
+    double GammWcX, GammWhad;
+    
     double dGammWcX, dGammWhad;
+    double dGammWcX_tree, dGammWhad_tree;
 
     //  For the SM contributions to the of W widths, proceed as in the SM implementation, 
     //  using W->cX = W->cs and W->had = W->ud + W->cs. (See comments in StandardModel.cpp>RWc.)
 
     //  Add all the  W-> cX decays
     //  In SM GammaW fermion masses are ignored and CKM=1 but uses that SM CKM is unitary => I only need W->cs
-    GammWcX0 = trueSM.GammaW(quarks[CHARM], quarks[STRANGE]);
+    GammWcX = trueSM.GammaW(quarks[CHARM], quarks[STRANGE]);
 
     //  SMEFT NP effects, however, can break CKM unitarity and I need to add all fermion decays explicitly
     dGammWcX = deltaGamma_Wff(quarks[CHARM], quarks[STRANGE])
             + deltaGamma_Wff(quarks[CHARM], quarks[DOWN])
             + deltaGamma_Wff(quarks[CHARM], quarks[BOTTOM]);
+    
+    dGammWcX_tree = deltaGamma_Wff_tree(quarks[CHARM], quarks[STRANGE])
+            + deltaGamma_Wff_tree(quarks[CHARM], quarks[DOWN])
+            + deltaGamma_Wff_tree(quarks[CHARM], quarks[BOTTOM]);
 
     //  For the same reasons, I only need to add the W-> ud decays into the SM hadronic W width
-    GammWhad0 = GammWcX0
+    GammWhad = GammWcX
             + trueSM.GammaW(quarks[UP], quarks[DOWN]);
 
     //  and, similarly, for the NP corrections to hadronic width I need all fermion decays explicitly
@@ -16087,8 +16153,18 @@ const double NPSMEFTd6General::RWc() const {
             + deltaGamma_Wff(quarks[UP], quarks[STRANGE])
             + deltaGamma_Wff(quarks[UP], quarks[DOWN])
             + deltaGamma_Wff(quarks[UP], quarks[BOTTOM]);
+    
+    dGammWhad_tree = dGammWcX_tree
+            + deltaGamma_Wff_tree(quarks[UP], quarks[STRANGE])
+            + deltaGamma_Wff_tree(quarks[UP], quarks[DOWN])
+            + deltaGamma_Wff_tree(quarks[UP], quarks[BOTTOM]);
+    
+    // SM-loop corrections
+    double delGammWcXSM = (GammWcX - GammWcX0);
+    double delGammWhadSM = (GammWhad - GammWhad0);
 
-    return GammWcX0 / GammWhad0 + dGammWcX / GammWhad0 - GammWcX0 * dGammWhad / GammWhad0 / GammWhad0;
+    return ( GammWcX / GammWhad + dGammWcX / GammWhad0 - GammWcX0 * dGammWhad / GammWhad0 / GammWhad0
+            + cNLOd6 * ( -(GammWhad0 * (delGammWcXSM * dGammWhad_tree + delGammWhadSM * dGammWcX_tree ) - 2.0 * GammWcX0 * dGammWhad_tree * delGammWhadSM  ) /GammWhad0/GammWhad0/GammWhad0  ) ); //Missing NLO pieces not contained above
 }
 
 
@@ -16096,6 +16172,8 @@ const double NPSMEFTd6General::deltaGamma_Zhad() const
 {
     double deltaGamma_Zhad = 0.;
     bool nonZeroNP = false;
+    
+    double deltaNLO = 0.;
 
     double delGVq[6], delGAq[6];
     for (int p = 0; p < 6; ++p) {
@@ -16125,7 +16203,47 @@ const double NPSMEFTd6General::deltaGamma_Zhad() const
                 * delGammaZhad;
     }
 
-    return deltaGamma_Zhad;
+    // Finite NLO corrections     
+    deltaNLO = (+0.002322 * getSMEFTCoeffEW("CW")  -0.000422 * getSMEFTCoeffEW("CHbox")  -0.006987 * getSMEFTCoeffEW("CHD")  +0.00016 * getSMEFTCoeffEW("CHB")   
+            -0.00032 * getSMEFTCoeffEW("CHW")  +0.082069 * getSMEFTCoeffEW("CHWB")  -0.022907 * getSMEFTCoeffEW("CuWR",2, 2) +0.013446 * getSMEFTCoeffEW("CuBR",2, 2)  
+            -0.001782 * getSMEFTCoeffEW("CHl1R",0, 0) -0.001782 * getSMEFTCoeffEW("CHl1R",1, 1) -0.000049 * getSMEFTCoeffEW("CHl1R",2, 2) -0.082086 * getSMEFTCoeffEW("CHl3R",0, 0)  
+            -0.082086 * getSMEFTCoeffEW("CHl3R",1, 1) +0.003091 * getSMEFTCoeffEW("CHl3R",2, 2) -0.000049 * getSMEFTCoeffEW("CHeR",0, 0) -0.000049 * getSMEFTCoeffEW("CHeR",1, 1)  
+            -0.000049 * getSMEFTCoeffEW("CHeR",2, 2) +0.017547 * getSMEFTCoeffEW("CHq1R",0, 0) +0.017547 * getSMEFTCoeffEW("CHq1R",1, 1) +0.046754 * getSMEFTCoeffEW("CHq1R",2, 2)  
+            +0.095614 * getSMEFTCoeffEW("CHq3R",0, 0) +0.095614 * getSMEFTCoeffEW("CHq3R",1, 1) +0.012455 * getSMEFTCoeffEW("CHq3R",2, 2) +0.03325 * getSMEFTCoeffEW("CHuR",0, 0)  
+            +0.03325 * getSMEFTCoeffEW("CHuR",1, 1) -0.009367 * getSMEFTCoeffEW("CHuR",2, 2) -0.016499 * getSMEFTCoeffEW("CHdR",0, 0) -0.016499 * getSMEFTCoeffEW("CHdR",1, 1)  
+            -0.016499 * getSMEFTCoeffEW("CHdR",2, 2) -0.028594 * getSMEFTCoeffEW("CllR",0, 0, 1, 1) +0.042602 * getSMEFTCoeffEW("CllR",0, 1, 1, 0) -0.001063 * getSMEFTCoeffEW("Cqq1R",0, 0, 0, 0)  
+            -0.000256 * getSMEFTCoeffEW("Cqq1R",0, 0, 1, 1) +0.004926 * getSMEFTCoeffEW("Cqq1R",0, 0, 2, 2) -0.001871 * getSMEFTCoeffEW("Cqq1R",0, 1, 1, 0) -0.019296 * getSMEFTCoeffEW("Cqq1R",0, 2, 2, 0)  
+            -0.001063 * getSMEFTCoeffEW("Cqq1R",1, 1, 1, 1) +0.004926 * getSMEFTCoeffEW("Cqq1R",1, 1, 2, 2) -0.019296 * getSMEFTCoeffEW("Cqq1R",1, 2, 2, 1) +0.031756 * getSMEFTCoeffEW("Cqq1R",2, 2, 2, 2)  
+            -0.013001 * getSMEFTCoeffEW("Cqq3R",0, 0, 0, 0) -0.027804 * getSMEFTCoeffEW("Cqq3R",0, 0, 1, 1) -0.081823 * getSMEFTCoeffEW("Cqq3R",0, 0, 2, 2) +0.001802 * getSMEFTCoeffEW("Cqq3R",0, 1, 1, 0)  
+            +0.026622 * getSMEFTCoeffEW("Cqq3R",0, 2, 2, 0) -0.013001 * getSMEFTCoeffEW("Cqq3R",1, 1, 1, 1) -0.081823 * getSMEFTCoeffEW("Cqq3R",1, 1, 2, 2) +0.026622 * getSMEFTCoeffEW("Cqq3R",1, 2, 2, 1)  
+            +0.002863 * getSMEFTCoeffEW("Cqq3R",2, 2, 2, 2) +0.000064 * getSMEFTCoeffEW("Clq1R",0, 0, 0, 0) +0.000064 * getSMEFTCoeffEW("Clq1R",0, 0, 1, 1) +0.000365 * getSMEFTCoeffEW("Clq1R",0, 0, 2, 2)  
+            +0.000064 * getSMEFTCoeffEW("Clq1R",1, 1, 0, 0) +0.000064 * getSMEFTCoeffEW("Clq1R",1, 1, 1, 1) +0.000365 * getSMEFTCoeffEW("Clq1R",1, 1, 2, 2) +0.000064 * getSMEFTCoeffEW("Clq1R",2, 2, 0, 0)  
+            +0.000064 * getSMEFTCoeffEW("Clq1R",2, 2, 1, 1) +0.000365 * getSMEFTCoeffEW("Clq1R",2, 2, 2, 2) -0.002317 * getSMEFTCoeffEW("Clq3R",0, 0, 0, 0) -0.002317 * getSMEFTCoeffEW("Clq3R",0, 0, 1, 1)  
+            +0.023393 * getSMEFTCoeffEW("Clq3R",0, 0, 2, 2) -0.002317 * getSMEFTCoeffEW("Clq3R",1, 1, 0, 0) -0.002317 * getSMEFTCoeffEW("Clq3R",1, 1, 1, 1) +0.023393 * getSMEFTCoeffEW("Clq3R",1, 1, 2, 2)  
+            -0.002317 * getSMEFTCoeffEW("Clq3R",2, 2, 0, 0) -0.002317 * getSMEFTCoeffEW("Clq3R",2, 2, 1, 1) -0.00127 * getSMEFTCoeffEW("Clq3R",2, 2, 2, 2) -0.00058 * getSMEFTCoeffEW("CuuR",0, 0, 0, 0)  
+            -0.001023 * getSMEFTCoeffEW("CuuR",0, 0, 1, 1) -0.013282 * getSMEFTCoeffEW("CuuR",0, 0, 2, 2) -0.000136 * getSMEFTCoeffEW("CuuR",0, 1, 1, 0) -0.008025 * getSMEFTCoeffEW("CuuR",0, 2, 2, 0)  
+            -0.00058 * getSMEFTCoeffEW("CuuR",1, 1, 1, 1) -0.013282 * getSMEFTCoeffEW("CuuR",1, 1, 2, 2) -0.008025 * getSMEFTCoeffEW("CuuR",1, 2, 2, 1) -0.000145 * getSMEFTCoeffEW("CddR",0, 0, 0, 0)  
+            -0.000256 * getSMEFTCoeffEW("CddR",0, 0, 1, 1) -0.000256 * getSMEFTCoeffEW("CddR",0, 0, 2, 2) -0.000034 * getSMEFTCoeffEW("CddR",0, 1, 1, 0) -0.000034 * getSMEFTCoeffEW("CddR",0, 2, 2, 0)  
+            -0.000145 * getSMEFTCoeffEW("CddR",1, 1, 1, 1) -0.000256 * getSMEFTCoeffEW("CddR",1, 1, 2, 2) -0.000034 * getSMEFTCoeffEW("CddR",1, 2, 2, 1) -0.000145 * getSMEFTCoeffEW("CddR",2, 2, 2, 2)  
+            +0.000128 * getSMEFTCoeffEW("CeuR",0, 0, 0, 0) +0.000128 * getSMEFTCoeffEW("CeuR",0, 0, 1, 1) +0.000128 * getSMEFTCoeffEW("CeuR",1, 1, 0, 0) +0.000128 * getSMEFTCoeffEW("CeuR",1, 1, 1, 1)  
+            +0.000128 * getSMEFTCoeffEW("CeuR",2, 2, 0, 0) +0.000128 * getSMEFTCoeffEW("CeuR",2, 2, 1, 1) -0.000064 * getSMEFTCoeffEW("CedR",0, 0, 0, 0) -0.000064 * getSMEFTCoeffEW("CedR",0, 0, 1, 1)  
+            -0.000064 * getSMEFTCoeffEW("CedR",0, 0, 2, 2) -0.000064 * getSMEFTCoeffEW("CedR",1, 1, 0, 0) -0.000064 * getSMEFTCoeffEW("CedR",1, 1, 1, 1) -0.000064 * getSMEFTCoeffEW("CedR",1, 1, 2, 2)  
+            -0.000064 * getSMEFTCoeffEW("CedR",2, 2, 0, 0) -0.000064 * getSMEFTCoeffEW("CedR",2, 2, 1, 1) -0.000064 * getSMEFTCoeffEW("CedR",2, 2, 2, 2) +0.000256 * getSMEFTCoeffEW("Cud1R",0, 0, 0, 0)  
+            +0.000256 * getSMEFTCoeffEW("Cud1R",0, 0, 1, 1) +0.000256 * getSMEFTCoeffEW("Cud1R",0, 0, 2, 2) +0.000256 * getSMEFTCoeffEW("Cud1R",1, 1, 0, 0) +0.000256 * getSMEFTCoeffEW("Cud1R",1, 1, 1, 1)  
+            +0.000256 * getSMEFTCoeffEW("Cud1R",1, 1, 2, 2) +0.003321 * getSMEFTCoeffEW("Cud1R",2, 2, 0, 0) +0.003321 * getSMEFTCoeffEW("Cud1R",2, 2, 1, 1) +0.003321 * getSMEFTCoeffEW("Cud1R",2, 2, 2, 2)  
+            +0.000128 * getSMEFTCoeffEW("CluR",0, 0, 0, 0) +0.000128 * getSMEFTCoeffEW("CluR",0, 0, 1, 1) +0.000128 * getSMEFTCoeffEW("CluR",1, 1, 0, 0) +0.000128 * getSMEFTCoeffEW("CluR",1, 1, 1, 1)  
+            +0.000128 * getSMEFTCoeffEW("CluR",2, 2, 0, 0) +0.000128 * getSMEFTCoeffEW("CluR",2, 2, 1, 1) -0.000064 * getSMEFTCoeffEW("CldR",0, 0, 0, 0) -0.000064 * getSMEFTCoeffEW("CldR",0, 0, 1, 1)  
+            -0.000064 * getSMEFTCoeffEW("CldR",0, 0, 2, 2) -0.000064 * getSMEFTCoeffEW("CldR",1, 1, 0, 0) -0.000064 * getSMEFTCoeffEW("CldR",1, 1, 1, 1) -0.000064 * getSMEFTCoeffEW("CldR",1, 1, 2, 2)  
+            -0.000064 * getSMEFTCoeffEW("CldR",2, 2, 0, 0) -0.000064 * getSMEFTCoeffEW("CldR",2, 2, 1, 1) -0.000064 * getSMEFTCoeffEW("CldR",2, 2, 2, 2) +0.000064 * getSMEFTCoeffEW("CqeR",0, 0, 0, 0)  
+            +0.000064 * getSMEFTCoeffEW("CqeR",0, 0, 1, 1) +0.000064 * getSMEFTCoeffEW("CqeR",0, 0, 2, 2) +0.000064 * getSMEFTCoeffEW("CqeR",1, 1, 0, 0) +0.000064 * getSMEFTCoeffEW("CqeR",1, 1, 1, 1)  
+            +0.000064 * getSMEFTCoeffEW("CqeR",1, 1, 2, 2) +0.000365 * getSMEFTCoeffEW("CqeR",2, 2, 0, 0) +0.000365 * getSMEFTCoeffEW("CqeR",2, 2, 1, 1) +0.000365 * getSMEFTCoeffEW("CqeR",2, 2, 2, 2)  
+            -0.000256 * getSMEFTCoeffEW("Cqu1R",0, 0, 0, 0) -0.000256 * getSMEFTCoeffEW("Cqu1R",0, 0, 1, 1) -0.003321 * getSMEFTCoeffEW("Cqu1R",0, 0, 2, 2) -0.000256 * getSMEFTCoeffEW("Cqu1R",1, 1, 0, 0)  
+            -0.000256 * getSMEFTCoeffEW("Cqu1R",1, 1, 1, 1) -0.003321 * getSMEFTCoeffEW("Cqu1R",1, 1, 2, 2) +0.004926 * getSMEFTCoeffEW("Cqu1R",2, 2, 0, 0) +0.004926 * getSMEFTCoeffEW("Cqu1R",2, 2, 1, 1)  
+            -0.01897 * getSMEFTCoeffEW("Cqu1R",2, 2, 2, 2) +0.000128 * getSMEFTCoeffEW("Cqd1R",0, 0, 0, 0) +0.000128 * getSMEFTCoeffEW("Cqd1R",0, 0, 1, 1) +0.000128 * getSMEFTCoeffEW("Cqd1R",0, 0, 2, 2)  
+            +0.000128 * getSMEFTCoeffEW("Cqd1R",1, 1, 0, 0) +0.000128 * getSMEFTCoeffEW("Cqd1R",1, 1, 1, 1) +0.000128 * getSMEFTCoeffEW("Cqd1R",1, 1, 2, 2) -0.002463 * getSMEFTCoeffEW("Cqd1R",2, 2, 0, 0)  
+            -0.002463 * getSMEFTCoeffEW("Cqd1R",2, 2, 1, 1) -0.002463 * getSMEFTCoeffEW("Cqd1R",2, 2, 2, 2) ) * v2; 
+
+    return deltaGamma_Zhad + cNLOd6 * deltaNLO;
 }
 
 const double NPSMEFTd6General::Gamma_had() const                   
@@ -16136,23 +16254,38 @@ const double NPSMEFTd6General::Gamma_had() const
 
 const double NPSMEFTd6General::RZlilj(const Particle li, const Particle lj) const {
     double GammZli0, GammZlj0;
+    double GammZli, GammZlj;
     double dGammZli, dGammZlj;
+    double dGammZli_tree, dGammZlj_tree;
+    
+    double gVl = gV_f_tree(li);
+    double gAl = gA_f_tree(li); 
+    
+    GammZli0 = (aleMz * Mz / 12.0 / sW2_tree / cW2_tree) * (gVl*gVl + gAl*gAl);
+    GammZlj0 = GammZli0; // At the tree-level, neglecting ml^2/MZ^2 effects, all SM leptonic Z branching ratios are the same
 
     if (li.is("ELECTRON") || li.is("MU") || li.is("TAU")) {
-        GammZli0 = trueSM.GammaZ(li);
+        GammZli = trueSM.GammaZ(li);
         dGammZli = deltaGamma_Zf(li);
+        dGammZli_tree = deltaGamma_Zf_tree(li);
     } else {
         throw std::runtime_error("Error in NPSMEFTd6General::RZlilj. li must be a charged lepton");
     }
 
     if (lj.is("ELECTRON") || lj.is("MU") || lj.is("TAU")) {
-        GammZlj0 = trueSM.GammaZ(lj);
+        GammZlj = trueSM.GammaZ(lj);
         dGammZlj = deltaGamma_Zf(lj);
+        dGammZlj_tree = deltaGamma_Zf_tree(lj);
     } else {
         throw std::runtime_error("Error in NPSMEFTd6General::RZlilj. lj must be a charged lepton");
     }
+    
+    // SM-loop corrections
+    double delGammZliSM = (GammZli - GammZli0);
+    double delGammZljSM = (GammZlj - GammZlj0);
 
-    return GammZli0 / GammZlj0 + dGammZli / GammZlj0 - GammZli0 * dGammZlj / GammZlj0 / GammZlj0;
+    return ( GammZli / GammZlj + dGammZli / GammZlj0 - GammZli0 * dGammZlj / GammZlj0 / GammZlj0
+            + cNLOd6 * ( -(GammZlj0 * (delGammZliSM * dGammZlj_tree + delGammZljSM * dGammZli_tree ) - 2.0 * GammZli0 * dGammZlj_tree * delGammZljSM  ) /GammZlj0/GammZlj0/GammZlj0  ) ); //Missing NLO pieces not contained above
 }
 
 
@@ -16161,7 +16294,7 @@ const double NPSMEFTd6General::deltaSigmaHadron() const
     double sigma_had = 0.;
     bool nonZeroNP = false;
     
-    double deltaNLO;
+    double deltaNLO = 0.;
     
     double delGVl[6], delGAl[6], delGVq[6], delGAq[6];
     for (int p = 0; p < 6; ++p) {
@@ -16286,7 +16419,7 @@ const double NPSMEFTd6General::deltaA_f(const Particle f) const
 //    double delGVf = deltaGV_f(f);
 //    double delGAf = deltaGA_f(f);
     
-    double deltaNLO;  
+    double deltaNLO = 0.;  
     
 //    if (delGVf != 0.0 || delGAf != 0.0) {
 //        double gVf = gV_f_tree(f);
@@ -16441,7 +16574,7 @@ const double NPSMEFTd6General::deltaAFB(const Particle f) const
     //double delGVf = deltaGV_f(f);
     //double delGAf = deltaGA_f(f);
     
-    //double deltaNLO;
+    //double deltaNLO = 0.;
     
     // The electron part is needed for any final state
     double gVe = gV_f_tree(leptons[ELECTRON]);
@@ -16680,7 +16813,7 @@ const double NPSMEFTd6General::deltaR0_f(const Particle f) const
     
     int findex = f.getIndex();
     
-    double deltaNLO;
+    double deltaNLO = 0.;
     
     //if (f.is("LEPTON")) {
     if ( findex < 6 ) {

@@ -1075,9 +1075,17 @@ public:
      * @return @f$\delta U_{g}^{CC}@f$
      */
     const double getDelta_UgCC() const;
+    
+    /**
+     * @brief The tree-level new physics contribution to the decay width of the @f$W@f$ boson into a given fermion pair, @f$\delta \Gamma_W^{f}@f$.
+     * @param[in] fi a lepton or quark
+     * @param[in] fj a lepton or quark
+     * @return @f$\delta \Gamma_W^{ff}@f$ in GeV
+     */
+    virtual const double deltaGamma_Wff_tree(const Particle fi, const Particle fj) const;
 
     /**
-     * @brief The new physics contribution to the decay width of the @f$W@f$ boson into a given fermion pair, @f$\delta \Gamma_Z^{f}@f$.
+     * @brief The new physics contribution to the decay width of the @f$W@f$ boson into a given fermion pair, @f$\delta \Gamma_W^{f}@f$.
      * @param[in] fi a lepton or quark
      * @param[in] fj a lepton or quark
      * @return @f$\delta \Gamma_W^{ff}@f$ in GeV
@@ -1091,6 +1099,12 @@ public:
      * @return @f$\Gamma^W_{ij}@f$
      */
     virtual const double  GammaW(const Particle fi, const Particle fj) const override;
+    
+    /**
+     * @brief The tree-level new physics contribution to the total decay width of the @f$W@f$ boson, @f$\delta \Gamma_W@f$.
+     * @return @f$\delta \Gamma_W@f$ in GeV
+     */
+    virtual const double deltaGamma_W_tree() const;
 
     /**
      * @brief The new physics contribution to the total decay width of the @f$W@f$ boson, @f$\delta \Gamma_W@f$.
@@ -1117,7 +1131,13 @@ public:
     virtual const double deltaGwd62() const;
     
     /////////////////////// EWPO: Z-pole ///////////////////////// 
-    
+
+    /**
+     * @brief The tree-level new physics contribution to the decay width of the @f$Z@f$ boson into a given fermion pair, @f$\delta \Gamma_Z^{f}@f$.
+     * @param[in] f a lepton or quark
+     * @return @f$\delta \Gamma_Z^{f}@f$ in GeV
+     */
+    virtual const double deltaGamma_Zf_tree(const Particle f) const;    
     
     /**
      * @brief The new physics contribution to the decay width of the @f$Z@f$ boson into a given fermion pair, @f$\delta \Gamma_Z^{f}@f$.
