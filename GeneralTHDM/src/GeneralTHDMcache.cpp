@@ -7876,16 +7876,29 @@ void GeneralTHDMcache::computeHpquantities()
     double Vcb = myGTHDM->getCKM().getV_cb().abs();
     double Vcs = myGTHDM->getCKM().getV_cs().abs();
 
-    //In order to compute the xsection we use the xsections generated in the table log_cs_ggtoHp_8
-    //such a table is generated for the type II mode, basically we take the value for tanb=1 and
-    //then we rescale with the coupling of the top-quark, there should be a residual dependence on 
-    //the coupling to the bottom-quarks which we neglect since it should be proportional to the bottom
-    //quark (and the one included to the top quark)
+    //In order to compute the xsection we use the xsections generated in the tables log_cs_ggHp_8 and
+    //log_cs_ggHp_13 (LHCHXSWG, type II as a function of tanb), split into top- and bottom-Yukawa parts below
     SigmaHp8=0.0;
     SigmaHpm13=0.0;
         
-    SigmaHp8=ip_cs_ggtoHp_8(mHp,0.0)*su.abs2();
-    SigmaHpm13=ip_cs_ggtoHp_13(mHp,0.0)*su.abs2();
+    //OLD before late 2026: only the top-Yukawa scaling, which misses the bottom-Yukawa term
+    //SigmaHp8=ip_cs_ggtoHp_8(mHp,0.0)*su.abs2();
+    //SigmaHpm13=ip_cs_ggtoHp_13(mHp,0.0)*su.abs2();
+
+    // The type-II tables are sigma_II(tanb) = a cot^2(beta) + b tan^2(beta): the a term comes from the top
+    // Yukawa (zeta_u m_t) and the b term from the bottom Yukawa (zeta_d m_b). Their interference is suppressed
+    // by m_b^2 and is below 0.1% of the tables (checked by a three-parameter fit at every mass). a and b are
+    // extracted from the table nodes tanb = 1 and tanb = 10^1.5, then sigma = a |zeta_u|^2 + b |zeta_d|^2.
+    // In type I and X (zeta_u = zeta_d) this is sigma_II(1)/tanb^2, as in THDMcache; in type II and Y it
+    // reproduces the table for any tanb.
+    auto sigmaHpA2HDM = [&](const double sigma1, const double sigma2) {
+        const double tb2sq = 1000.; // tanb^2 at log10(tanb) = 1.5
+        const double bcoeff = (sigma2 - sigma1/tb2sq)/(tb2sq - 1./tb2sq);
+        const double acoeff = sigma1 - bcoeff;
+        return acoeff*su.abs2() + bcoeff*sd.abs2();
+    };
+    SigmaHp8=sigmaHpA2HDM(ip_cs_ggtoHp_8(mHp,0.0), ip_cs_ggtoHp_8(mHp,1.5));
+    SigmaHpm13=sigmaHpA2HDM(ip_cs_ggtoHp_13(mHp,0.0), ip_cs_ggtoHp_13(mHp,1.5));
 
 
     double GammaHpmunu  = HSTheta(mHp-Mmu)  * (Mmu2  * (mHp2-Mmu2)  * (mHp2-Mmu2)  * sl.abs2()) / (8.0*mHp*mHp2*M_PI*vev*vev);
