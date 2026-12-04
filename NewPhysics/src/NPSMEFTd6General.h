@@ -1161,6 +1161,11 @@ public:
     virtual const double Gamma_Zf(const Particle f) const override;
     
     /**
+     * The same as above but to override GammaZ without conflict with other models. WIP
+     */
+    virtual const double GammaZ(const Particle f) const override;
+    
+    /**
      * @brief The new physics contribution to the total decay width of the @f$Z@f$ boson, @f$\delta \Gamma_Z@f$.
      * @return @f$\delta \Gamma_Z@f$ in GeV
      */

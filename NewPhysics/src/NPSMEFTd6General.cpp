@@ -15494,8 +15494,8 @@ const double NPSMEFTd6General::deltaGamma_Wff_tree(const Particle fi, const Part
     double CHF3ij;
         
     if (fj.getIndex() - fi.getIndex() == 1)
-        //CHF3ij = CHF3_diag(fi);
-        CHF3ij = CHF3CC_diag(fi).real();
+        CHF3ij = CHF3_diag(fi);
+        //CHF3ij = CHF3CC_diag(fi).real();
     else
         CHF3ij = 0.;
     
@@ -15529,9 +15529,11 @@ const double NPSMEFTd6General::deltaGamma_Wff(const Particle fi, const Particle 
     deltaGamma_Wij = deltaGamma_Wff_tree(fi, fj);
 
     // Finite NLO corrections    
-    // NLO only for leptonic decays for lepton universality tests. 
+    // NLO only for leptonic decays for lepton universality tests, BR and RWc. 
     // This function is only used for the calculation of BR, RWc and universality tests. W width includes total NLO corrections separately.
-    switch(fj.getIndex()){
+    // Corrections only available for e ve, mu vmu, ta vta, ud, cs
+    // In any other case set the switch to -20, so no value is passed
+    switch ((fj.getIndex() - fi.getIndex() == 1) ? fj.getIndex() : -20) {
     //if (fj.is("ELECTRON")) {
         case 1:
             deltaNLO = (-0.000127 * getSMEFTCoeffEW("CW")  -0.000016 * getSMEFTCoeffEW("CHbox")  +0.00211 * getSMEFTCoeffEW("CHD")  -0.000128 * getSMEFTCoeffEW("CHW")   
@@ -15926,6 +15928,10 @@ const double NPSMEFTd6General::Gamma_Zf(const Particle f) const
     return (trueSM.GammaZ(f) + deltaGamma_Zf(f));
 }
 
+const double NPSMEFTd6General::GammaZ(const Particle f) const
+{
+    return Gamma_Zf(f);
+}
 
 const double NPSMEFTd6General::deltaGamma_Z() const
 {
