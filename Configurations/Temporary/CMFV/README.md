@@ -18,12 +18,12 @@ functions, `Ftt` (dS), `CMFV_dX`, `CMFV_dY`, `CMFV_dZ` and `CMFV_dC7` (model `CM
 `CMFV_r_bsg`, `CMFV_r_bsll`, `CMFV_r_Bmumu` are multiplicative theory-uncertainty factors with Gaussian priors of
 4.2%, 7.5% and 1.5% (`CMFV.conf`), applied through theory names of the form `<parameter>*<observable>`. The B_q ->
 mu mu values are an average of the LHCb Run 1-3, CMS and ATLAS results, which replaces the UTfit Bs -> mu mu input.
-eps'/eps is not used: the CMFV shifts do not enter the Delta S = 1 matching of K -> pi pi yet.
+eps'/eps is off by default; with `--epsprime` it enters the likelihood, and the shifts of X, Y, Z (and E with `--dE`) reach it through the K -> pi pi matching.
 
 ## Run directories
 
 ```sh
-Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions]
+Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm] [--epsprime] [--dE LO:HI]
 cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 ```
 
@@ -34,6 +34,10 @@ cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 | `--zdom` | Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance), dC = CMFV_dX in [-3, 1.5] |
 | `--zdom --smlike` | Z0-penguin dominance, SM-like solution: dC in [-0.95, 1.5], dC7 < 0.5 |
 | `--predictions` | rare decays as noMCMC predictions only (for a likelihood computed outside HEPfit) |
+| `--fix-irrelevant` | hold the parameters of `irrelevant_parameters.list` at their central values (they enter neither the likelihood nor the predictions): 71 sampled parameters instead of 145 in the free fit (without `--epsprime`) |
+| `--sm` | SM: all shifts (Ftt, CMFV_dX/dY/dZ/dC7) fixed to zero and the rare-decay measurements as noMCMC predictions, so that only the UTfit inputs and the theory factors are constrained: SM predictions of the rare decays |
+| `--epsprime` | eps'/eps in the likelihood as in the UTfit configuration (16.6 ± 3.3 ×10⁻⁴); the shifts of X, Y, Z enter the K → ππ matching (`CMFVMatching::CMK`). With `--fix-irrelevant` the K → ππ inputs stay free: 111 sampled parameters |
+| `--dE LO:HI` | shift of the gluon-penguin function E (`CMFV_dE`, flat on [LO, HI]; E0(x_t) ≈ 0.26 in the SM); it enters only K → ππ. eps'/eps then constrains mainly dE + 4.86 dZ (±1.26 in dE per sigma), so dE follows dZ: use a range that contains the image of the dZ range, e.g. `--dE -30:30`, so that the prior contains the 3 sigma range of the posterior |
 
 The free fit has separated sign-flipped solutions of X, Y and C7 (C7 together with C9), hence parallel tempering:
 `MonteCarlo_PT.conf` is a starting point (4 ladders x 6 temperatures, pilot length). Check the mixing between

@@ -137,6 +137,43 @@ std::vector<WilsonCoefficient>& CMFVMatching::CMBMll(QCD::lepton lepton)
     return (vBMll);
 }
 
+// K -> pi pi (eps'/eps), Buras basis of StandardModelMatching::CMK at mu_W. The top enters the SM matching only through
+// E0 (QCD penguins, at O(alpha_s)) and B0, C0, D0 (electroweak penguins, at O(alpha_e)) in the combinations
+//   2 B0 + C0 = 2 Y0 - X0,   4 C0 + D0 = 4 Z0,   10 B0 - 4 C0 = -2 (X0 + Y0)
+// (X0 = C0 - 4 B0, Y0 = C0 - B0, Z0 = C0 + D0/4), so the CMFV shifts are
+//   C3..C6 += alpha_s/(4 pi) (-1/6, 1/2, -1/6, 1/2) dE
+//   C3 += alpha_e/(4 pi) 2/(3 s_W^2) (2 dY - dX),   C7 += alpha_e/(4 pi) 8/3 dZ,
+//   C9 += alpha_e/(4 pi) 2/3 (4 dZ - 2 (dX + dY)/s_W^2),
+// with alpha_e and s_W^2 = pi alpha_e/(sqrt2 G_F M_W^2) as in StandardModelMatching::setWCbnlepEW. The shifts are
+// added to the SM coefficients themselves: HeffDS1 evolves only the first matching block. All these coefficients
+// multiply lambda_t (the y_i of AmpDS1), as the top contributions do.
+std::vector<WilsonCoefficient>& CMFVMatching::CMK()
+{
+    vK.clear();
+    WilsonCoefficient w = StandardModelMatching::CMK().front();
+    if (w.getOrder() >= NLO) {
+        double muw = myCMFV.getMuw();
+        double als = myCMFV.Als(muw, FULLNLO) / 4. / M_PI;
+        double dE = myCMFV.getdE();
+        const double qcd[4] = {-1. / 6., 0.5, -1. / 6., 0.5};
+        for (int j = 2; j < 6; j++)
+            w.setCoeff(j, (*w.getCoeff(NLO))(j) + als * qcd[j - 2] * dE, NLO);
+        if (w.getOrder_qed() >= NLO_QED11) {
+            double ale = myCMFV.getAle();
+            double Mw = myCMFV.Mw();
+            double sw2 = M_PI * ale / (sqrt(2.) * myCMFV.getGF() * Mw * Mw);
+            double a = ale / 4. / M_PI;
+            double dX = myCMFV.getdX(), dY = myCMFV.getdY(), dZ = myCMFV.getdZ();
+            gslpp::vector<gslpp::complex> c = *w.getCoeff(NLO_QED11);
+            w.setCoeff(2, c(2) + a * 2. / (3. * sw2) * (2. * dY - dX), NLO_QED11);
+            w.setCoeff(6, c(6) + a * 8. / 3. * dZ, NLO_QED11);
+            w.setCoeff(8, c(8) + a * 2. / 3. * (4. * dZ - 2. * (dX + dY) / sw2), NLO_QED11);
+        }
+    }
+    vK.push_back(w);
+    return (vK);
+}
+
 // Delta F = 1 in the Huber et al. basis used by HeffDF1 (e.g. B -> Xs l l, blocks "CPMLQB").
 // Block sizes: C 2, P 4, M 2 (C7, C8), L 2 (C9, C10), Q 4, B 1. As in StandardModelMatching::mc_L,
 // C9 and C10 are stored at order (QCD1, QED1) with a factor alpha_e(Muw)/(4 pi) and the on-shell s_W^2;
