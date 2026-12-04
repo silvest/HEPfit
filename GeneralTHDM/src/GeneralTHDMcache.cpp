@@ -313,7 +313,7 @@ GeneralTHDMcache::GeneralTHDMcache(const StandardModel& SM_i)
         integral_x2_1mx_G_variable_set_1_log(4000, 2, 0.),
         integral_x2_G_variable_set_1_log(4000, 2, 0.),
         integral_x_1mx2_G_variable_set_0_log(4000, 2, 0.),
-        integral_perturb_ATHDM_values_log(4000, 2, 0.),
+        integral_perturb_ATHDM_values_log(2000, 2, 0.),
         //
         integral_Hp_A_Wstar(2835, 3, 0.),
         //
@@ -1709,20 +1709,35 @@ gslpp::matrix<double> GeneralTHDMcache::readTable(std::string filename, int rowN
     while(INfile.good()){
         while(getline(INfile, lineTab)){
             if( lineTab[0]=='#' )continue;
-            else{
+            // Blank lines (e.g. a trailing empty line) are not table rows
+            if( lineTab.find_first_not_of(" \t\r") == std::string::npos )continue;
+            if( a >= rowN ){
+                throw std::runtime_error("GeneralTHDMcache::readTable: " + filename
+                        + " has more than the " + std::to_string(rowN) + " rows declared");
+            }
             std::istringstream streamTab(lineTab);
             b=0;
             while(streamTab >>v){
+                if( b >= colN ){
+                    throw std::runtime_error("GeneralTHDMcache::readTable: " + filename
+                            + " has more than the " + std::to_string(colN) + " columns declared");
+                }
                 arrayTab.assign(a,b,v);
                 b++;
             }
             a++;
-            }
         }
     }
 
     INfile.close();
-    
+
+    // The 1D interpolators take the last row as the upper edge of the table,
+    // so rows left over as zeros would silently cut the table short.
+    if( a != rowN ){
+        std::cout<<"warning: in GeneralTHDMcache, table "<<filename<<" has "<<a
+                 <<" rows but "<<rowN<<" were declared"<<std::endl;
+    }
+
     return arrayTab;
 }
 
@@ -2820,7 +2835,7 @@ void GeneralTHDMcache::read(){
     integral_x_1mx2_G_variable_set_0_log = readTable(thint08.str(),4000,2);
 
     thint09 << tablepath << "integral_perturb_ATHDM_values_log.dat";
-    integral_perturb_ATHDM_values_log = readTable(thint09.str(),4000,2);
+    integral_perturb_ATHDM_values_log = readTable(thint09.str(),2000,2);
 
     thint10 << tablepath << "integral_Hp_A_Wstar.dat";
     integral_Hp_A_Wstar = readTable(thint10.str(),2835,3);
@@ -7850,16 +7865,10 @@ void GeneralTHDMcache::computeHpquantities()
     gslpp::complex i = gslpp::complex::i();
 
     // Pole masses and CKM matrix elements relevant for Hp quantities
-    double alsmuc = myGTHDM->Als(myGTHDM->getMuc(), FULLNNNLO, true, true);
-    // Mbar2Mp does not receive Mc
-    double Mcp = Mc*(1.+4.*alsmuc/3./M_PI+alsmuc*alsmuc/M_PI/M_PI*(-1.0414*(1.-4.*Ms/3.*Mc)+13.4434));
     double Mbp = myGTHDM->Mbar2Mp(Mb, QCD::BOTTOM, FULLNNLO);
     double Mtp = myGTHDM->getMtpole();
     double Mmu2  = Mmu*Mmu;
     double Mtau2 = Mtau*Mtau;
-    double Ms2 = Ms*Ms;
-    double Mc2 = Mcp*Mcp;
-    double Mb2 = Mbp*Mbp;
     double Mt2 = Mtp*Mtp;
     double r2hot = mHp*mHp/Mtp/Mtp;
     double r2bot = Mbp*Mbp/Mtp/Mtp;
@@ -7882,34 +7891,45 @@ void GeneralTHDMcache::computeHpquantities()
     double GammaHpmunu  = HSTheta(mHp-Mmu)  * (Mmu2  * (mHp2-Mmu2)  * (mHp2-Mmu2)  * sl.abs2()) / (8.0*mHp*mHp2*M_PI*vev*vev);
     double GammaHptaunu = HSTheta(mHp-Mtau) * (Mtau2 * (mHp2-Mtau2) * (mHp2-Mtau2) * sl.abs2()) / (8.0*mHp*mHp2*M_PI*vev*vev);
 
-    double GammaHpcs = 0.;
-    double GammaHpcb = 0.;
-    double GammaHptb = 0.;
     double GammaHpHlW = 0.;
     double GammaHpphi2W = 0.;
     double GammaHpphi3W = 0.;
     double GammaHpphi3Wst = 0.;
-    
-    if(mHp>=Mtp+Mbp)
-    {
-        GammaHptb = HSTheta(mHp-Mtp-Mbp)*(Vtb*Vtb/(8.0*mHp*M_PI*vev*vev))*3.0*(-4.0*(su*sd).real()*Mb2*Mt2
-                    -sd.abs2()*Mb2*(Mb2-mHp2+Mt2)-su.abs2()*Mt2*(Mb2-mHp2+Mt2))
-                    *sqrt((Mb2*Mb2+(mHp2-Mt2)*(mHp2-Mt2)-2.0*Mb2*(mHp2+Mt2))/(mHp2*mHp2));
-    }
 
-    if(mHp>=Mcp+Mbp)
-    {
-        GammaHpcb = HSTheta(mHp-Mcp-Mbp)*(Vcb*Vcb/(8.0*mHp*M_PI*vev*vev))*3.0*(-4.0*(su*sd).real()*Mb2*Mc2
-                    -sd.abs2()*Mb2*(Mb2-mHp2+Mc2)-su.abs2()*Mc2*(Mb2-mHp2+Mc2))
-                    *sqrt((Mb2*Mb2+(mHp2-Mc2)*(mHp2-Mc2)-2.0*Mb2*(mHp2+Mc2))/(mHp2*mHp2));
-    }
-
-    if(mHp>=Mcp+Ms)
-    {
-        GammaHpcs = HSTheta(mHp-Mcp-Ms)*(Vcs*Vcs/(8.0*mHp*M_PI*vev*vev))*3.0*(-4.0*(su*sd).real()*Ms2*Mc2
-                    -sd.abs2()*Ms2*(Ms2-mHp2+Mc2)-su.abs2()*Mc2*(Ms2-mHp2+Mc2))
-                    *sqrt((Ms2*Ms2+(mHp2-Mc2)*(mHp2-Mc2)-2.0*Ms2*(mHp2+Mc2))/(mHp2*mHp2));
-    }
+    /* H+ -> u dbar widths following Djouadi, Phys. Rept. 459 (2008) 1 [hep-ph/0503173], eqs. (2.11) and (2.13),
+     * as in THDMcache::computeHpquantities():
+     * - the quark masses entering through the Yukawa couplings are MSbar running masses at mu = m_H+, which
+     *   absorb the large logarithms of the QCD corrections;
+     * - every quark channel gets the QCD factor 1 + Delta_qq of eq. (2.3) (coefficients up to O(alpha_s^3)
+     *   for N_F = 5, as in StandardModel::GammaHtobb()); for t bbar this is the large-m_H+ limit of the
+     *   massive result, eq. (2.11), which Djouadi quotes as accurate at the 20% level;
+     * - the kinematic masses (threshold and phase space) are the top pole mass and m_b(m_b) for t bbar and
+     *   the running masses for the light channels.
+     * With the A2HDM Lagrangian of arXiv:0908.1554, L = -sqrt(2)/v H+ ubar [zeta_d V M_d P_R - zeta_u M_u V P_L] d,
+     * the amplitude is ubar (A P_R + B P_L) d with A = zeta_d mdbar, B = -zeta_u mubar, and
+     * sum |M|^2 = (m_H+^2 - Mu^2 - Md^2)(|A|^2 + |B|^2) - 4 Mu Md Re(A B*). In type II
+     * (zeta_u = cot(beta), zeta_d = -tan(beta)) the interference term is the usual -4 m_t^2 m_b^2. */
+    const double asHp = myGTHDM->Als(mHp, FULLNLO);
+    const double NF = 5.0;
+    const double DeltaQCD = 1.0 + (asHp/M_PI) * ( 17.0/3.0 + (asHp/M_PI) * ( (35.94 - 1.36*NF)
+                            + (164.14 - 25.77*NF + 0.26*NF*NF)*(asHp/M_PI) ) );
+    const double mtHp = myGTHDM->Mrun(mHp, myGTHDM->getQuarks(QCD::TOP).getMass_scale(), Mt, QCD::TOP, FULLNLO);
+    const double mbHp = myGTHDM->Mrun(mHp, myGTHDM->getQuarks(QCD::BOTTOM).getMass_scale(), Mb, QCD::BOTTOM, FULLNLO);
+    const double mcHp = myGTHDM->Mrun(mHp, myGTHDM->getQuarks(QCD::CHARM).getMass_scale(), Mc, QCD::CHARM, FULLNLO);
+    const double msHp = myGTHDM->Mrun(mHp, myGTHDM->getQuarks(QCD::STRANGE).getMass_scale(), Ms, QCD::STRANGE, FULLNLO);
+    // Vud: |V_ud|; mubar, mdbar: Yukawa (running) masses; Mu, Md: kinematic masses
+    auto GammaHptoud = [&](const double Vud, const double mubar, const double mdbar,
+                           const double Mu, const double Md) {
+        if (mHp <= Mu + Md) return 0.0;
+        const double Mu2 = Mu*Mu;
+        const double Md2 = Md*Md;
+        const double phaseSpace = sqrt((Md2*Md2+(mHp2-Mu2)*(mHp2-Mu2)-2.0*Md2*(mHp2+Mu2))/(mHp2*mHp2));
+        return (Vud*Vud/(8.0*mHp*M_PI*vev*vev))*3.0*((mHp2-Mu2-Md2)*(su.abs2()*mubar*mubar+sd.abs2()*mdbar*mdbar)
+                +4.0*(su*sd.conjugate()).real()*mubar*mdbar*Mu*Md)*phaseSpace*DeltaQCD;
+    };
+    const double GammaHptb = GammaHptoud(Vtb, mtHp, mbHp, Mtp, Mb);
+    const double GammaHpcb = GammaHptoud(Vcb, mcHp, mbHp, mcHp, mbHp);
+    const double GammaHpcs = GammaHptoud(Vcs, mcHp, msHp, mcHp, msHp);
 
     //decay to phi1 (SM Higgs)
     if(mHp>=mHl+MW)

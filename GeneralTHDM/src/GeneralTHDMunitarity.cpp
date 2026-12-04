@@ -167,7 +167,8 @@ double unitarity_GTHDM::RelCorrhHpHm()
     
 
 
-    return (Zrat*vev*vev*lambdahHpHm*lambdahHpHm)/(16*M_PI*mHpsq);
+    // Delta of Eq. (67) of arXiv:1302.4022: v^2 lambda^2 Z(X) / (16 pi^2 M_H+^2)
+    return (Zrat*vev*vev*lambdahHpHm*lambdahHpHm)/(16.*M_PI*M_PI*mHpsq);
 }
 
 
@@ -195,7 +196,8 @@ double unitarity_GTHDM::RelCorrHHpHm()
     
 
 
-    return (Zrat*vev*vev*lambdaHHpHm*lambdaHHpHm)/(16*M_PI*mHpsq);
+    // Delta of Eq. (67) of arXiv:1302.4022: v^2 lambda^2 Z(X) / (16 pi^2 M_H+^2)
+    return (Zrat*vev*vev*lambdaHHpHm*lambdaHHpHm)/(16.*M_PI*M_PI*mHpsq);
 }
 
 

@@ -1399,72 +1399,46 @@ std::vector<WilsonCoefficient>& GeneralTHDMMatching::CMBMll(QCD::lepton lepton) 
  * ****************************************************************************/
 std::vector<WilsonCoefficient>& GeneralTHDMMatching::CMdiujleptonknu(int i, int j, int k) {
 
-
     if (!myGTHDM.getATHDMflag()) {
         throw std::runtime_error("CMdiujleptonknu is only available in the ATHDM at the moment.");
-        return (vmcbsg);
     }
 
+    if (i < 0 || i > 2 || j < 0 || j > 2 || k < 0 || k > 2)
+        throw std::runtime_error("GeneralTHDMMatching::CMdiujleptonknu: invalid generation");
 
-    double Muw = myGTHDM.getMuw();
-    double GF = myGTHDM.getGF();
-    myCKM = myGTHDM.getVCKM();
-    QCD::meson mymeson;
-    double mu;
-    double md;
-    if (i == 0 && j == 0) {
-        mymeson = QCD::P_P;
-        mu = myGTHDM.getQuarks(QCD::UP).getMass();
-        md = myGTHDM.getQuarks(QCD::DOWN).getMass();
-    } else if (i == 1 && j == 0) {
-        mymeson = QCD::K_P;
-        mu = myGTHDM.getQuarks(QCD::UP).getMass();
-        md = myGTHDM.getQuarks(QCD::STRANGE).getMass();
-    } else if (i == 2 && j == 0) {
-        mymeson = QCD::B_P;
-        mu = myGTHDM.getQuarks(QCD::UP).getMass();
-        md = myGTHDM.getQuarks(QCD::BOTTOM).getMass();
-    } else if (i == 2 && j == 1) {
-        mymeson = QCD::B_C;
-        mu = myGTHDM.getQuarks(QCD::CHARM).getMass();
-        md = myGTHDM.getQuarks(QCD::BOTTOM).getMass();
-    } else if (i == 0 && j == 1) {
-        mymeson = QCD::D_P;
-        mu = myGTHDM.getQuarks(QCD::CHARM).getMass();
-        md = myGTHDM.getQuarks(QCD::DOWN).getMass();
-    } else if (i == 1 && j == 1) {
-        mymeson = QCD::D_S;
-        mu = myGTHDM.getQuarks(QCD::CHARM).getMass();
-        md = myGTHDM.getQuarks(QCD::STRANGE).getMass();
-    } else
-        throw std::runtime_error("GeneralTHDMMatching::CMuleptonnu(): doesn't include that meson");
+    const QCD::quark down[] = {QCD::DOWN, QCD::STRANGE, QCD::BOTTOM};
+    const QCD::quark up[] = {QCD::UP, QCD::CHARM, QCD::TOP};
+    const QCD::lepton lepton[] = {QCD::ELECTRON, QCD::MU, QCD::TAU};
 
-    double mP = myGTHDM.getMesons(mymeson).getMass();
-    gslpp::complex zetad = myGTHDM.getNd_11();
-    gslpp::complex zetal = myGTHDM.getNl_11();
-    gslpp::complex zetau = myGTHDM.getNu_11();
-    double mHp2 = myGTHDM.getmHp2();
-
+    const double scale = myGTHDM.getMuw();
+    // Tree-level charged-Higgs exchange (A2HDM Yukawas, arXiv:0908.1554):
+    // L = -sqrt(2)/v H+ [ubar (zeta_d V M_d P_R - zeta_u M_u V P_L) d + zeta_l nubar M_l P_R l] + h.c.
+    // gives (ubar P_L d) and (ubar P_R d) operators proportional to zeta_l^* m_l, with the same
+    // CKM element V_ji as the SM coefficient (StandardModelMatching::CMdiujleptonknu).
+    // Quark masses as in THDMMatching: MSbar at muW, FULLNLO, consistent with the NLO evolution
+    // in HeffDF1_diujlknu and the consumers' division by m_q(m_q).
+    const gslpp::complex zetau = myGTHDM.getNu_11();
+    const gslpp::complex zetad = myGTHDM.getNd_11();
+    const gslpp::complex zetal = myGTHDM.getNl_11();
+    const double md = myGTHDM.Mrun(scale, myGTHDM.getQuarks(down[i]).getMass_scale(),
+                                   myGTHDM.getQuarks(down[i]).getMass(), down[i], FULLNLO);
+    const double mu = myGTHDM.Mrun(scale, myGTHDM.getQuarks(up[j]).getMass_scale(),
+                                   myGTHDM.getQuarks(up[j]).getMass(), up[j], FULLNLO);
+    const double ml = myGTHDM.getLeptons(lepton[k]).getMass();
+    const gslpp::complex prefactor = 4. * myGTHDM.getGF() / sqrt(2.) * myGTHDM.getVCKM()(j, i)
+                                    * zetal.conjugate() * ml / myGTHDM.getmHp2();
 
     vmculeptonnu = StandardModelMatching::CMdiujleptonknu(i, j, k);
+    mculeptonnu.setMu(scale);
+    // LEFT scalar slots correspond to (ubar P_L d) and (ubar P_R d).
+    mculeptonnu.setCoeff(2, prefactor * zetau * mu, LO);
+    mculeptonnu.setCoeff(3, -prefactor * zetad * md, LO);
+    vmculeptonnu.push_back(mculeptonnu);
+    return (vmculeptonnu);
 
-    mculeptonnu.setMu(Muw);
-
-    switch (mculeptonnu.getOrder()) {
-        case NNLO:
-        case NLO:
-        case LO:
-            mculeptonnu.setCoeff(0, -4. * GF * myCKM(j, i).conjugate() / sqrt(2.)*(mP * mP * zetal.conjugate()*(md * zetad + mu * zetau) / mHp2 / (md + mu)), LO);
-            break;
-        default:
-            std::stringstream out;
-            out << mculeptonnu.getOrder();
-            throw std::runtime_error("GeneralTHDMMatching::CMdiujleptonknu(): order " + out.str() + "not implemented");
-    }
-            vmculeptonnu.push_back(mculeptonnu);
-            return (vmculeptonnu);
-
-
+    //OLD before late 2026: H+ put in the vector slot 0 with the meson mass and the conjugated
+    //CKM element (wrong relative phase for V_ub; no lepton dependence, so no effect on R(D(*))).
+    //mculeptonnu.setCoeff(0, -4. * GF * myCKM(j, i).conjugate() / sqrt(2.)*(mP * mP * zetal.conjugate()*(md * zetad + mu * zetau) / mHp2 / (md + mu)), LO);
 }
 
 std::vector<WilsonCoefficient>& GeneralTHDMMatching::CMbsg() {
