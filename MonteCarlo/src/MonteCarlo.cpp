@@ -423,9 +423,14 @@ void MonteCarlo::Run(const int rank) {
                     n.push_back(sqrt(fabs(Hessian(i, i))));
                     std::cout << "Sqrt(|Hessian(" << MCEngine.GetParameter(i).GetName() << "," << MCEngine.GetParameter(i).GetName() << ")|) = " << n[i] << std::endl;
                 }
+                
+                std::cout << " " << std::endl;           
+                std::cout << "( NormHessian(i,j) = Hessian(i,j)/Sqrt(|Hessian(i,i) x Hessian(j,j)|) )" << std::endl;
+                std::cout << " " << std::endl;
+                
                 for (unsigned int i = 0; i < Npars; i++)
                     for (unsigned int j = i; j < Npars; j++)
-                        std::cout << "Corr(" << MCEngine.GetParameter(i).GetName() << "," << MCEngine.GetParameter(j).GetName() << ") = " << Hessian(i, j)/n[i]/n[j] << std::endl;
+                        std::cout << "NormHessian(" << MCEngine.GetParameter(i).GetName() << "," << MCEngine.GetParameter(j).GetName() << ") = " << Hessian(i, j)/n[i]/n[j] << std::endl;
 
                 if (CrossCheckHessian) {
                     /* The same matrix from the legacy nested stencil, 36 N^2 serial
@@ -473,13 +478,14 @@ void MonteCarlo::Run(const int rank) {
                                 
                 std::streamsize ss_prec = std::cout.precision();
                 
-                std::cout << "ObservablesWithCovarianceInverse Hessian "<<Npars<< std::endl;
-                for (unsigned int i = 0; i < Npars; i++) {
-                    std::cout << "Observable " << MCEngine.GetParameter(i).GetName() << "_Hess  " << MCEngine.GetParameter(i).GetName()<< "    " << MCEngine.GetParameter(i).GetName() << "  1. -1. MCMC weight  0.  1.  0." << std::endl;
-                }
-                
                 // Increase precision
                 std::cout << std::setprecision(15);
+                
+                // Centred at the point where the Hessian was computed
+                std::cout << "ObservablesWithCovarianceInverse Hessian "<<Npars<< std::endl;
+                for (unsigned int i = 0; i < Npars; i++) {
+                    std::cout << "Observable " << MCEngine.GetParameter(i).GetName() << "_Hess  " << MCEngine.GetParameter(i).GetName()<< "    " << MCEngine.GetParameter(i).GetName() << "  1. -1. MCMC weight  " << point[i] << "  1.  0." << std::endl;
+                }
                 
                 for (unsigned int i = 0; i < Npars; i++){
                         // Write the entries of each row consecutively 
