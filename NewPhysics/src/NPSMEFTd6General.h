@@ -8845,6 +8845,28 @@ private:
     std::array<RGESolver, numberOfEvolutionScales> scaleSolvers;
     std::map<double, WilsonCoefficients> scaleCoefficients;
 
+    /**
+     * @brief Physical quark masses (singular values of the quark mass matrices, including
+     * the @f$-v^2 C_{qH}^\dagger/2@f$ shift, computed with the electroweak vev) at the scale
+     * of each set of Wilson coefficients, in ascending order.
+     */
+    struct QuarkMasses {
+        double up[3] = {0., 0., 0.};
+        double down[3] = {0., 0., 0.};
+    };
+    static QuarkMasses quarkMassesOf(const QuarkMassBasis& basis);
+    QuarkMasses ewQuarkMasses; ///< At @f$\mu_W@f$ (goes with ewCoefficients).
+    std::map<double, QuarkMasses> scaleQuarkMasses; ///< At each endpoint (goes with scaleCoefficients).
+
+    /**
+     * @brief The physical mass of fermion @p p that normalises @f$C_{fH}@f$ in the
+     * @f$h f\bar f@f$ coupling, @f$\delta\kappa_f \ni -C_{fH} v^3/(\sqrt{2} m_f)@f$.
+     * @details Quarks: the diagonalised mass at the same scale as the coefficients returned
+     * by getSMEFTCoeff(name, ..., mu), so that @f$C_{fH}@f$ and @f$m_f@f$ are taken at the same scale.
+     * Leptons: the input mass (the lepton masses are never shifted by @f$C_{eH}@f$ in this class).
+     */
+    double physicalFermionMass(const Particle& p, double mu) const;
+
     gslpp::matrix<gslpp::complex> VuL, VuLd, VuR, VuRd, VdL, VdLd, VdR, VdRd, VeL, VeLd, VeR, VeRd;
 
     double mwInputFitWeight(const char* prediction) const;

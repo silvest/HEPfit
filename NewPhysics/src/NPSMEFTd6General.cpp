@@ -8603,6 +8603,41 @@ bool NPSMEFTd6General::diagonalizeQuarks(const RGESolver& solver, double vevSqua
     return true;
 }
 
+NPSMEFTd6General::QuarkMasses NPSMEFTd6General::quarkMassesOf(const QuarkMassBasis& basis)
+{
+    QuarkMasses masses;
+    for (int i = 0; i < 3; ++i) {
+        masses.up[i] = basis.upMasses(i);
+        masses.down[i] = basis.downMasses(i);
+    }
+    return masses;
+}
+
+double NPSMEFTd6General::physicalFermionMass(const Particle& p, double mu) const
+{
+    // Leptons: the input masses are never shifted by C_eH, so they are the physical ones.
+    if (p.is("ELECTRON") || p.is("MU") || p.is("TAU"))
+        return p.getMass();
+
+    // Quarks: same choice of scale as coefficientsAtScale(mu).
+    const QuarkMasses* masses = &ewQuarkMasses;
+    if (FlagmultiScaleRGE && FlagRGEci && mu > 120.) {
+        const auto bin = std::find_if(evolutionScales.begin(), evolutionScales.end(),
+                [mu](const EvolutionScale& scale) { return mu <= scale.upperEdge; });
+        const double endpoint = evolutionEndpoint(bin == evolutionScales.end() ? evolutionScales.back() : *bin);
+        if (endpoint != muw)
+            masses = &scaleQuarkMasses.at(endpoint);
+    }
+
+    if (p.is("UP")) return masses->up[0];
+    if (p.is("CHARM")) return masses->up[1];
+    if (p.is("TOP")) return masses->up[2];
+    if (p.is("DOWN")) return masses->down[0];
+    if (p.is("STRANGE")) return masses->down[1];
+    if (p.is("BOTTOM")) return masses->down[2];
+    throw std::runtime_error("NPSMEFTd6General::physicalFermionMass(): unexpected particle " + p.getName());
+}
+
 void NPSMEFTd6General::rotateWilsonCoefficients(const RGESolver& solver, const QuarkMassBasis& basis,
                                               WilsonCoefficients& coefficients)
 {
@@ -8815,6 +8850,7 @@ bool NPSMEFTd6General::PostUpdate() {
     QuarkMassBasis ewBasis;
     if (!diagonalizeQuarks(SMEFTEvolEW, v2, getDelta_v(), includeYukawaCorrections, ewBasis))
         return false;
+    ewQuarkMasses = quarkMassesOf(ewBasis);
 
     const auto& mmu = ewBasis.upMasses;
     const auto& mmd = ewBasis.downMasses;
@@ -14415,6 +14451,7 @@ double NPSMEFTd6General::evolutionEndpoint(const EvolutionScale& scale) const
 bool NPSMEFTd6General::updateScaleCoefficients()
 {
     scaleCoefficients.clear();
+    scaleQuarkMasses.clear();
     if (!FlagmultiScaleRGE || !FlagRGEci) return true;
 
     for (std::size_t i = 0; i < evolutionScales.size(); ++i) {
@@ -14441,6 +14478,22 @@ bool NPSMEFTd6General::updateScaleCoefficients()
             return false;
         }
         rotateWilsonCoefficients(solver, basis, scaleCoefficients[endpoint]);
+
+        // Quark masses at this endpoint, used only to normalise C_qH in the Higgs couplings
+        // (see physicalFermionMass()), where the C_qH term is -C_qH v^3/(sqrt2 m_q) with
+        // v = v() the electroweak vev. That term should be -v^2 C_qH(mu)/Y(mu) (up to the
+        // C_qH shift of the mass), which needs m_q = Y(mu) v/sqrt2 with the same v.
+        // The mass matrices diagonalised above are built with the running vev
+        // v_run = sqrt(mh2/(2 lambda)) at the endpoint, so their singular values are
+        // Y(mu) v_run/sqrt2 and would give -(v/v_run) v^2 C_qH/Y instead. Multiplying them
+        // by vevRatio = v/v_run removes that spurious factor.
+        QuarkMasses masses = quarkMassesOf(basis);
+        const double vevRatio = std::sqrt(v2 / vevSquared);
+        for (int i = 0; i < 3; ++i) {
+            masses.up[i] *= vevRatio;
+            masses.down[i] *= vevRatio;
+        }
+        scaleQuarkMasses[endpoint] = masses;
     }
     return true;
 }
@@ -17701,14 +17754,35 @@ const double NPSMEFTd6General::deltaG_hAARatio() const {
 }
 
 gslpp::complex NPSMEFTd6General::deltaG_hff(const Particle p) const {
-    // The effects of the RG running are neglected. 
+    // The effects of the RG running are neglected.
     double mf;
+    // NOTE (to discuss): mf only sets the units of the absolute shift delta g returned here
+    // (the SM coupling is -mf/v). Every caller turns it into delta kappa by dividing by -mf/v
+    // with the same mf (mtpole for the top, getMass() otherwise; checked for all callers), so
+    // its value cancels exactly: in the first term directly, and in the C_fH term through the
+    // mf/m_phys rescaling below, which leaves -C_fH v^3/(sqrt2 m_phys). Changing mf here alone
+    // (e.g. mtpole -> m_t(m_t)) would therefore be wrong unless all callers change too.
+    // Exception: delta_muttH_1 uses fitted numbers (-2.84 * deltaG_hff(TOP)), which correspond
+    // to dividing by m_t ~ 173.2 GeV instead of mtpole (a ~0.3% mismatch).
+    // Why the C_fH rescaling and not "mf = m_phys here + divide by m_phys in the callers":
+    // deltaG_hff_mu() is also called through the generic NPbase interface by the coupling
+    // observables in NP_couplings.cpp (deltagHee, ..., deltagHbb), which are shared by all
+    // NP models (HiggsKigen, HiggsChiral, NPSMEFTd6, ...) and divide by the SM coupling
+    // -getMass()/v (-mtpole/v for the top). Every model's deltaG_hff must keep that convention,
+    // so mf must stay as it is; the rescaling fixes all callers, those included, without
+    // touching them.
+    // Cleaner alternative (would need NPbase, all models and all callers): return delta kappa
+    // directly, so that no mass is needed here.
     if (p.is("TOP"))
         //mf = p.getMass(); // m_t(m_t)
         mf = mtpole; // pole mass
     else
         mf = p.getMass();
     gslpp::complex CfH = CfH_diag(p);
+    // All callers divide this by the SM coupling -mf/v with the same mf as above. Rescaling
+    // C_fH by mf/m_phys makes the C_fH term of that ratio -C_fH v^3/(sqrt2 m_phys), with
+    // m_phys the physical mass at the scale of C_fH, and leaves the other terms unchanged.
+    CfH = CfH * (mf / physicalFermionMass(p, muw));
     return (-mf / v() * (delta_h - 0.5 * delta_GF)
             + CfH * v2 / sqrt(2.0));
 }
@@ -17982,7 +18056,9 @@ gslpp::complex NPSMEFTd6General::deltaG_hff_mu(const Particle p, const double mu
     
     d_h_mu = (-getSMEFTCoeff("CHD", mu) / 4.0 + getSMEFTCoeff("CHbox", mu)) * v2;
     d_GF_mu = ((getSMEFTCoeff("CHl3R", 0, 0, mu) + getSMEFTCoeff("CHl3R", 1, 1, mu) - 0.5 * (getSMEFTCoeff("CllR", 0, 1, 1, 0, mu) + getSMEFTCoeff("CllR", 1, 0, 0, 1, mu))) * v2);
-    
+
+    // NOTE (to discuss): as in deltaG_hff(), mf only sets the units of delta g and cancels in
+    // delta kappa, because every caller divides by -mf/v with the same mf.
     if (p.is("TOP"))
         //mf = p.getMass(); // m_t(m_t)
         mf = mtpole; // pole mass
@@ -17990,6 +18066,8 @@ gslpp::complex NPSMEFTd6General::deltaG_hff_mu(const Particle p, const double mu
         mf = p.getMass();
 
     gslpp::complex CfH = CfH_diag_mu(p, mu);
+    // See deltaG_hff(): normalise the C_fH term to the physical mass at the scale of C_fH.
+    CfH = CfH * (mf / physicalFermionMass(p, mu));
     
     return (-mf / v() * (d_h_mu - 0.5 * d_GF_mu)
             + CfH * v2 / sqrt(2.0));
@@ -20568,8 +20646,8 @@ const double NPSMEFTd6General::muggHH(const double sqrt_s) const {
     } else
         throw std::runtime_error("Bad argument in NPSMEFTd6General::muggHH()");
 
-    ct = 1.0 - 0.5 * delta_GF + delta_h - v() * getSMEFTCoeffEW("CuHR", 2, 2) * v2 / sqrt(2.0) / mtpole;
-    c2t = delta_h - 3.0 * v() * getSMEFTCoeffEW("CuHR", 2, 2) * v2 / 2.0 / sqrt(2.0) / mtpole;
+    ct = 1.0 - 0.5 * delta_GF + delta_h - v() * getSMEFTCoeffEW("CuHR", 2, 2) * v2 / sqrt(2.0) / physicalFermionMass(quarks[TOP], muw);
+    c2t = delta_h - 3.0 * v() * getSMEFTCoeffEW("CuHR", 2, 2) * v2 / 2.0 / sqrt(2.0) / physicalFermionMass(quarks[TOP], muw);
     c3 = 1.0 + deltaG_hhhRatio();
     cg = M_PI * getSMEFTCoeffEW("CHG") * v2 / AlsMz;
     c2g = cg;
@@ -28833,7 +28911,7 @@ const double NPSMEFTd6General::deltaGammaHccRatio1() const //AG:modified
                 - 60624.1 * delta_GF / v() / v());*/
 
         //AG:begin
-        double mf = quarks[CHARM].getMass();
+        double mf = physicalFermionMass(quarks[CHARM], muRG); // physical mass at the scale of CifH
         double CifH = getSMEFTCoeff("CuHR", 1, 1,muRG);
         dwidth = deltaGammaHffRatio1(mf, CifH);
         //AG:end
@@ -28863,7 +28941,7 @@ const double NPSMEFTd6General::deltaGammaHccRatio2() const //AG:modified
 
     if (FlagQuadraticTerms) {
         //AG:begin
-        double mf = quarks[CHARM].getMass();
+        double mf = physicalFermionMass(quarks[CHARM], muw); // physical mass at the scale of CifH
         double CifH = getSMEFTCoeffEW("CuHR", 1, 1);
         dwidth += deltaGammaHffRatio2(mf, CifH);
         //AG:end
@@ -28941,7 +29019,7 @@ const double NPSMEFTd6General::deltaGammaHssRatio1() const
 
     //}
     
-        double mf = quarks[STRANGE].getMass();
+        double mf = physicalFermionMass(quarks[STRANGE], muRG); // physical mass at the scale of CifH
         double CifH = getSMEFTCoeff("CdHR", 1, 1,muRG);
         dwidth = deltaGammaHffRatio1(mf, CifH);
 
@@ -28963,7 +29041,7 @@ const double NPSMEFTd6General::deltaGammaHssRatio2() const
     double dwidth = 0.0;
 
     if (FlagQuadraticTerms) {
-        double mf = quarks[STRANGE].getMass();
+        double mf = physicalFermionMass(quarks[STRANGE], muw); // physical mass at the scale of CifH
         double CifH = getSMEFTCoeffEW("CdHR", 1, 1);
         dwidth += deltaGammaHffRatio2(mf, CifH);
     }
@@ -29034,7 +29112,7 @@ const double NPSMEFTd6General::deltaGammaHbbRatio1() const //AG:modified
                 - 60624.1 * delta_GF / v() / v());*/
 
         //AG:begin
-        double mf = quarks[BOTTOM].getMass();
+        double mf = physicalFermionMass(quarks[BOTTOM], muRG); // physical mass at the scale of CifH
         double CifH = getSMEFTCoeff("CdHR", 2, 2,muRG);
         dwidth = deltaGammaHffRatio1(mf, CifH);
         //AG:end
@@ -29063,7 +29141,7 @@ const double NPSMEFTd6General::deltaGammaHbbRatio2() const //AG:modified
 
     if (FlagQuadraticTerms) {
         //AG:begin
-        double mf = quarks[BOTTOM].getMass();
+        double mf = physicalFermionMass(quarks[BOTTOM], muw); // physical mass at the scale of CifH
         double CifH = getSMEFTCoeffEW("CdHR", 2, 2);
         dwidth += deltaGammaHffRatio2(mf, CifH);
         //AG:end
@@ -43302,7 +43380,7 @@ const double NPSMEFTd6General::kappaZAeff() const {
 /////////////Basic interactions of the so-called Higgs basis////////////////
 
 const double NPSMEFTd6General::deltayt_HB(const double mu) const {
-    double mf = mtpole;
+    double mf = physicalFermionMass(quarks[TOP], mu); // physical mass at the scale of the coefficients
     double d_h_mu, d_GF_mu;
     double ciHB;
     
@@ -43315,7 +43393,7 @@ const double NPSMEFTd6General::deltayt_HB(const double mu) const {
 }
 
 const double NPSMEFTd6General::deltayb_HB(const double mu) const {
-    double mf = (quarks[BOTTOM].getMass());
+    double mf = physicalFermionMass(quarks[BOTTOM], mu); // physical mass at the scale of the coefficients
     double d_h_mu, d_GF_mu;
     double ciHB;
     
@@ -43341,7 +43419,7 @@ const double NPSMEFTd6General::deltaytau_HB(const double mu) const {
 }
 
 const double NPSMEFTd6General::deltayc_HB(const double mu) const {
-    double mf = (quarks[CHARM].getMass());
+    double mf = physicalFermionMass(quarks[CHARM], mu); // physical mass at the scale of the coefficients
     double d_h_mu, d_GF_mu;
     double ciHB;
     
@@ -43354,7 +43432,7 @@ const double NPSMEFTd6General::deltayc_HB(const double mu) const {
 }
 
 const double NPSMEFTd6General::deltays_HB(const double mu) const {
-    double mf = (quarks[STRANGE].getMass());
+    double mf = physicalFermionMass(quarks[STRANGE], mu); // physical mass at the scale of the coefficients
     double d_h_mu, d_GF_mu;
     double ciHB;
     
