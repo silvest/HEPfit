@@ -16,7 +16,7 @@ functions, `Ftt` (dS), `CMFV_dX`, `CMFV_dY`, `CMFV_dZ` and `CMFV_dC7` (model `CM
 | BR(B0 -> K*0 nu nu) | < 1.8e-5 at 90% CL, Belle | Gaussian at 0, sigma = limit / 1.645 |
 
 `CMFV_r_bsg`, `CMFV_r_bsll`, `CMFV_r_Bmumu` are multiplicative theory-uncertainty factors with Gaussian priors of
-4.2%, 7.5% and 1.5% (`CMFV.conf`), applied through theory names of the form `<parameter>*<observable>`. The B_q ->
+4.2%, 6.7% and 1.5% (`CMFV.conf`), applied through theory names of the form `<parameter>*<observable>`. The B_q ->
 mu mu values are an average of the LHCb Run 1-3, CMS and ATLAS results, which replaces the UTfit Bs -> mu mu input.
 eps'/eps is off by default; with `--epsprime` it enters the likelihood, and the shifts of X, Y, Z (and E with `--dE`) reach it through the K -> pi pi matching.
 
