@@ -6976,14 +6976,11 @@ void GeneralTHDMcache::computeSignalStrengths()
 
     //The ggH cross section in the SM at 8 TeV
     double SigmaggF8 = myGTHDM->computeSigmaggH(8.0);
-    //The square of the top-quark contribution to the ggH cross section in the SM at 8 TeV
-    double Sigmaggh_tt8 = myGTHDM->computeSigmaggH_tt(8.0);
-    //The square of the top-quark contribution to the ggH cross section in the SM at 13 TeV
-    //double Sigmaggh_tt13 = myTHDM->computeSigmaggH_tt(13.0);
-    //The square of the bottom-quark contribution to the ggH cross section in the SM at 8 TeV
-    double Sigmaggh_bb8 = myGTHDM->computeSigmaggH_bb(8.0);
-    //The square of the bottom-quark contribution to the ggH cross section in the SM at 13 TeV
-    //double Sigmaggh_bb13 = myTHDM->computeSigmaggH_bb(13.0);
+    //Pieces of the SM ggH cross section at 13 TeV, used for the kappa rescaling of rh_gg below
+    //(LHC Higgs WG kappa decomposition: top squared, bottom squared and top-bottom interference)
+    double Sigmaggh_tt13 = myGTHDM->computeSigmaggH_tt(13.0);
+    double Sigmaggh_bb13 = myGTHDM->computeSigmaggH_bb(13.0);
+    double Sigmaggh_tb13 = myGTHDM->computeSigmaggH_tb(13.0);
     //The ttH production cross section in the SM at 8 TeV
     double Sigmatth8 = myGTHDM->computeSigmattH(8.0);
     //The Vh cross section in the SM at 8 TeV.
@@ -7040,8 +7037,14 @@ void GeneralTHDMcache::computeSignalStrengths()
     rh_QdQdO= yd1.imag()*yd1.imag(); 
     rh_QlQlE= yl1.real()*yl1.real(); 
     rh_QlQlO= yl1.imag()*yl1.imag(); 
-    //Isn't the interference missing here???
-    rh_ggE = yu1.real()*yd1.real() + (yu1.real()*yu1.real() - yu1.real()*yd1.real())*(Sigmaggh_tt8/SigmaggF8)  + (yd1.real()*yd1.real() - yu1.real()*yd1.real())*(Sigmaggh_bb8/SigmaggF8);
+    //CP-even part of sigma(gg->h)/sigma_SM: kappa_t^2 sigma_tt + kappa_b^2 sigma_bb + kappa_t kappa_b sigma_tb,
+    //normalised to sigma_tt + sigma_bb + sigma_tb (all from the same kappa decomposition).
+    //Before, the pieces were divided by the full N3LO sigma_ggH(8 TeV) = 21.40 pb, which made the implied
+    //top-bottom interference 21.40 - 21.20 - 0.05 = +0.15 pb instead of -0.82 pb (wrong sign).
+    //The 13 TeV pieces are used for all energies: the interference fraction changes by <0.3% between 8 and 13 TeV.
+    const double Sigmaggh_kappaSM13 = Sigmaggh_tt13 + Sigmaggh_bb13 + Sigmaggh_tb13;
+    rh_ggE = (yu1.real()*yu1.real()*Sigmaggh_tt13 + yd1.real()*yd1.real()*Sigmaggh_bb13
+            + yu1.real()*yd1.real()*Sigmaggh_tb13)/Sigmaggh_kappaSM13;
     rh_ggO = yu1.imag()*yu1.imag() + (yu1.imag()*yu1.imag() - yu1.imag()*yd1.imag())*rSigmagghO_b8  + (yd1.imag()*yd1.imag() - yu1.imag()*yd1.imag())*rSigmagghO_b8;
     rh_gg = rh_ggE+rh_ggO*(SigmagghO_8/SigmaggF8);
     rh_VV=Rij_GTHDM(0,0)*Rij_GTHDM(0,0);        
@@ -7206,11 +7209,19 @@ void GeneralTHDMcache::computeSignalStrengths()
     double Gamma_htoZga    = BrSM_htoZga * rh_Zga * Gamma_h_exp;
     //double Gamma_htocc     = BrSM_htocc * (rh_QuQuE + rh_QuQuO/(beta(Mc, m1_2)*beta(Mc, m1_2))) * Gamma_h_exp;
     double Gamma_htocc     = BrSM_htocc * (rh_QuQuE + rh_QuQuO) * Gamma_h_exp;
+    //h -> mumu and h -> ss, with the same lepton and down-type couplings used for tautau and bb
+    double Gamma_htomumu   = BrSM_htomumu * (rh_QlQlE + rh_QlQlO) * Gamma_h_exp;
+    double Gamma_htoss     = BrSM_htoss * (rh_QdQdE + rh_QdQdO) * Gamma_h_exp;
 
     Gamma_h_inv = Gamma_hHpHm + Gamma_hHH + Gamma_hAA + Gamma_hHZ + Gamma_hAZ;
 
     Gamma_h = (Gamma_htobb + Gamma_htoWW + Gamma_htoZZ + Gamma_htotautau + Gamma_htogaga +
-               Gamma_htogg + Gamma_htoZga + Gamma_htocc + Gamma_h_inv);
+               Gamma_htogg + Gamma_htoZga + Gamma_htocc + Gamma_htomumu + Gamma_htoss + Gamma_h_inv);
+
+    //SM total width built from the same channels, so that sumModBRs = 1 exactly in the SM limit
+    //(the tabulated BRs do not add up to exactly 1: 1.00014 for the values above)
+    const double Gamma_h_SM = (BrSM_htobb + BrSM_htoWW + BrSM_htoZZ + BrSM_htotautau + BrSM_htogaga +
+               BrSM_htogg + BrSM_htoZga + BrSM_htocc + BrSM_htomumu + BrSM_htoss) * Gamma_h_exp;
 
     GTHDM_BR_h_bb = Gamma_htobb / Gamma_h;
     GTHDM_BR_h_WW = Gamma_htoWW / Gamma_h;
@@ -7225,7 +7236,7 @@ void GeneralTHDMcache::computeSignalStrengths()
     GTHDM_BR_h_HZ = Gamma_hHZ / Gamma_h;
     GTHDM_BR_h_AZ = Gamma_hAZ / Gamma_h;
 
-    sumModBRs = Gamma_h / Gamma_h_exp;
+    sumModBRs = Gamma_h / Gamma_h_SM;
 }
 
     
@@ -11287,17 +11298,22 @@ double GeneralTHDMcache::updateCache()
 {      
     
     
-    //The Standard Model h branching ratios
+    //The Standard Model h branching ratios, taken from StandardModel (the same values used by the SMEFT
+    //models): LHC Higgs WG, CERN Yellow Report 4 (2016, arXiv:1610.07922) for Mh = 125.1 GeV, and
+    //BR(h->ss) from ATLAS-CONF-2018-031. They replace the Yellow Report 3 (2013) values for Mh = 125.0 GeV
+    //that were hard-coded here (bb 0.577, tautau 0.0632, gaga 2.28e-3, WW 0.215, ZZ 0.0264, gg 0.0857,
+    //Zga 1.54e-3, cc 0.0291, without mumu and ss).
     //Could be made into mass-dependent formulae in the future
-    //SEE IF WE CAN UPDATE THESE NUMBERS. THEY MAY BE OLD!!!!!!!!!
-    BrSM_htobb = 5.77e-1;
-    BrSM_htotautau = 6.32e-2;
-    BrSM_htogaga = 2.28e-3;
-    BrSM_htoWW = 2.15e-1;
-    BrSM_htoZZ = 2.64e-2;
-    BrSM_htogg = 8.57e-2;
-    BrSM_htoZga = 1.54e-3;
-    BrSM_htocc = 2.91e-2;
+    BrSM_htobb = myGTHDM->computeBrHtobb();
+    BrSM_htotautau = myGTHDM->computeBrHtotautau();
+    BrSM_htogaga = myGTHDM->computeBrHtogaga();
+    BrSM_htoWW = myGTHDM->computeBrHtoWW();
+    BrSM_htoZZ = myGTHDM->computeBrHtoZZ();
+    BrSM_htogg = myGTHDM->computeBrHtogg();
+    BrSM_htoZga = myGTHDM->computeBrHtoZga();
+    BrSM_htocc = myGTHDM->computeBrHtocc();
+    BrSM_htomumu = myGTHDM->computeBrHtomumu();
+    BrSM_htoss = myGTHDM->computeBrHtoss();
 
     //The Standard Model Z to ll branching ratio
     BrSM_Ztoll = 6.73e-2;

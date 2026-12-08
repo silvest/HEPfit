@@ -1145,6 +1145,16 @@ public:
      * @return @f$BR{\text SM}(h\to c c )@f$
      */
     double BrSM_htocc;
+    /**
+     * @brief SM branching ratio of @f$h\to \mu \mu @f$.
+     * @return @f$BR{\text SM}(h\to \mu \mu )@f$
+     */
+    double BrSM_htomumu;
+    /**
+     * @brief SM branching ratio of @f$h\to s s @f$.
+     * @return @f$BR{\text SM}(h\to s s )@f$
+     */
+    double BrSM_htoss;
 
     /**
      * @brief @f$Z@f$ branching ratio to @f$l@f$ @f$l@f$ in the SM.
