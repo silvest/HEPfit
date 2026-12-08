@@ -28333,7 +28333,7 @@ const double NPSMEFTd6General::deltaGammaHZgaRatio1() const {
     double cW = getSMEFTCoeffEW("CW");
     double cHu33 = getSMEFTCoeffEW("CHuR", 2, 2);
     double cuH33 = getSMEFTCoeffEW("CuHR", 2, 2);
-    double cdH33 = getSMEFTCoeffEW("CdHR", 2, 2);
+    double cdH33 = CfH_diag(quarks[BOTTOM]).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
     double cuB33 = getSMEFTCoeffEW("CuBR", 2, 2);
     double cuW22 = getSMEFTCoeffEW("CuWR", 1, 1);
     double cuW33 = getSMEFTCoeffEW("CuWR", 2, 2);
@@ -28519,7 +28519,10 @@ const double NPSMEFTd6General::deltaGammaHgagaRatio1() const {
      * The analytical expressions were entered into a Mathematica notebook, and a numeric
      parametrization was obtained upon using the updated input values in the MW-scheme.
      * The contribution from eq.411 was rederived in the MW-scheme which now depends on cHD.
-     * CKM=1. Pending to add the CKM into the cdH, coming from defining the SU2-doublet as (u,Vd).
+     * CKM: arXiv:1805.00302 uses coefficients in the fermion mass basis. The coefficients here are in the
+     up-mass basis (SU2 doublet (u, V d)), so cdH11/22/33 are taken in the down-quark mass basis,
+     (V^dagger CdH)_ii, via CfH_diag (as in deltaG_hff). The down-type dipoles (cdB, cdW) are still
+     entered with CKM=1 (no down-projected version available).
      * Future improvement: change to analytic parametrization. 
      */
     double cHbox = getSMEFTCoeffEW("CHbox");
@@ -28535,9 +28538,9 @@ const double NPSMEFTd6General::deltaGammaHgagaRatio1() const {
     double cuH11 = getSMEFTCoeffEW("CuHR", 0, 0);
     double cuH22 = getSMEFTCoeffEW("CuHR", 1, 1);
     double cuH33 = getSMEFTCoeffEW("CuHR", 2, 2);
-    double cdH11 = getSMEFTCoeffEW("CdHR", 0, 0);
-    double cdH22 = getSMEFTCoeffEW("CdHR", 1, 1);
-    double cdH33 = getSMEFTCoeffEW("CdHR", 2, 2);
+    double cdH11 = CfH_diag(quarks[DOWN]).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
+    double cdH22 = CfH_diag(quarks[STRANGE]).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
+    double cdH33 = CfH_diag(quarks[BOTTOM]).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
     double ceB11 = getSMEFTCoeffEW("CeBR", 0, 0);
     double ceB22 = getSMEFTCoeffEW("CeBR", 1, 1);
     double ceB33 = getSMEFTCoeffEW("CeBR", 2, 2);
@@ -29075,7 +29078,7 @@ const double NPSMEFTd6General::deltaGammaHssRatio1() const
     //}
     
         double mf = physicalFermionMass(quarks[STRANGE], muRG); // physical mass at the scale of CifH
-        double CifH = getSMEFTCoeff("CdHR", 1, 1,muRG);
+        double CifH = CfH_diag_mu(quarks[STRANGE], muRG).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
         dwidth = deltaGammaHffRatio1(mf, CifH);
 
     //  Linear contribution from Higgs self-coupling
@@ -29097,7 +29100,7 @@ const double NPSMEFTd6General::deltaGammaHssRatio2() const
 
     if (FlagQuadraticTerms) {
         double mf = physicalFermionMass(quarks[STRANGE], muw); // physical mass at the scale of CifH
-        double CifH = getSMEFTCoeffEW("CdHR", 1, 1);
+        double CifH = CfH_diag(quarks[STRANGE]).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
         dwidth += deltaGammaHffRatio2(mf, CifH);
     }
     //Contributions that are quadratic in the effective coefficients
@@ -29168,7 +29171,7 @@ const double NPSMEFTd6General::deltaGammaHbbRatio1() const //AG:modified
 
         //AG:begin
         double mf = physicalFermionMass(quarks[BOTTOM], muRG); // physical mass at the scale of CifH
-        double CifH = getSMEFTCoeff("CdHR", 2, 2,muRG);
+        double CifH = CfH_diag_mu(quarks[BOTTOM], muRG).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
         dwidth = deltaGammaHffRatio1(mf, CifH);
         //AG:end
     //}
@@ -29197,7 +29200,7 @@ const double NPSMEFTd6General::deltaGammaHbbRatio2() const //AG:modified
     if (FlagQuadraticTerms) {
         //AG:begin
         double mf = physicalFermionMass(quarks[BOTTOM], muw); // physical mass at the scale of CifH
-        double CifH = getSMEFTCoeffEW("CdHR", 2, 2);
+        double CifH = CfH_diag(quarks[BOTTOM]).real(); // down-quark mass basis, (V^dagger CdH)_ii, as in deltaG_hff
         dwidth += deltaGammaHffRatio2(mf, CifH);
         //AG:end
     }
@@ -40399,7 +40402,7 @@ const double NPSMEFTd6General::STXS12_BrH4lRatio() const {
 
     // Tot
     dGHiTotR1 = (-0.001 * getSMEFTCoeffEW("CW") + 0.12 * getSMEFTCoeffEW("CHbox") - 0.030 * getSMEFTCoeffEW("CHD") + 1.362 * getSMEFTCoeffEW("CHG") - 0.048 * getSMEFTCoeffEW("CHW")
-            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * getSMEFTCoeffEW("CdHR", 2, 2)
+            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * CfH_diag(quarks[BOTTOM]).real()
             + 0.051 * getSMEFTCoeffEW("CuGR", 2, 2) - 0.002 * getSMEFTCoeffEW("CuWR", 2, 2) - 0.003 * getSMEFTCoeffEW("CuBR", 2, 2)
             - 0.150 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1) + getSMEFTCoeffEW("CHl3R", 2, 2)) / 3.0 + 0.013 * (getSMEFTCoeffEW("CHq3R", 0, 0) + getSMEFTCoeffEW("CHq3R", 1, 1) + getSMEFTCoeffEW("CHq3R", 2, 2)) / 3.0
             + 0.079 * getSMEFTCoeffEW("CllR", 0, 1, 1, 0)) * (1000000.0);
@@ -40422,7 +40425,7 @@ const double NPSMEFTd6General::STXS12_BrHevmuvRatio() const {
 
     // Tot
     dGHiTotR1 = (-0.001 * getSMEFTCoeffEW("CW") + 0.12 * getSMEFTCoeffEW("CHbox") - 0.030 * getSMEFTCoeffEW("CHD") + 1.362 * getSMEFTCoeffEW("CHG") - 0.048 * getSMEFTCoeffEW("CHW")
-            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * getSMEFTCoeffEW("CdHR", 2, 2)
+            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * CfH_diag(quarks[BOTTOM]).real()
             + 0.051 * getSMEFTCoeffEW("CuGR", 2, 2) - 0.002 * getSMEFTCoeffEW("CuWR", 2, 2) - 0.003 * getSMEFTCoeffEW("CuBR", 2, 2)
             - 0.150 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1) + getSMEFTCoeffEW("CHl3R", 2, 2)) / 3.0 + 0.013 * (getSMEFTCoeffEW("CHq3R", 0, 0) + getSMEFTCoeffEW("CHq3R", 1, 1) + getSMEFTCoeffEW("CHq3R", 2, 2)) / 3.0
             + 0.079 * getSMEFTCoeffEW("CllR", 0, 1, 1, 0)) * (1000000.0);
@@ -40447,7 +40450,7 @@ const double NPSMEFTd6General::STXS12_BrHgagaRatio() const {
 
     // Tot
     dGHiTotR1 = (-0.001 * getSMEFTCoeffEW("CW") + 0.12 * getSMEFTCoeffEW("CHbox") - 0.030 * getSMEFTCoeffEW("CHD") + 1.362 * getSMEFTCoeffEW("CHG") - 0.048 * getSMEFTCoeffEW("CHW")
-            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * getSMEFTCoeffEW("CdHR", 2, 2)
+            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * CfH_diag(quarks[BOTTOM]).real()
             + 0.051 * getSMEFTCoeffEW("CuGR", 2, 2) - 0.002 * getSMEFTCoeffEW("CuWR", 2, 2) - 0.003 * getSMEFTCoeffEW("CuBR", 2, 2)
             - 0.150 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1) + getSMEFTCoeffEW("CHl3R", 2, 2)) / 3.0 + 0.013 * (getSMEFTCoeffEW("CHq3R", 0, 0) + getSMEFTCoeffEW("CHq3R", 1, 1) + getSMEFTCoeffEW("CHq3R", 2, 2)) / 3.0
             + 0.079 * getSMEFTCoeffEW("CllR", 0, 1, 1, 0)) * (1000000.0);
@@ -40466,12 +40469,12 @@ const double NPSMEFTd6General::STXS12_BrHbbRatio() const {
     // To be fixed together with the UFO file when going beyond U(2)
 
     // bb
-    dGHiR1 = (0.12 * getSMEFTCoeffEW("CHbox") - 0.030 * getSMEFTCoeffEW("CHD") - 0.121 * getSMEFTCoeffEW("CdHR", 2, 2) - 0.121 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1)) / 2.0
+    dGHiR1 = (0.12 * getSMEFTCoeffEW("CHbox") - 0.030 * getSMEFTCoeffEW("CHD") - 0.121 * CfH_diag(quarks[BOTTOM]).real() - 0.121 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1)) / 2.0
             + 0.061 * getSMEFTCoeffEW("CllR", 0, 1, 1, 0)) * (1000000.0);
 
     // Tot
     dGHiTotR1 = (-0.001 * getSMEFTCoeffEW("CW") + 0.12 * getSMEFTCoeffEW("CHbox") - 0.030 * getSMEFTCoeffEW("CHD") + 1.362 * getSMEFTCoeffEW("CHG") - 0.048 * getSMEFTCoeffEW("CHW")
-            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * getSMEFTCoeffEW("CdHR", 2, 2)
+            - 0.049 * getSMEFTCoeffEW("CHB") + 0.046 * getSMEFTCoeffEW("CHWB") - 0.005 * getSMEFTCoeffEW("CeHR", 2, 2) - 0.012 * getSMEFTCoeffEW("CuHR", 2, 2) - 0.085 * CfH_diag(quarks[BOTTOM]).real()
             + 0.051 * getSMEFTCoeffEW("CuGR", 2, 2) - 0.002 * getSMEFTCoeffEW("CuWR", 2, 2) - 0.003 * getSMEFTCoeffEW("CuBR", 2, 2)
             - 0.150 * (getSMEFTCoeffEW("CHl3R", 0, 0) + getSMEFTCoeffEW("CHl3R", 1, 1) + getSMEFTCoeffEW("CHl3R", 2, 2)) / 3.0 + 0.013 * (getSMEFTCoeffEW("CHq3R", 0, 0) + getSMEFTCoeffEW("CHq3R", 1, 1) + getSMEFTCoeffEW("CHq3R", 2, 2)) / 3.0
             + 0.079 * getSMEFTCoeffEW("CllR", 0, 1, 1, 0)) * (1000000.0);
@@ -43492,7 +43495,7 @@ const double NPSMEFTd6General::deltayb_HB(const double mu) const {
     d_h_mu = (-getSMEFTCoeff("CHD", mu) / 4.0 + getSMEFTCoeff("CHbox", mu) ) * v2;
     d_GF_mu = ((getSMEFTCoeff("CHl3R", 0, 0, mu) + getSMEFTCoeff("CHl3R", 1, 1, mu) - 0.5 * (getSMEFTCoeff("CllR", 0, 1, 1, 0, mu) + getSMEFTCoeff("CllR", 1, 0, 0, 1, mu))) * v2);
 
-    ciHB = -(v() / mf / sqrt(2.0)) * getSMEFTCoeff("CdHR", 2, 2, mu) * v2 + d_h_mu - 0.5 * d_GF_mu;
+    ciHB = -(v() / mf / sqrt(2.0)) * CfH_diag_mu(quarks[BOTTOM], mu).real() * v2 + d_h_mu - 0.5 * d_GF_mu;
 
     return ciHB;
 }
@@ -43531,7 +43534,7 @@ const double NPSMEFTd6General::deltays_HB(const double mu) const {
     d_h_mu = (-getSMEFTCoeff("CHD", mu) / 4.0 + getSMEFTCoeff("CHbox", mu) ) * v2;
     d_GF_mu = ((getSMEFTCoeff("CHl3R", 0, 0, mu) + getSMEFTCoeff("CHl3R", 1, 1, mu) - 0.5 * (getSMEFTCoeff("CllR", 0, 1, 1, 0, mu) + getSMEFTCoeff("CllR", 1, 0, 0, 1, mu))) * v2);
 
-    ciHB = -(v() / mf / sqrt(2.0)) * getSMEFTCoeff("CdHR", 1, 1, mu) * v2 + d_h_mu - 0.5 * d_GF_mu;
+    ciHB = -(v() / mf / sqrt(2.0)) * CfH_diag_mu(quarks[STRANGE], mu).real() * v2 + d_h_mu - 0.5 * d_GF_mu;
 
     return ciHB;
 }
