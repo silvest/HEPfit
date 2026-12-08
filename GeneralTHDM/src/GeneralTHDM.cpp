@@ -573,10 +573,37 @@ const double GeneralTHDM::muttH(const double sqrt_s) const
 }
 
 
+// SM tHW cross section at 13 TeV in pb (not available in StandardModel): LHC Higgs WG, CERN Yellow Report 4
+// update, https://twiki.cern.ch/twiki/bin/view/LHCPhysics/CERNYellowReportPageAt13TeV (MH = 125 GeV,
+// NLO QCD, 5FS, diagram removal DR2). Yellow Report 4 (Sec. I.6.6) refers to F. Demartin et al.,
+// arXiv:1607.05862, for the NLO computation of this process.
+const double SigmatHW13 = 0.01517;
+
 const double GeneralTHDM::mutH(const double sqrt_s) const
-{    
-    //return getMyGTHDMCache()->rh_QuQuE + getMyGTHDMCache()->rh_QuQuO/(getMyGTHDMCache()->beta_h_t*getMyGTHDMCache()->beta_h_t);
-    return getMyGTHDMCache()->rh_QuQuE + getMyGTHDMCache()->rh_QuQuO;
+{
+    // Single top + Higgs: t-channel tHq and W-associated tHW. In both processes the Higgs is radiated either
+    // from the top or from the W, and the two amplitudes interfere destructively, so the rate does not scale
+    // like kappa_t^2 as in ttH. kappa-framework parametrisation (SM amplitudes with rescaled couplings):
+    //   sigma/sigma_SM = A kt^2 + B kV^2 + C kt kV,
+    // with A, B and C the SM top-only, W-only and interference pieces divided by sigma_SM. At 13 TeV, from the
+    // NLO QCD (MG5_aMC@NLO) computation quoted in CMS Collaboration, Phys. Rev. D 99 (2019) 092005,
+    // arXiv:1811.09696:
+    //   tHq: A = 2.63, B = 3.58, C = -5.21;     tHW: A = 2.91, B = 2.31, C = -4.22.
+    // For tHq this agrees with CERN Yellow Report 4 (arXiv:1610.07922), which gives sigma(tHq) = 74.25 fb in the
+    // SM and 848.0 fb for yt = -yt^SM (Tables 235 and 39, MH = 125 GeV): C = (1 - 848.0/74.25)/2 = -5.21 and
+    // A + B = 6.21. (The same tHq coefficients are used in HiggsKigen::mutHq.)
+    // The tHq and tHW rates are combined with their SM cross sections at 13 TeV (computeSigmatHq and SigmatHW13).
+    // The 13 TeV coefficients are used for all energies.
+    // The CP-odd part of the top Yukawa does not interfere with the W amplitude in the total rate; as an
+    // approximation it is added with the same coefficient A as kt^2.
+    // (Before: kappa_t^2, i.e. tH treated like ttH.)
+    const double kt = getMyGTHDMCache()->yu1.real();
+    const double ktOdd2 = getMyGTHDMCache()->rh_QuQuO;
+    const double kV = getMyGTHDMCache()->Rij_GTHDM(0,0);
+    const double mu_tHq = 2.63*(kt*kt + ktOdd2) + 3.58*kV*kV - 5.21*kt*kV;
+    const double mu_tHW = 2.91*(kt*kt + ktOdd2) + 2.31*kV*kV - 4.22*kt*kV;
+    const double xsectHq = computeSigmatHq(13.0);
+    return (xsectHq*mu_tHq + SigmatHW13*mu_tHW)/(xsectHq + SigmatHW13);
 }
 
 const double GeneralTHDM::mubbH(const double sqrt_s) const
@@ -585,8 +612,12 @@ const double GeneralTHDM::mubbH(const double sqrt_s) const
 }
 
 const double GeneralTHDM::muttHptH(const double sqrt_s) const
-{    
-    return getMyGTHDMCache()->rh_QuQuE + getMyGTHDMCache()->rh_QuQuO;
+{
+    // ttH + tH (= tHq + tHW, see mutH()) weighted with the SM cross sections at 13 TeV
+    // (ttH and tHq from StandardModel, CERN Yellow Report 4; tHW from SigmatHW13). (Before: kappa_t^2 for both.)
+    const double xsecttH = computeSigmattH(13.0);
+    const double xsectH = computeSigmatHq(13.0) + SigmatHW13;
+    return (muttH(sqrt_s)*xsecttH + mutH(sqrt_s)*xsectH)/(xsecttH + xsectH);
 }
 
 const double GeneralTHDM::muggHpVBFpbbH(const double sqrt_s) const
@@ -608,7 +639,8 @@ const double GeneralTHDM::muggHpttHptHpbbH(const double sqrt_s) const
 {
     double xsecggF = computeSigmaggH(sqrt_s);
     double xsecttH = computeSigmattH(sqrt_s);
-    double xsectH = computeSigmatHq(sqrt_s);
+    //tH = tHq + tHW (see mutH())
+    double xsectH = computeSigmatHq(sqrt_s) + SigmatHW13;
     double xsecbbH = computeSigmabbH(sqrt_s);
     return (muggH(sqrt_s)*xsecggF + muttH(sqrt_s)*xsecttH + mutH(sqrt_s)*xsectH + mubbH(sqrt_s)*xsecbbH)/(xsecggF+xsecttH+xsectH+xsecbbH);
 }
