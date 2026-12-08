@@ -8,6 +8,33 @@
 #include "HiggsThObservables.h"
 #include "NPbase.h"
 
+namespace {
+// ggH + bbH production for the "muggHpbbH" observables: the linear (and quadratic) shifts of ggH and bbH
+// weighted with their SM cross sections (StandardModel: computeSigmaggH, computeSigmabbH, CERN Yellow Report 4).
+// computeSigmabbH is only available at 13 and 13.6 TeV; at other energies bbH is neglected.
+// (Unnamed namespace: these helpers are only visible in this file.)
+double bbHFraction(const NPbase& np, const double sqrt_s)
+{
+    if (sqrt_s != 13.0 && sqrt_s != 13.6)
+        return 0.0;
+    const double xsggH = np.computeSigmaggH(sqrt_s);
+    const double xsbbH = np.computeSigmabbH(sqrt_s);
+    return xsbbH / (xsggH + xsbbH);
+}
+
+double delta_muggHpbbH_1(const NPbase& np, const double sqrt_s)
+{
+    const double w = bbHFraction(np, sqrt_s);
+    return (1.0 - w) * np.delta_muggH_1(sqrt_s) + w * np.delta_mubbH_1(sqrt_s);
+}
+
+double delta_muggHpbbH_2(const NPbase& np, const double sqrt_s)
+{
+    const double w = bbHFraction(np, sqrt_s);
+    return (1.0 - w) * np.delta_muggH_2(sqrt_s) + w * np.delta_mubbH_2(sqrt_s);
+}
+}
+
 muggH::muggH(const StandardModel& SM_i, const double sqrt_s_i)
 : ThObservable(SM_i), sqrt_s(sqrt_s_i)
 {
@@ -1446,8 +1473,8 @@ double muggHpbbH_Hgaga::computeThValue()                                        
     if ((this->getModel()).isModelLinearized() || (this->getModel()).isModelNPquadratic()) {
         //AG: Most general expression including quadratic corrections. 
         //    If FlagQuadraticTerms=false, the quadratic pieces become 0 in NPSMEFTd6General
-        double muProd1  = myNPbase->delta_muggH_1(sqrt_s);
-        double muProd2  = myNPbase->delta_muggH_2(sqrt_s);
+        double muProd1  = delta_muggHpbbH_1(*myNPbase, sqrt_s);
+        double muProd2  = delta_muggHpbbH_2(*myNPbase, sqrt_s);
         double dGammaR1 = myNPbase->deltaGammaHgagaRatio1();
         double dGammaR2 = myNPbase->deltaGammaHgagaRatio2();
         
@@ -1698,11 +1725,8 @@ double muggHpttHptHpbbH_HZga::computeThValue()                                  
     //VM:Note that these values are valid for 13 TeV, they are not general
     //We should access the SM function that has all the values (for the 
     //different energies). The values are slightly different, we should 
-    //check this. Furthermore, the bbH is not included. In the SM this is
-    //very suppressed (and it's probably also the case in the SMEFT) but 
-    //in some NP models it may not be the case.Unfortunately, bbH is not
-    //obtained in the SMEFT, we could just set delta_mubbH to zero in the
-    //SMEFT and add here the general expression.
+    //check this. The bbH part of xsSM_ggHbbH is taken into account in
+    //delta_muggHpbbH_1/2 (see the top of this file).
     //Ref: https://www.hepdata.net/record/ins2104706 Figure2a (symmetrized)
     double xsSM_ggHbbH = 44.745;
     double xsSM_ttH    = 0.4998;
@@ -1717,8 +1741,8 @@ double muggHpttHptHpbbH_HZga::computeThValue()                                  
     if ((this->getModel()).isModelLinearized() || (this->getModel()).isModelNPquadratic()) {
         //AG: Most general expression including quadratic corrections. 
         //    If FlagQuadraticTerms=false, the quadratic pieces become 0 in NPSMEFTd6General
-        double muProd1 = ( xsSM_ggHbbH*(myNPbase->delta_muggH_1(sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_1(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_1(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
-        double muProd2 = ( xsSM_ggHbbH*(myNPbase->delta_muggH_2(sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_2(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_2(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
+        double muProd1 = ( xsSM_ggHbbH*(delta_muggHpbbH_1(*myNPbase, sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_1(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_1(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
+        double muProd2 = ( xsSM_ggHbbH*(delta_muggHpbbH_2(*myNPbase, sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_2(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_2(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
         double dGammaR1 = myNPbase->deltaGammaHZgaRatio1();
         double dGammaR2 = myNPbase->deltaGammaHZgaRatio2();
         
@@ -2143,8 +2167,8 @@ double muggHpbbH_HZZ::computeThValue()                                          
         //AG: Most general expression including quadratic corrections. 
         //    If FlagQuadraticTerms=false, the quadratic pieces become 0 in NPSMEFTd6General
         //return ( 1.0 + (myNPbase->muggH(sqrt_s)-1.) + (myNPbase->BrHZZRatio()-1.));
-        double muProd1  = myNPbase->delta_muggH_1(sqrt_s);
-        double muProd2  = myNPbase->delta_muggH_2(sqrt_s);
+        double muProd1  = delta_muggHpbbH_1(*myNPbase, sqrt_s);
+        double muProd2  = delta_muggHpbbH_2(*myNPbase, sqrt_s);
         double dGammaR1 = myNPbase->deltaGammaHZZRatio1();
         double dGammaR2 = myNPbase->deltaGammaHZZRatio2();
         
@@ -2529,8 +2553,8 @@ double muggHpbbH_HWW::computeThValue()                                          
         //AG: Most general expression including quadratic corrections. 
         //    If FlagQuadraticTerms=false, the quadratic pieces become 0 in NPSMEFTd6General
         //return ( 1.0 + (myNPbase->muggH(sqrt_s)-1.) + (myNPbase->BrHWWRatio()-1.));
-        double muProd1  = myNPbase->delta_muggH_1(sqrt_s);
-        double muProd2  = myNPbase->delta_muggH_2(sqrt_s);
+        double muProd1  = delta_muggHpbbH_1(*myNPbase, sqrt_s);
+        double muProd2  = delta_muggHpbbH_2(*myNPbase, sqrt_s);
         double dGammaR1 = myNPbase->deltaGammaHWWRatio1();
         double dGammaR2 = myNPbase->deltaGammaHWWRatio2();
         
@@ -2880,11 +2904,8 @@ double muggHpttHptHpbbH_Hmumu::computeThValue()                                 
     //VM:Note that these values are valid for 13 TeV, they are not general
     //We should access the SM function that has all the values (for the 
     //different energies). The values are slightly different, we should 
-    //check this. Furthermore, the bbH is not included. In the SM this is
-    //very suppressed (and it's probably also the case in the SMEFT) but 
-    //in some NP models it may not be the case.Unfortunately, bbH is not
-    //obtained in the SMEFT, we could just set delta_mubbH to zero in the
-    //SMEFT and add here the general expression.
+    //check this. The bbH part of xsSM_ggHbbH is taken into account in
+    //delta_muggHpbbH_1/2 (see the top of this file).
     //Ref: https://www.hepdata.net/record/ins2104706 Figure2a (symmetrized)
     double xsSM_ggHbbH = 44.745;
     double xsSM_ttH    = 0.4998;
@@ -2899,8 +2920,8 @@ double muggHpttHptHpbbH_Hmumu::computeThValue()                                 
     if ((this->getModel()).isModelLinearized() || (this->getModel()).isModelNPquadratic()) {
         //AG: Most general expression including quadratic corrections. 
         //    If FlagQuadraticTerms=false, the quadratic pieces become 0 in NPSMEFTd6General
-        double muProd1 = ( xsSM_ggHbbH*(myNPbase->delta_muggH_1(sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_1(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_1(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
-        double muProd2 = ( xsSM_ggHbbH*(myNPbase->delta_muggH_2(sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_2(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_2(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
+        double muProd1 = ( xsSM_ggHbbH*(delta_muggHpbbH_1(*myNPbase, sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_1(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_1(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
+        double muProd2 = ( xsSM_ggHbbH*(delta_muggHpbbH_2(*myNPbase, sqrt_s)) + xsSM_ttH*(myNPbase->delta_muttH_2(sqrt_s)) + xsSM_tH*(myNPbase->delta_mutH_2(sqrt_s)) )/(xsSM_ggHbbH+xsSM_ttH+xsSM_tH) ;
         double dGammaR1 = myNPbase->deltaGammaHmumuRatio1();
         double dGammaR2 = myNPbase->deltaGammaHmumuRatio2();
         
@@ -3297,8 +3318,8 @@ double muggHpbbH_Htautau::computeThValue()                                      
         //AG: Most general expression including quadratic corrections. 
         //    If FlagQuadraticTerms=false, the quadratic pieces become 0 in NPSMEFTd6General
         //return ( 1.0 + (myNPbase->muggH(sqrt_s)-1.) + (myNPbase->BrHtautauRatio()-1.));
-        double muProd1  = myNPbase->delta_muggH_1(sqrt_s);
-        double muProd2  = myNPbase->delta_muggH_2(sqrt_s);
+        double muProd1  = delta_muggHpbbH_1(*myNPbase, sqrt_s);
+        double muProd2  = delta_muggHpbbH_2(*myNPbase, sqrt_s);
         double dGammaR1 = myNPbase->deltaGammaHtautauRatio1();
         double dGammaR2 = myNPbase->deltaGammaHtautauRatio2();
         
@@ -3551,11 +3572,8 @@ double muggHpVBFpbbH_Hbb::computeThValue()                                      
     //VM:Note that these values are valid for 13 TeV, they are not general
     //We should access the SM function that has all the values (for the 
     //different energies). The values are slightly different, we should 
-    //check this. Furthermore, the bbH is not included. In the SM this is
-    //very suppressed (and it's probably also the case in the SMEFT) but 
-    //in some NP models it may not be the case.Unfortunately, bbH is not
-    //obtained in the SMEFT, we could just set delta_mubbH to zero in the
-    //SMEFT and add here the general expression.
+    //check this. The bbH part of xsSM_ggHbbH is taken into account in
+    //delta_muggHpbbH_1/2 (see the top of this file).
     //Ref: https://www.hepdata.net/record/ins2104706 Figure2a (symmetrized)
     double xsSM_ggHbbH = 44.745;
     double xsSM_VBF    = 3.49948;
@@ -3565,8 +3583,8 @@ double muggHpVBFpbbH_Hbb::computeThValue()                                      
     if ((this->getModel()).isModelLinearized() || (this->getModel()).isModelNPquadratic()) {
         //AG: Most general expression including quadratic corrections. 
         //    If FlagQuadraticTerms=false, the quadratic pieces become 0 in NPSMEFTd6General
-        double muProd1 = ( xsSM_ggHbbH*(myNPbase->delta_muggH_1(sqrt_s)) + xsSM_VBF*(myNPbase->delta_muVBF_1(sqrt_s)) )/(xsSM_ggHbbH+xsSM_VBF);  
-        double muProd2 = ( xsSM_ggHbbH*(myNPbase->delta_muggH_2(sqrt_s)) + xsSM_VBF*(myNPbase->delta_muVBF_2(sqrt_s)) )/(xsSM_ggHbbH+xsSM_VBF);  
+        double muProd1 = ( xsSM_ggHbbH*(delta_muggHpbbH_1(*myNPbase, sqrt_s)) + xsSM_VBF*(myNPbase->delta_muVBF_1(sqrt_s)) )/(xsSM_ggHbbH+xsSM_VBF);
+        double muProd2 = ( xsSM_ggHbbH*(delta_muggHpbbH_2(*myNPbase, sqrt_s)) + xsSM_VBF*(myNPbase->delta_muVBF_2(sqrt_s)) )/(xsSM_ggHbbH+xsSM_VBF);
         double dGammaR1 = myNPbase->deltaGammaHbbRatio1();
         double dGammaR2 = myNPbase->deltaGammaHbbRatio2();
         

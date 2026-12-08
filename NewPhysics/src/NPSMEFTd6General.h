@@ -2282,10 +2282,7 @@ public:
      * @param[in] sqrt_s the center-of-mass energy in TeV
      * @return @f$\mu_{bbH}@f$
      */
-    virtual const double mubbH(const double sqrt_s) const override
-    {
-        return 1.0;
-    };                             //AG:added
+    virtual const double mubbH(const double sqrt_s) const override;                             //AG:added
     
     /**
      * @brief The ratio @f$\mu_{tHq}@f$ between the t-q-Higgs associated 
@@ -2377,10 +2374,7 @@ public:
     virtual const double delta_mutH_1(const double sqrt_s) const override;	///<The SMEFT linear correction to the ratio @f$\mu_{tH}@f$ between the t-Higgs associated production cross-section in the current model and in the Standard Model.
     virtual const double delta_mutH_2(const double sqrt_s) const override;	///<The SMEFT quadratic correction to the ratio @f$\mu_{tH}@f$ between the t-Higgs associated production cross-section in the current model and in the Standard Model.
     
-    virtual const double delta_mubbH_1(const double sqrt_s) const override
-    {
-        return 0.0;
-    }	///<The SMEFT linear correction to the ratio @f$\mu_{bbH}@f$ between the bbH production cross-section in the current model and in the Standard Model.
+    virtual const double delta_mubbH_1(const double sqrt_s) const override;	///<The SMEFT linear correction to the ratio @f$\mu_{bbH}@f$ between the bbH production cross-section in the current model and in the Standard Model.
     virtual const double delta_mubbH_2(const double sqrt_s) const override
     {
         return 0.0;

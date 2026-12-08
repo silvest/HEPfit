@@ -18292,6 +18292,47 @@ const double NPSMEFTd6General::delta_muggH_1(const double sqrt_s) const {
         throw std::runtime_error("Bad argument in NPSMEFTd6General::delta_muggH_1()");
     //AG:end
 
+    // Bottom-quark loop. The fit above (SMEFTatNLO, five-flavour scheme with a massless b) has
+    // only the top loop. CuH and CdH only rescale the h t t and h b b vertices, so with the SM pieces
+    // computed with the full top and bottom mass dependence (LHC Higgs WG kappa twiki, StandardModel::
+    // computeSigmaggH_tt/bb/tb):
+    //   sigma/sigma_SM = (kt^2 s_tt + kb^2 s_bb + kt kb s_tb)/(s_tt + s_bb + s_tb)
+    //                  = 1 + 2 dkt + 2 r_b (dkb - dkt) + O(dk^2),   r_b = (s_bb + s_tb/2)/(s_tt + s_bb + s_tb),
+    // where r_b (-0.0165 at 13 TeV) is the bottom fraction of the SM ggH cross section (sharing the
+    // interference equally). The fit above contains the 2 dkt (top-only) piece, so only the last term is added.
+    // Universal pieces (CHbox, CHD, G_F) rescale t and b equally and cancel in dkb - dkt.
+    //
+    // NOTE (not done here): strictly, the CHG and CuG terms of the fit above should also be
+    // multiplied by r_t = 1 - r_b (= 1.0165 at 13 TeV), i.e. 39.31 -> 39.96 and 1.127 -> 1.146.
+    // Reason: the fit gives each operator relative to a top-only SM,
+    //   dmu_HG = 2 Re(A_HG A_t*) / |A_t|^2,
+    // while with the b loop it should be relative to A_SM = A_t + A_b,
+    //   dmu_HG = 2 Re(A_HG (A_t + A_b)*) / |A_t + A_b|^2.
+    // At LO gg -> h is 2 -> 1, so all amplitudes have the same Lorentz structure and are just numbers.
+    // A_t and A_HG are real and in phase (m_t > m_h/2: the top loop acts like the point-like CHG vertex),
+    // while A_b is complex (m_h > 2 m_b). The ratio of the two expressions is then
+    //   A_t (A_t + Re A_b) / |A_t + A_b|^2 = (s_tt + s_tb/2)/(s_tt + s_bb + s_tb) = r_t = 1 - r_b,
+    // the same factor the top Yukawa gets above: 2 dkt -> 2 (1 - r_b) dkt. CuG modifies the top loop itself,
+    // so to a good approximation it gets the same factor (exact for CHG at LO; approximate at NLO and for CuG).
+    // The universal pieces (CHbox, CHD, G_F) must NOT get this factor (they rescale A_t and A_b equally).
+    // Not done because it is numerically irrelevant: it is a 1.7% relative correction to the CHG and CuG shifts
+    // only, e.g. below 0.1% on mu_ggH even for a 5% shift, far below the experimental and theory uncertainties
+    // on ggH. (Unlike the b-loop term added below, which brings in a new dependence on CdH that grows with dkb.)
+    //
+    // The STXS ggH bins (STXS_ggH*, STXS12_ggH_*) have their own top-only fits and are NOT corrected: the b loop
+    // sits at low pTH, so the inclusive r_b cannot be used bin by bin (it would need the top/bottom split per bin).
+    // The kappa pieces are not available at 50 TeV in StandardModel, so there the b loop is not included.
+    // Not multiplied by cLHd6 (FlagLoopHd6, false by default): the top-loop CuH term above is not either.
+    if (sqrt_s != 50.0) {
+        const double s_tt = computeSigmaggH_tt(sqrt_s);
+        const double s_bb = computeSigmaggH_bb(sqrt_s);
+        const double s_tb = computeSigmaggH_tb(sqrt_s);
+        const double r_b = (s_bb + 0.5 * s_tb) / (s_tt + s_bb + s_tb);
+        const double dKappa_t = (deltaG_hff(quarks[TOP]) / (-mtpole / v())).real();
+        const double dKappa_b = (deltaG_hff(quarks[BOTTOM]) / (-quarks[BOTTOM].getMass() / v())).real();
+        mu += 2.0 * r_b * (dKappa_b - dKappa_t);
+    }
+
     //  Linear contribution from Higgs self-coupling
     mu += cLHd6 * deltaH3L1(C1) * deltaG_hhhRatio_mu(muRG);
 
@@ -18333,6 +18374,20 @@ const double NPSMEFTd6General::muggH(const double sqrt_s) const //AG:modified
     if (mu < 0) return std::numeric_limits<double>::quiet_NaN();
 
     return mu;
+}
+
+// bbH production
+const double NPSMEFTd6General::delta_mubbH_1(const double sqrt_s) const
+{
+    // bbH (five-flavour scheme, b bbar -> H) is proportional to kb^2, so at linear order
+    // mu_bbH = 1 + 2 dkb, with dkb taken from deltaG_hff as everywhere else.
+    return 2.0 * (deltaG_hff(quarks[BOTTOM]) / (-quarks[BOTTOM].getMass() / v())).real();
+}
+
+const double NPSMEFTd6General::mubbH(const double sqrt_s) const 
+{
+    // Linear + quadratic corrections, as in muggH().
+    return 1.0 + delta_mubbH_1(sqrt_s) + delta_mubbH_2(sqrt_s);
 }
 
 double NPSMEFTd6General::mwInputFitWeight(const char* prediction) const
@@ -39763,6 +39818,7 @@ const double NPSMEFTd6General::STXS0_qqH(const double sqrt_s) const {
 // From Table 3 in ATL-PHYS-PUB-2019-042 for Warsaw basis calculations
 
 const double NPSMEFTd6General::STXS_ggH_VBFtopo_j3v(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // HEL parameterization
 
@@ -39774,6 +39830,7 @@ const double NPSMEFTd6General::STXS_ggH_VBFtopo_j3v(const double sqrt_s) const {
 }
 
 const double NPSMEFTd6General::STXS_ggH_VBFtopo_j3(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // HEL parameterization
 
@@ -39785,6 +39842,7 @@ const double NPSMEFTd6General::STXS_ggH_VBFtopo_j3(const double sqrt_s) const {
 }
 
 const double NPSMEFTd6General::STXS_ggH0j(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // Warsaw parameterization
     // (HEL parameterization commented out)
@@ -39799,6 +39857,7 @@ const double NPSMEFTd6General::STXS_ggH0j(const double sqrt_s) const {
 }
 
 const double NPSMEFTd6General::STXS_ggH1j_pTH_0_60(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // Warsaw parameterization
     // (HEL parameterization commented out)
@@ -39813,6 +39872,7 @@ const double NPSMEFTd6General::STXS_ggH1j_pTH_0_60(const double sqrt_s) const {
 }
 
 const double NPSMEFTd6General::STXS_ggH1j_pTH_60_120(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // Warsaw parameterization
     // (HEL parameterization commented out)
@@ -39827,6 +39887,7 @@ const double NPSMEFTd6General::STXS_ggH1j_pTH_60_120(const double sqrt_s) const 
 }
 
 const double NPSMEFTd6General::STXS_ggH1j_pTH_120_200(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // Warsaw parameterization
     // (HEL parameterization commented out)
@@ -39841,6 +39902,7 @@ const double NPSMEFTd6General::STXS_ggH1j_pTH_120_200(const double sqrt_s) const
 }
 
 const double NPSMEFTd6General::STXS_ggH1j_pTH_200(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // Warsaw parameterization
     // (HEL parameterization commented out)
@@ -39855,6 +39917,7 @@ const double NPSMEFTd6General::STXS_ggH1j_pTH_200(const double sqrt_s) const {
 }
 
 const double NPSMEFTd6General::STXS_ggH2j_pTH_0_200(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // Warsaw parameterization
 
@@ -39866,6 +39929,7 @@ const double NPSMEFTd6General::STXS_ggH2j_pTH_0_200(const double sqrt_s) const {
 }
 
 const double NPSMEFTd6General::STXS_ggH2j_pTH_0_60(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // HEL parameterization
 
@@ -39877,6 +39941,7 @@ const double NPSMEFTd6General::STXS_ggH2j_pTH_0_60(const double sqrt_s) const {
 }
 
 const double NPSMEFTd6General::STXS_ggH2j_pTH_60_120(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // HEL parameterization
 
@@ -39888,6 +39953,7 @@ const double NPSMEFTd6General::STXS_ggH2j_pTH_60_120(const double sqrt_s) const 
 }
 
 const double NPSMEFTd6General::STXS_ggH2j_pTH_120_200(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // HEL parameterization
 
@@ -39899,6 +39965,7 @@ const double NPSMEFTd6General::STXS_ggH2j_pTH_120_200(const double sqrt_s) const
 }
 
 const double NPSMEFTd6General::STXS_ggH2j_pTH_200(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // Warsaw parameterization
     // (HEL parameterization commented out)
@@ -40417,6 +40484,7 @@ const double NPSMEFTd6General::STXS12_BrHbbRatio() const {
 }
 
 const double NPSMEFTd6General::STXS12_ggH_pTH200_300_Nj01(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     // To be fixed together with the UFO file when going beyond U(2)
 
     double STXSb = 1.0;
@@ -40442,6 +40510,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH200_300_Nj01(const double sqrt_s) c
 }
 
 const double NPSMEFTd6General::STXS12_ggH_pTH300_450_Nj01(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // To be fixed together with the UFO file when going beyond U(2)
     double STXSb = 1.0;
@@ -40467,6 +40536,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH300_450_Nj01(const double sqrt_s) c
 }
 
 const double NPSMEFTd6General::STXS12_ggH_pTH450_650_Nj01(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     // To be fixed together with the UFO file when going beyond U(2)
     double STXSb = 1.0;
 
@@ -40491,6 +40561,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH450_650_Nj01(const double sqrt_s) c
 }
 
 const double NPSMEFTd6General::STXS12_ggH_pTH650_Inf_Nj01(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // To be fixed together with the UFO file when going beyond U(2)
     double STXSb = 1.0;
@@ -40519,6 +40590,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH650_Inf_Nj01(const double sqrt_s) c
 //VM: How was this obtained without parton shower???
 const double NPSMEFTd6General::STXS12_ggH_pTH0_10_Nj0(const double sqrt_s) const //AG:modified
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
@@ -40559,6 +40631,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH0_10_Nj0(const double sqrt_s) const
 
 const double NPSMEFTd6General::STXS12_ggH_pTH10_200_Nj0(const double sqrt_s) const 
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -40595,6 +40668,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH10_200_Nj0(const double sqrt_s) con
 
 const double NPSMEFTd6General::STXS12_ggH_pTH200_300(const double sqrt_s) const 
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -40629,6 +40703,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH200_300(const double sqrt_s) const
 
 const double NPSMEFTd6General::STXS12_ggH_pTH300_450(const double sqrt_s) const 
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -40663,6 +40738,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH300_450(const double sqrt_s) const
 
 const double NPSMEFTd6General::STXS12_ggH_pTH450_Inf(const double sqrt_s) const 
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -40697,6 +40773,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH450_Inf(const double sqrt_s) const
 
 const double NPSMEFTd6General::STXS12_ggH_pTH450_650(const double sqrt_s) const 
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -40731,6 +40808,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH450_650(const double sqrt_s) const
 
 const double NPSMEFTd6General::STXS12_ggH_pTH650_Inf(const double sqrt_s) const 
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -40765,6 +40843,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH650_Inf(const double sqrt_s) const
 
 
 const double NPSMEFTd6General::STXS12_ggH_pTH10_Inf_Nj0(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     // To be fixed together with the UFO file when going beyond U(2)
     double STXSb = 1.0;
@@ -40794,6 +40873,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH10_Inf_Nj0(const double sqrt_s) con
 
 const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH0_60_Nj1(const double sqrt_s) const 
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -40828,6 +40908,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH0_60_Nj1(const double sqrt
 
 const double NPSMEFTd6General::STXS12_ggH_pTH0_60_Nj1(const double sqrt_s) const //AG:modified
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
 
     double STXSb = 1.0;
 
@@ -40867,6 +40948,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH0_60_Nj1(const double sqrt_s) const
 
 const double NPSMEFTd6General::STXS12_ggH_pTH60_120_Nj1(const double sqrt_s) const //AG:modified
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
@@ -40905,6 +40987,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH60_120_Nj1(const double sqrt_s) con
 
 const double NPSMEFTd6General::STXS12_ggH_pTH120_200_Nj1(const double sqrt_s) const //AG:modified
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
@@ -40943,6 +41026,7 @@ const double NPSMEFTd6General::STXS12_ggH_pTH120_200_Nj1(const double sqrt_s) co
 
 const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH0_60_Nj2(const double sqrt_s) const //AG:modified
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
@@ -40981,6 +41065,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH0_60_Nj2(const double sqrt
 
 const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH60_120_Nj2(const double sqrt_s) const //AG:modified
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
@@ -41020,6 +41105,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH60_120_Nj2(const double sq
 
 const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH120_200_Nj2(const double sqrt_s) const //AG:modified
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
@@ -41057,6 +41143,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj0_350_pTH120_200_Nj2(const double s
 }
 
 const double NPSMEFTd6General::STXS12_ggH_mjj350_700_pTH0_200_ptHjj0_25_Nj2(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -41085,6 +41172,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj350_700_pTH0_200_ptHjj0_25_Nj2(cons
 }
 
 const double NPSMEFTd6General::STXS12_ggH_mjj350_700_pTH0_200_ptHjj25_Inf_Nj2(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
@@ -41115,6 +41203,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj350_700_pTH0_200_ptHjj25_Inf_Nj2(co
 }
 
 const double NPSMEFTd6General::STXS12_ggH_mjj700_Inf_pTH0_200_ptHjj0_25_Nj2(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -41146,6 +41235,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj700_Inf_pTH0_200_ptHjj0_25_Nj2(cons
 
 
 const double NPSMEFTd6General::STXS12_ggH_mjj700_Inf_pTH0_200_ptHjj25_Inf_Nj2(const double sqrt_s) const {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     
     //NOT PROPERLY IMPLEMENTED, RETURNING A NaN
     return std::numeric_limits<double>::quiet_NaN();
@@ -41175,6 +41265,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj700_Inf_pTH0_200_ptHjj25_Inf_Nj2(co
 
 const double NPSMEFTd6General::STXS12_ggH_mjj350_700_pTH0_200_Nj2(const double sqrt_s) const //AG:added
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
@@ -41208,6 +41299,7 @@ const double NPSMEFTd6General::STXS12_ggH_mjj350_700_pTH0_200_Nj2(const double s
 
 const double NPSMEFTd6General::STXS12_ggH_mjj700_Inf_pTH0_200_Nj2(const double sqrt_s) const //AG:added
 {
+    //VM: Missing the bottom-quark loop (see the note in delta_muggH_1).
     double STXSb = 1.0;
 
     if (sqrt_s == 13.0) {
