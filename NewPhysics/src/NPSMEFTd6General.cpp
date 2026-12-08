@@ -26380,9 +26380,29 @@ const double NPSMEFTd6General::deltaGammaHggRatio1() const {
                 +121279. * CDH 
                 -30319.9 * CHD 
                 -122154. * CuHR33 
-                -1577777. * CtGR 
-                -60606.1 * (CHl3R11 + CHl3R22 - Cll1221) 
-                ;    
+                -1577777. * CtGR
+                -60606.1 * (CHl3R11 + CHl3R22 - Cll1221)
+                ;
+
+    // Bottom-quark loop. As in delta_muggH_1, the fit above (SMEFTatNLO, massless b) has only the top loop.
+    // At LO the gg <-> h amplitude is the same for production and decay, so the same top/bottom decomposition
+    // is used: Gamma/Gamma_SM = 1 + 2 dkt + 2 r_b (dkb - dkt) + O(dk^2), r_b = (s_bb + s_tb/2)/(s_tt + s_bb + s_tb),
+    // with the NLO QCD pieces of the 13 TeV ggH cross section (LHC Higgs WG kappa twiki, StandardModel::
+    // computeSigmaggH_tt/bb/tb). This is also what is done in the kappa framework (where Gamma_gg scales like
+    // kappa_g^2 of ggH) and in GeneralTHDM. See delta_muggH_1 for the details.
+    // The s_ij are NLO QCD pieces for ggH production. At LO production and decay have the same top/bottom
+    // split; at NLO they differ slightly, so using them for the decay is an approximation (still much better
+    // than LO, where r_b = -0.049 for m_b = 4.18 GeV instead of -0.0165).
+    // The charm loop is not included (it would add 2 r_c (dkc - dkt), which vanishes for dkc = dkt).
+    {
+        const double s_tt = computeSigmaggH_tt(13.0);
+        const double s_bb = computeSigmaggH_bb(13.0);
+        const double s_tb = computeSigmaggH_tb(13.0);
+        const double r_b = (s_bb + 0.5 * s_tb) / (s_tt + s_bb + s_tb);
+        const double dKappa_t = (deltaG_hff_mu(quarks[TOP], muRG) / (-mtpole / v())).real();
+        const double dKappa_b = (deltaG_hff_mu(quarks[BOTTOM], muRG) / (-quarks[BOTTOM].getMass() / v())).real();
+        dwidth += 2.0 * r_b * (dKappa_b - dKappa_t);
+    }
 
     //  Linear contribution from Higgs self-coupling
     dwidth += cLHd6 * deltaH3L1(C1) * deltaG_hhhRatio_mu(muRG);
