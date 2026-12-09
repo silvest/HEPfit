@@ -659,7 +659,7 @@ const double GeneralTHDM::GammaTotal() const
 
 const double GeneralTHDM::BrHggRatio() const
 {
-    return getMyGTHDMCache()->rh_gg / computeGammaTotalRatio();
+    return getMyGTHDMCache()->rh_gg_decay / computeGammaTotalRatio();
 }
 
 const double GeneralTHDM::BrHWWRatio() const

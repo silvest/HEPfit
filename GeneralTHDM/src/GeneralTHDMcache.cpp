@@ -7047,6 +7047,16 @@ void GeneralTHDMcache::computeSignalStrengths()
             + yu1.real()*yd1.real()*Sigmaggh_tb13)/Sigmaggh_kappaSM13;
     rh_ggO = yu1.imag()*yu1.imag() + (yu1.imag()*yu1.imag() - yu1.imag()*yd1.imag())*rSigmagghO_b8  + (yd1.imag()*yd1.imag() - yu1.imag()*yd1.imag())*rSigmagghO_b8;
     rh_gg = rh_ggE+rh_ggO*(SigmagghO_8/SigmaggF8);
+    //Gamma(h->gg)/Gamma_SM. The CP-even part uses the resolved H -> gg decay pieces of the Yellow Report 3
+    //(arXiv:1307.1347, Eq. (112) and Table 39: NLO QCD from HDECAY, m_H = 125 GeV), not the ggH production ones:
+    //the top/bottom split is different (bottom fraction r_b = -0.050 for the decay, -0.017 for production).
+    //The CP-odd part is rescaled as in production, since no resolved decay values are available for it.
+    const double Gammahgg_tt = myGTHDM->computeGammaHgg_tt();
+    const double Gammahgg_bb = myGTHDM->computeGammaHgg_bb();
+    const double Gammahgg_tb = myGTHDM->computeGammaHgg_tb();
+    rh_gg_decay = (yu1.real()*yu1.real()*Gammahgg_tt + yd1.real()*yd1.real()*Gammahgg_bb
+            + yu1.real()*yd1.real()*Gammahgg_tb)/(Gammahgg_tt + Gammahgg_bb + Gammahgg_tb)
+            + rh_ggO*(SigmagghO_8/SigmaggF8);
     rh_VV=Rij_GTHDM(0,0)*Rij_GTHDM(0,0);        
 
 
@@ -7205,7 +7215,7 @@ void GeneralTHDMcache::computeSignalStrengths()
     //double Gamma_htotautau = BrSM_htotautau * (rh_QlQlE + rh_QlQlO/(beta(Mtau, m1_2)*beta(Mtau, m1_2))) * Gamma_h_exp;
     double Gamma_htotautau = BrSM_htotautau * (rh_QlQlE + rh_QlQlO) * Gamma_h_exp;
     double Gamma_htogaga   = BrSM_htogaga * rh_gaga * Gamma_h_exp;
-    double Gamma_htogg     = BrSM_htogg * rh_gg * Gamma_h_exp;
+    double Gamma_htogg     = BrSM_htogg * rh_gg_decay * Gamma_h_exp;
     double Gamma_htoZga    = BrSM_htoZga * rh_Zga * Gamma_h_exp;
     //double Gamma_htocc     = BrSM_htocc * (rh_QuQuE + rh_QuQuO/(beta(Mc, m1_2)*beta(Mc, m1_2))) * Gamma_h_exp;
     double Gamma_htocc     = BrSM_htocc * (rh_QuQuE + rh_QuQuO) * Gamma_h_exp;

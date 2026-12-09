@@ -101,6 +101,17 @@ void NPSMEFTd6ATHDM::setNPSMEFTd6MFVParameters()
 
     CH_LNP = Z6*Z6;
     //OuH[mif1_, mif2_] -> (Z6*lamU2bar[mif2, mif1])/MH2^2
+    // NOTE (beyond linear order): NPSMEFTd6MFV multiplies CuH_0_LNP and CdH_0_LNP by the SMEFT Yukawas Y,
+    // while the matching of arXiv:2401.12279 (Eqs. (9) and (21)) uses the THDM (Higgs-basis) Yukawas, sqrt2 m_f/v.
+    // In the SMEFT the operator itself shifts the mass, so sqrt2 m_f/v = Y - v^2 C_fH/2 (Eq. (28) there).
+    // As a result, the quark delta kappa comes out as dk/(1 + dk/2) instead of the THDM dk.
+    // Both choices agree at linear order (the difference is O(v^4/Lambda^4)); the one below is kept.
+    // To use the THDM Yukawas instead (leptons need no change: NPSMEFTd6General does not shift their masses with C_eH):
+    //   const double x = v() * v() / (2.0 * Lambda_NP * Lambda_NP);
+    //   CuH_0_LNP = Z6*etau / (1.0 + Z6*etau*x);
+    //   CdH_0_LNP = Z6*etad / (1.0 + Z6*etad*x);
+    // Tested (M = 3 TeV, tan(beta) = 2, cos(beta-alpha) = -0.104, type 2): dkb = dktau = 0.2060 (0.1868 with the lines
+    // below), and all the linear slopes unchanged.
     CuH_0_LNP = Z6*etau;
     CdH_0_LNP = Z6*etad;
     CeH_0_LNP = Z6*etae;

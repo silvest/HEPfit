@@ -1338,6 +1338,13 @@ public:
      */
     double rh_gg;
     
+    /**
+     * @brief Ratio @f$\Gamma(h\to gg)/\Gamma_{SM}(h\to gg)@f$ (decay top/bottom split of the Yellow Report 3).
+     * @details @f$r^{(h)}_{gg}@f$ above is the ggH production ratio; the two differ through the bottom loop.
+     * @return @f$\Gamma(h\to gg)/\Gamma_{SM}(h\to gg)@f$
+     */
+    double rh_gg_decay;
+
       
        /**
      * @brief Squared relative coupling of @f$h@f$ to a Z boson and a photon.
