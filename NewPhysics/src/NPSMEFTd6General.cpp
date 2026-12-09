@@ -26380,9 +26380,26 @@ const double NPSMEFTd6General::deltaGammaHggRatio1() const {
                 +121279. * CDH 
                 -30319.9 * CHD 
                 -122154. * CuHR33 
-                -1577777. * CtGR 
-                -60606.1 * (CHl3R11 + CHl3R22 - Cll1221) 
-                ;    
+                -1577777. * CtGR
+                -60606.1 * (CHl3R11 + CHl3R22 - Cll1221)
+                ;
+
+    // Bottom-quark loop. As in delta_muggH_1, the fit above (SMEFTatNLO, massless b) has only the top loop.
+    // Gamma/Gamma_SM = 1 + 2 dkt + 2 r_b (dkb - dkt) + O(dk^2), r_b = (G_bb + G_tb/2)/(G_tt + G_bb + G_tb),
+    // with the resolved H -> gg decay pieces of the Yellow Report 3 (arXiv:1307.1347, Eq. (112) and Table 39:
+    // NLO QCD from HDECAY, m_H = 125 GeV; StandardModel::computeGammaHgg_tt/bb/tb). This gives r_b = -0.050.
+    // The ggH production pieces used in delta_muggH_1 give r_b = -0.017: the QCD corrections, and hence the
+    // top/bottom split, are different for production and decay. GeneralTHDM uses the same decay pieces.
+    // The charm loop is not included (it would add 2 r_c (dkc - dkt), which vanishes for dkc = dkt).
+    {
+        const double G_tt = computeGammaHgg_tt();
+        const double G_bb = computeGammaHgg_bb();
+        const double G_tb = computeGammaHgg_tb();
+        const double r_b = (G_bb + 0.5 * G_tb) / (G_tt + G_bb + G_tb);
+        const double dKappa_t = (deltaG_hff_mu(quarks[TOP], muRG) / (-mtpole / v())).real();
+        const double dKappa_b = (deltaG_hff_mu(quarks[BOTTOM], muRG) / (-quarks[BOTTOM].getMass() / v())).real();
+        dwidth += 2.0 * r_b * (dKappa_b - dKappa_t);
+    }
 
     //  Linear contribution from Higgs self-coupling
     dwidth += cLHd6 * deltaH3L1(C1) * deltaG_hhhRatio_mu(muRG);
