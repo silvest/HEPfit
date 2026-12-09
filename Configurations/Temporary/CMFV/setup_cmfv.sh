@@ -15,6 +15,10 @@
 #                 (lines tagged epsprime) stay free
 #   --epsprime    eps'/eps in the likelihood, as in the UTfit configuration (16.6 +- 3.3 x 10^-4, experiment and theory);
 #                 the shifts of X, Y, Z (and E) enter through the K -> pi pi matching (CMFVMatching::CMK)
+#   --dms-param   Delta M_s parametrization (flag CMFV_DMsParametrization): the theory value of Delta M_s, CMFV_DMsTh,
+#                 is sampled (flat, measurement +- 50 sigma) and BBs1 is derived from it; BBs1 is fixed as a
+#                 parameter and its lattice prior is put on the derived value (Observable BBs1); the Jacobian is in
+#                 the model. Same posterior, without the Ftt - f_Bs^2 B_Bs degeneracy in the sampled coordinates.
 #   --dE LO:HI    shift of the gluon-penguin function E free with a flat prior on [LO, HI] (CMFV_dE, default 0;
 #                 E0(x_t) ~ 0.26 in the SM); it enters only K -> pi pi
 # then: cd <output dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
@@ -22,11 +26,12 @@ set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
 [ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
-ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""
+ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0
 while [ $# -gt 0 ]; do
   a=$1
   case $a in
     --epsprime) EPSP=1 ;;
+    --dms-param) DMSP=1 ;;
     --dE) DE=$2; shift; [[ $DE =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--dE LO:HI"; exit 1; } ;;
     --zdom) ZDOM=1 ;;
     --smlike) SMLIKE=1 ;;
@@ -70,6 +75,17 @@ if [ $SMLIKE = 1 ]; then setflat CMFV_dC7 -0.6 0.5; fi
 if [ -n "$DE" ]; then
   grep -qE '^ModelParameter\s+CMFV_dE\s' CMFV.conf || sed -i -E '/^ModelParameter\s+CMFV_dC7\s/a ModelParameter  CMFV_dE     0.     0.   0.' CMFV.conf
   setflat CMFV_dE ${DE%%:*} ${DE##*:}
+fi
+if [ $DMSP = 1 ]; then
+  [ $SM = 1 ] && { echo "--dms-param needs Ftt free (not with --sm)"; exit 1; }
+  read B EB <<< "$(awk '$1=="ModelParameter" && $2=="BBs1" {print $3, $4}' UTfit.conf)"
+  read M EM <<< "$(awk '$1=="Observable" && $2=="Dms" {for (i=1; i<=NF; i++) if ($i=="weight") print $(i+1), $(i+2)}' UTfit.conf)"
+  [ -n "$B" ] && [ -n "$EB" ] && [ -n "$M" ] && [ -n "$EM" ] || { echo "--dms-param: BBs1 or Dms not found in UTfit.conf"; exit 1; }
+  sed -i -E "s/^(ModelParameter\s+BBs1\s+)\S+\s+\S+\s+\S+/\1$B   0.   0./" UTfit.conf
+  sed -i -E "s/^(Observable\s+BBs1\s+BBs1\s+.*)noMCMC\s+noweight.*/\1MCMC weight $B  $EB  0./" UTfit.conf
+  grep -E '^Observable\s+BBs1\s' UTfit.conf | grep -qw MCMC || { echo "--dms-param: failed to put the BBs1 prior on the derived value"; exit 1; }
+  echo "ModelFlag       CMFV_DMsParametrization true" >> CMFV.conf
+  echo "ModelParameter  CMFV_DMsTh  $M  0.  $(awk -v e=$EM 'BEGIN{print 50 * e}')" >> CMFV.conf
 fi
 if [ $SM = 1 ]; then
   for p in Ftt CMFV_dX CMFV_dY CMFV_dZ CMFV_dC7; do setflat $p 0 0; done

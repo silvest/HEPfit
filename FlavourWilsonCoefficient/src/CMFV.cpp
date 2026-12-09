@@ -5,6 +5,10 @@
  */
 
 #include "CMFV.h"
+#include "Flavour.h"
+#include "AmpDB2.h"
+#include <cmath>
+#include <stdexcept>
 
 const std::string CMFV::CMFVvars[NCMFVvars] = {"Ftt", "CMFV_dX", "CMFV_dY", "CMFV_dZ", "CMFV_dC7", "CMFV_muNP"};
 
@@ -24,6 +28,8 @@ CMFV::CMFV() : StandardModel(), CMFVM(*this) {
     ModelParamMap.insert(std::make_pair("CMFV_r_Bmumu", std::cref(r_Bmumu)));
     // optional shift of the gluon-penguin function E (Delta S = 1 QCD penguins, K -> pi pi; default 0)
     ModelParamMap.insert(std::make_pair("CMFV_dE", std::cref(dE)));
+    // optional theory value of Delta M_s, sampled instead of BBs1 with the flag CMFV_DMsParametrization
+    ModelParamMap.insert(std::make_pair("CMFV_DMsTh", std::cref(DMsTh)));
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -50,6 +56,8 @@ void CMFV::setParameter(const std::string name, const double& value){
         r_Bmumu = value;
     else if(name.compare("CMFV_dE") == 0)
         dE = value;
+    else if(name.compare("CMFV_DMsTh") == 0)
+        DMsTh = value;
     else
         StandardModel::setParameter(name,value);
 }
@@ -58,6 +66,10 @@ bool CMFV::setFlag(const std::string name, const bool value)
 {
     if (name.compare("CMFV_ZPenguinDominance") == 0) {
         FlagZPenguinDominance = value;
+        return true;
+    }
+    if (name.compare("CMFV_DMsParametrization") == 0) {
+        FlagDMsParametrization = value;
         return true;
     }
     return StandardModel::setFlag(name, value);
@@ -72,4 +84,27 @@ bool CMFV::CheckParameters(const std::map<std::string, double>& DPars) {
         }
     }
     return(StandardModel::CheckParameters(DPars));
+}
+
+bool CMFV::PostUpdate()
+{
+    if (!StandardModel::PostUpdate()) return (false);
+    logPriorCorrection = 0.;
+    if (!FlagDMsParametrization) return (true);
+    if (!(DMsTh > 0.))
+        throw std::runtime_error("CMFV: the flag CMFV_DMsParametrization requires the parameter CMFV_DMsTh > 0");
+    // Delta M_s = 2 C_Bs |M21| (DmBs) is linear in BBs1: D = Delta M_s at BBs1 = 1. Checked at BBs1 = 2 (only the
+    // operator Q1 contributes in CMFV; contributions of Q2-Q5 would make it affine).
+    AmpDB2& amp = getFlavour().getDB2(1);
+    setBBs1Derived(1.);
+    const double D = 2. * getCBs() * amp.getM21(FULLNLO).abs();
+    setBBs1Derived(2.);
+    const double D2 = 2. * getCBs() * amp.getM21(FULLNLO).abs();
+    if (!(D > 0.) || !std::isfinite(D)) return (false);
+    if (std::fabs(D2 / (2. * D) - 1.) > 1.e-10)
+        throw std::runtime_error("CMFV: Delta M_s is not linear in BBs1 (operators other than Q1?): "
+                                 "CMFV_DMsParametrization does not apply");
+    setBBs1Derived(DMsTh / D);
+    logPriorCorrection = -std::log(D);
+    return (true);
 }

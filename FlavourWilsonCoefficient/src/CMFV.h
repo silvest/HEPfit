@@ -35,6 +35,16 @@
  *   @f$\Delta C_{10}=-\Delta Y/s_W^2@f$ and @f$\Delta C_9=\Delta Y/s_W^2-4\Delta Z@f$;
  * @li CMFV_dC7: shift of @f$C_7^{\rm eff}@f$ at the scale CMFV_muNP .
  *
+ * Model flag CMFV_DMsParametrization (default false), with the parameter CMFV_DMsTh: the theory prediction of
+ * @f$\Delta M_s@f$ is sampled instead of the bag parameter @f$B_{B_s}@f$ (BBs1), which is derived from it:
+ * @f$\Delta M_s@f$ is linear in BBs1 (only the operator @f$Q_1@f$ is generated in CMFV), so
+ * BBs1 = CMFV_DMsTh / D with D = @f$\Delta M_s@f$(BBs1 = 1), computed by HEPfit at the current point. The leading
+ * @f$B_d@f$ bag parameter follows (BBs1/BBsoBBd). This is a change of variables (BBs1 -> CMFV_DMsTh) that removes
+ * the degeneracy between Ftt and @f$f_{B_s}^2B_{B_s}@f$ along the @f$\Delta M_s@f$ constraint from the sampled
+ * coordinates; the posterior is unchanged when the configuration (i) fixes the parameter BBs1, (ii) puts its
+ * lattice prior on the derived value (Observable BBs1 with MCMC weight), (iii) gives CMFV_DMsTh a flat prior covering
+ * the region allowed by the likelihood. The Jacobian 1/D is returned by getLogPriorCorrection().
+ *
  * Optional parameters CMFV_r_bsg, CMFV_r_bsll, CMFV_r_Bmumu (default 1): multiplicative theory-uncertainty factors,
  * applied in the configuration as "CMFV_r_bsg*BR_bsgamma" etc. (see ScaledObs).
  *
@@ -98,10 +108,27 @@ public:
     double getmuNP() const { return muNP; }
 
 
+    /** @return true with the flag CMFV_DMsParametrization: BBs1 derived from the sampled CMFV_DMsTh */
+    bool getFlagDMsParametrization() const { return FlagDMsParametrization; }
+
     /**
-     * @brief Model flags: CMFV_ZPenguinDominance (default false), dX = dY = dZ = dC given by CMFV_dX.
+     * @brief Model flags: CMFV_ZPenguinDominance (default false), dX = dY = dZ = dC given by CMFV_dX;
+     * CMFV_DMsParametrization (default false), BBs1 derived from the sampled theory value of Delta M_s.
      */
     virtual bool setFlag(const std::string name, const bool value);
+
+    /**
+     * @brief With CMFV_DMsParametrization, derives BBs1 (and the leading BBd) from CMFV_DMsTh after the update.
+     */
+    virtual bool PostUpdate();
+
+    /**
+     * @brief With CMFV_DMsParametrization, the log of the Jacobian of BBs1 -> CMFV_DMsTh, -ln D (zero otherwise).
+     */
+    virtual double getLogPriorCorrection() const
+    {
+        return logPriorCorrection;
+    }
 
 protected:
 
@@ -114,6 +141,9 @@ private:
     bool FlagZPenguinDominance = false; ///< Z0-penguin dominance: dY and dZ follow dX
     double r_bsg = 1., r_bsll = 1., r_Bmumu = 1.; ///< theory-uncertainty factors (optional parameters)
     double dE = 0.; ///< shift of the gluon-penguin function E (optional parameter CMFV_dE)
+    bool FlagDMsParametrization = false; ///< BBs1 derived from the sampled theory value of Delta M_s
+    double DMsTh = 0.; ///< theory value of Delta M_s (optional parameter CMFV_DMsTh, with CMFV_DMsParametrization)
+    double logPriorCorrection = 0.; ///< log-Jacobian of the Delta M_s parametrization at the current point
 
 };
 

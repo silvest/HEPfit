@@ -1005,6 +1005,15 @@ protected:
     mutable bool QCDsuccess=true; // A flag to check if the current calculation is successful
 
     /**
+     * @brief Set the leading bag parameter of @f$B_s@f$ mixing (BBs1) after the update, and the leading
+     * @f$B_d@f$ bag parameter derived from it as in PostUpdate() (BBs1/BBsoBBd).
+     * @details For models that derive BBs1 from other parameters (CMFV with the flag CMFV_DMsParametrization).
+     * Requires BBs1 and BBsoBBd as inputs (flag FlagCsi false).
+     * @param[in] bbs1 the value of BBs1
+     */
+    void setBBs1Derived(double bbs1);
+
+    /**
      * @brief A method to set the value of a parameter of %QCD.
      * @param[in] name name of a model parameter
      * @param[in] value the value to be assigned to the parameter specified by name

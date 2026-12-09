@@ -169,6 +169,15 @@ bool QCD::Update(const std::map<std::string, double> &DPars)
     return (true);
 }
 
+void QCD::setBBs1Derived(double bbs1)
+{
+    if (FlagCsi)
+        throw std::runtime_error("QCD::setBBs1Derived(): requires BBs1 and BBsoBBd as inputs (ModelFlag FlagCsi false)");
+    BParameterMap.at("BBs").setBpars(0, bbs1);
+    if (computeBd)
+        BParameterMap.at("BBd").setBpars(0, bbs1 / BParameterMap.at("BBd").getBBsoBBd());
+}
+
 bool QCD::PostUpdate()
 {
     if (computeFBd)
