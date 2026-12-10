@@ -32,6 +32,7 @@
 #include <TStyle.h>
 #include <TCanvas.h>
 #include <algorithm>
+#include <cmath>
 #include <ctime>
 #include <cstdio>
 #include <fstream>
@@ -1389,6 +1390,29 @@ int MonteCarloEngine::getPrecision(double value, double rms, int rmsPrecision) {
 std::string MonteCarloEngine::goodFormat(double value, double rms, int rmsPrecision) {
     
     std::ostringstream out;
+    if (!std::isfinite(value)) {
+        out << value;
+        return out.str();
+    }
+    if (significants == 0 && std::isfinite(rms) && rms > 0.) {
+        // Default: round as quoted, i.e. at the rmsPrecision-th significant digit of the rms,
+        // and print in fixed notation keeping trailing zeros (e.g. 17.7660 +- 0.0060, 1230 +- 130).
+        int e = (int) floor(log10(rms)) - (rmsPrecision - 1);
+        if (round(rms / pow(10., e)) >= pow(10., rmsPrecision)) e++; // e.g. 0.00996 -> 0.010
+        double unit = pow(10., e);
+        double rounded = round(value / unit) * unit;
+        if (rounded == 0.) rounded = 0.; // avoid printing -0
+        out << std::fixed << std::setprecision(e < 0 ? -e : 0) << rounded;
+        return out.str();
+    }
+    if (significants == 0) { // rms = 0 (e.g. a constant) or not finite: nothing to round to, log10(rms) undefined
+        out << value;
+        return out.str();
+    }
+    if (value == 0.0) { // log10(0) below would give nan
+        out << 0;
+        return out.str();
+    }
     // We want to give value with significant digits up to the precision of the rms. This requires 
     // a bit of manipulation if value is smaller than rms.
     int precision = getPrecision(value, rms, rmsPrecision);
@@ -1409,6 +1433,15 @@ std::string MonteCarloEngine::goodFormat(double value, double rms, int rmsPrecis
             out.precision(1);
     }
     out << value; 
+    return out.str();
+}
+
+std::string MonteCarloEngine::formatRMS(double rms, int rmsPrecision) {
+    // The rms itself: rounded at its rmsPrecision-th significant digit (fixed notation) by default,
+    // or printed with rmsPrecision significant digits if SignificantDigits > 0 is set.
+    if (significants == 0) return goodFormat(rms, rms, rmsPrecision);
+    std::ostringstream out;
+    out << std::setprecision(rmsPrecision) << rms;
     return out.str();
 }
 
@@ -1445,8 +1478,7 @@ std::string MonteCarloEngine::computeStatistics() {
         if (bch1d.GetHistogram()->Integral() > 0.0) {
             double rms = bch1d.GetHistogram()->GetRMS();
             StatsLog << "      Mean +- sqrt(V):                " << goodFormat(bch1d.GetHistogram()->GetMean(),rms,rmsPrecision)
-                    << " +- " << std::setprecision(rmsPrecision)
-                    << rms << std::endl
+                    << " +- " << formatRMS(rms, rmsPrecision) << std::endl
                     << "      (Marginalized) mode:            " << goodFormat(bch1d.GetLocalMode(0),rms) << std::endl;
             std::vector<double> intervals;
             intervals.push_back(0.682689492137);
@@ -1499,9 +1531,8 @@ std::string MonteCarloEngine::computeStatistics() {
             BCH1D bch1d = Histo1D[it2->getName()];
             if (bch1d.GetHistogram()->Integral() > 0.0) {
                 double rms = bch1d.GetHistogram()->GetRMS();
-                StatsLog << "      Mean +- sqrt(V):                " << goodFormat(bch1d.GetHistogram()->GetMean(), rms)
-                        << " +- " << std::setprecision(rmsPrecision)
-                        << rms << std::endl
+                StatsLog << "      Mean +- sqrt(V):                " << goodFormat(bch1d.GetHistogram()->GetMean(), rms, rmsPrecision)
+                        << " +- " << formatRMS(rms, rmsPrecision) << std::endl
                         << "      (Marginalized) mode:            " << goodFormat(bch1d.GetLocalMode(0), rms)  << std::endl;
 
                 std::vector<double> intervals;
