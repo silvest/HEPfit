@@ -89,12 +89,20 @@ PrintTrianglePlot false
         assert np.all(((higgs >= 124) & (higgs <= 126)) | ((higgs >= 127) & (higgs <= 128))), higgs
 
         # The cold chains visit both mtop intervals, so the Laplace normalization is skipped.
-        (work / 'mc.conf').write_text('ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
-                                      + settings.replace('CalculateNormalization false',
-                                                         'CalculateNormalization LME'))
-        run(command, work)
-        statistics = ''.join(path.read_text() for path in work.rglob('Statistics*.txt'))
-        assert '(LME) not computed' in statistics, statistics
+        # 'true' is the older spelling of 'LME'.
+        for method in ('LME', 'true'):
+            (work / 'mc.conf').write_text('ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
+                                          + settings.replace('CalculateNormalization false',
+                                                             'CalculateNormalization ' + method))
+            run(command, work)
+            statistics = ''.join(path.read_text() for path in work.rglob('Statistics*.txt'))
+            assert '(LME) not computed' in statistics, (method, statistics)
+
+        # An unknown method is rejected when the configuration is read.
+        (work / 'mc.conf').write_text(settings.replace('CalculateNormalization false',
+                                                       'CalculateNormalization Laplace'))
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert "can only be 'false', 'LME', 'MC'" in result.stdout, result.stdout
 
         # Minuit alone stays in the interval of the central value and says so.
         (work / 'mc.conf').write_text(settings + 'RunMinuitOnly true\n')

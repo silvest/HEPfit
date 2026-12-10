@@ -656,7 +656,7 @@ void MonteCarlo::Run(const int rank) {
                     outStatLog << "\nNormalization for " << ModelName.c_str() << ": " << normalizationMC[0] << " +- " << normalizationMC[1] << "\n" << std::endl;
                 }
                 else 
-                    throw std::runtime_error(("\n ERROR: Normalization method" + CalculateNormalization + " not implemented.\n").c_str());
+                    throw std::runtime_error(("\n ERROR: Normalization method " + CalculateNormalization + " not implemented.\n").c_str());
                 
                 outStatLog.close();
             }
@@ -866,9 +866,11 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
                 throw std::runtime_error("\nERROR: ComputeHessianOnly in the MonteCarlo configuration file: " + MCMCConf + " can only be 'true' or 'false'.\n");
         } else if (beg->compare("CalculateNormalization") == 0) {
             ++beg;
-            if (beg->compare("true") == 0 || beg->compare("false") == 0) CalculateNormalization = *beg;
+            /* 'true' predates the choice of method and has always meant the Laplace estimate. */
+            if (beg->compare("true") == 0) CalculateNormalization = "LME";
+            else if (beg->compare("false") == 0 || beg->compare("LME") == 0 || beg->compare("MC") == 0) CalculateNormalization = *beg;
             else
-                throw std::runtime_error("\nERROR: CalculateNormalization in the MonteCarlo configuration file: " + MCMCConf + " can only be 'true' or 'false'.\n");
+                throw std::runtime_error("\nERROR: CalculateNormalization in the MonteCarlo configuration file: " + MCMCConf + " can only be 'false', 'LME', 'MC' or 'true' (same as 'LME').\n");
         } else if (beg->compare("NIterationNormalizationMC") == 0) {
             ++beg;
             if (isdigit(beg->at(0))) NIterationNormalizationMC = atoi((*beg).c_str());
