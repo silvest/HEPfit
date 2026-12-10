@@ -392,13 +392,20 @@ int MonteCarloEngine::flatInterval(unsigned i, double x) const
     return -1;
 }
 
-void MonteCarloEngine::warnAboutUntemperedFlatIntervals() const
+void MonteCarloEngine::warnAboutFlatIntervalGaps() const
 {
+#if HEPFIT_BAT_HAS_DISJOINT_FLAT_PRIOR && defined(BAT_HAS_CONTIGUOUS_DISJOINT_PROPOSALS)
+    // bat_MPI proposes these parameters in their gap-free coordinate: chains cross the gaps.
+#else
+    // Older bat_MPI steps in the original coordinate. Parallel tempering does not help:
+    // only the likelihood is tempered, so the prior gaps are closed at every temperature.
     const std::string names = disjointParameterNames();
     if (!names.empty())
-        BCLog::OutWarning("Parallel tempering is disabled for disjoint flat priors (" + names
-                          + "). Chains may stay in one interval. To enable replica exchange, set "
-                            "ParallelTempering true and configure PTTemperatures in the Monte Carlo configuration.");
+        BCLog::OutWarning("This bat_MPI cannot step across the gaps of disjoint flat priors (" + names
+                          + "): chains, with or without parallel tempering, will mostly stay in the intervals "
+                            "they start in. Rebuild HEPfit against a bat_MPI providing "
+                            "BAT_HAS_CONTIGUOUS_DISJOINT_PROPOSALS.");
+#endif
 }
 
 void MonteCarloEngine::warnAboutMinuitInDisjointPriors() const

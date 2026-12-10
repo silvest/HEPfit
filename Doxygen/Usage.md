@@ -105,7 +105,12 @@ Each line has to be written as follows:
     ranges in this example have prior probabilities 3/4 and 1/4 because their
     widths are 3 and 1 GeV. Limits must be finite, each lower limit must be
     smaller than its upper limit, and intervals must neither touch nor overlap.
-    The central value must lie in one of the intervals. This form applies to
+    The central value must lie in one of the intervals. The MCMC proposes
+    these parameters in a gap-free coordinate (the intervals laid end to end),
+    so chains step across the gaps and the prior is unchanged; this needs a
+    bat_MPI providing `BAT_HAS_CONTIGUOUS_DISJOINT_PROPOSALS`. With an older
+    bat_MPI, chains mostly stay in their starting intervals, with or without
+    parallel tempering, and HEPfit warns. This form applies to
     independent model parameters. For MCMC, build HEPfit against a bat_MPI
     installation providing `BCDisjointFlatPrior` (`BAT_INSTALL=OFF`).
 
@@ -113,9 +118,7 @@ Each line has to be written as follows:
     `MCMCInitialPosition RandomPrior` draws starting positions directly from
     the allowed intervals; `MCMCInitialPosition CentralValues` starts every
     chain from the configured central values. The gaps retain zero probability at every
-    temperature. An MCMC run with parallel tempering disabled issues one startup
-    warning naming the affected parameters and continues sampling.
-    Check visits to each interval in the cold chain when assessing
+    temperature. Check visits to each interval in the cold chain when assessing
     mixing, especially if the gap is large compared with the proposal scale.
 
     Minuit cannot cross the gaps, where -log(posterior) is infinite. After an

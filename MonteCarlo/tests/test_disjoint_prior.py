@@ -47,7 +47,8 @@ PrintTrianglePlot false
 '''
         (work / 'mc.conf').write_text('ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n' + settings)
         command = [args.mpiexec, '-n', '3', *flags, analysis, 'model.conf', 'mc.conf']
-        warning = 'Parallel tempering is disabled'
+        # Only an older bat_MPI, which cannot step across the gaps, prints this.
+        warning = 'cannot step across the gaps'
         result = run(command, work)
         assert warning not in result.stdout, result.stdout
         with uproot.open(work / 'MCout.root') as output:
@@ -68,13 +69,20 @@ PrintTrianglePlot false
         model = work / 'model.conf'
         model.write_text(model.read_text().replace('ModelParameter mHl 125.09 0 0',
             'ModelParameter mHl 125.09 flat_intervals 124 126 127 128'))
+        # Without parallel tempering, proposals in the gap-free coordinate still
+        # carry every chain across both gaps, and nothing warns.
         for option in ('ParallelTempering false\n', ''):
             (work / 'mc.conf').write_text(option + settings)
             result = run(command, work)
-            warnings = [line for line in result.stdout.splitlines() if warning in line]
-            assert len(warnings) == 1, result.stdout
-            assert 'mtop' in warnings[0] and 'mHl' in warnings[0], warnings[0]
-            assert (work / 'log.txt').read_text().count(warning) == 1
+            assert warning not in result.stdout, result.stdout
+            assert warning not in (work / 'log.txt').read_text()
+            with uproot.open(work / 'MCout.root') as output:
+                samples = output['StandardModel_mcmc'].arrays(library='np')
+            for chain in range(2):
+                check_samples(samples['mtop'][samples['Chain'] == chain])
+                higgs = samples['mHl'][samples['Chain'] == chain]
+                assert np.any((higgs >= 124) & (higgs <= 126)) and np.any((higgs >= 127) & (higgs <= 128)), \
+                    'Both mHl intervals should be visited without parallel tempering'
 
         # Every chain starts from the configured central values (mtop 163, mHl 125.09).
         (work / 'mc.conf').write_text('ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'

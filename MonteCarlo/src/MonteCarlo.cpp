@@ -535,8 +535,7 @@ void MonteCarlo::Run(const int rank) {
             MCEngine.SetMarginalizationMethod(BCIntegrate::kMargMetropolis);
             if (FileIn != "")
                 MCEngine.LoadMCMC(FileIn);
-            if (!parallelTempering)
-                MCEngine.warnAboutUntemperedFlatIntervals();
+            MCEngine.warnAboutFlatIntervalGaps();
             MCEngine.MarginalizeAll();
 #ifdef HEPFIT_BAT_HAS_PT
             if (parallelTempering && ptDiagnostics) {
