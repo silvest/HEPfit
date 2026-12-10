@@ -268,10 +268,14 @@ parameters and options are:
     
 * `RunMinuitOnly`: To run a `MINUIT` minimization only, without running the MCMC. (Default: false)
 
-* `CalculateNormalization`: Whether the normalization of the posterior pdf will be calculated at the end of the Monte 
-    Carlo run. This is useful for model comparison. (Default: false)
+* `CalculateNormalization`: Whether, and how, the normalization of the posterior pdf will be calculated at the end of 
+    the Monte Carlo run, and written to `Statistics.txt`. This is useful for model comparison. The options are
+    `false`, `LME` (the Laplace-Metropolis estimate, from the Hessian at the mode found with `MINUIT`) and `MC`
+    (a Monte Carlo integration, which needs `NIterationNormalizationMC`). `true` is kept for old configuration
+    files and means `LME`. (Default: false)
 
-* `NIterationNormalizationMC`: The maximum number of iterations used to compute the normalization. (Default: 1000000)
+* `NIterationNormalizationMC`: The minimum number of iterations used to compute the normalization with
+    `CalculateNormalization MC`, which requires it to be greater than 0. (Default: 0)
 
 * `PrintAllMarginalized`: Whether all marginalized distributions will be printed in a pdf file (MonteCarlo\_plots\_*.pdf).
     (Default: true)
@@ -353,7 +357,7 @@ out. These are the most commonly used settings. Some less commonly used settings
 FindModeWithMinuit      (Default: false)
 MinimumEfficiency       (Default: 0.15, set to 0. - 1.)
 WriteParametersChaina   (Default: false)
-CalculateNormalization  (Default: false)
+CalculateNormalization  (Default: false, set to false, LME or MC)
 WritePreRunData         (Mandatory: name of file)
 ReadPreRunData          (Read existing prerun data file)
 ~~~~~~~~~~~~~~~~  

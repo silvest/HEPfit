@@ -179,7 +179,7 @@ private:
     double HessianSoftThreshold; ///< Normalised eigenvalue below which a direction of the Hessian is recomputed.
     double HessianSoftTarget; ///< Change of the log posterior the refinement steps aim for; 0 for the default (HESSIAN_TARGET).
     unsigned int HessianSoftPasses; ///< Number of passes of the refinement, each along the eigenvectors of the last.
-    std::string CalculateNormalization; ///<< Flag for calculating the evidence.
+    std::string CalculateNormalization; ///<< Method for calculating the evidence: "false", "LME" or "MC" ('true' in the configuration file is read as "LME").
     int NIterationNormalizationMC; ///<< Number of iterations for MC integral done to compute normalization of a model
     bool PrintAllMarginalized; ///< Flag for printing all Marginalized distributions to be passed on to the <a href="https://www.mppmu.mpg.de/bat/" target=blank>BAT</a> routines.
     bool PrintCorrelationMatrix; ///< Flag for printing the correlation matrix.
