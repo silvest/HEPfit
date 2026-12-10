@@ -118,9 +118,7 @@ Each line has to be written as follows:
     `MCMCInitialPosition RandomPrior` draws starting positions directly from
     the allowed intervals; `MCMCInitialPosition CentralValues` starts every
     chain from the configured central values. The gaps retain zero probability at every
-    temperature. An MCMC run with parallel tempering disabled issues one startup
-    warning naming the affected parameters and continues sampling.
-    Check visits to each interval in the cold chain when assessing
+    temperature. Check visits to each interval in the cold chain when assessing
     mixing, especially if the gap is large compared with the proposal scale.
 
     Minuit cannot cross the gaps, where -log(posterior) is infinite. After an
