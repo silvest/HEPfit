@@ -8593,6 +8593,13 @@ bool NPSMEFTd6General::diagonalizeQuarks(const RGESolver& solver, double vevSqua
         if (!std::isfinite(basis.upMasses(i)) || !std::isfinite(basis.downMasses(i)))
             return false;
 
+    standardizeQuarkBasis(basis);
+    return true;
+}
+
+void NPSMEFTd6General::standardizeQuarkBasis(QuarkMassBasis& basis)
+{
+    // Rephase the quark fields so that V = U_uL^+ U_dL is in the standard parametrization.
     basis.ckm.convertCKMtoStandard(basis.upLeft.hconjugate() * basis.downLeft);
     const FlavourMatrix upPhase = basis.ckm.getPhi1();
     const FlavourMatrix downPhase = basis.ckm.getPhi2dag();
@@ -8600,6 +8607,100 @@ bool NPSMEFTd6General::diagonalizeQuarks(const RGESolver& solver, double vevSqua
     basis.upRight = basis.upRight * upPhase;
     basis.downLeft = basis.downLeft * downPhase;
     basis.downRight = basis.downRight * downPhase;
+}
+
+namespace {
+/* Analytic singular value decomposition of a 3x3 matrix with mutually orthogonal rows,
+   M = U diag(m) V^+ with U a permutation (masses in ascending order, as from the SVD) and
+   the rows of V^+ the normalized rows of M. Returns false, leaving the outputs unspecified,
+   unless every row norm is positive and finite and every normalized overlap between two rows
+   is below a tolerance that decreases with the separation of their norms. */
+bool decomposeOrthogonalRows(const FlavourMatrix& mass, FlavourMatrix& right, FlavourMatrix& left,
+                             gslpp::vector<double>& masses)
+{
+    // The rows built by RGESolver overlap at the 1e-16 level. Treating a residual overlap tau as
+    // zero moves the rotations by about tau m_i m_j / |m_j^2 - m_i^2| and the masses at O(tau^2).
+    // The tolerance, 8 n epsilon (n = 3) times min(1, |m_j^2 - m_i^2| / (m_i m_j)), keeps that
+    // below 24 epsilon also for nearly degenerate masses, where rounding of the overlap itself
+    // then exceeds the tolerance and the SVD is used.
+    const double tolerance = 24. * std::numeric_limits<double>::epsilon();
+    double norm[3];
+    for (int i = 0; i < 3; ++i) {
+        double sum = 0.;
+        for (int j = 0; j < 3; ++j)
+            sum += mass(i, j).abs2();
+        norm[i] = std::sqrt(sum);
+        if (!(norm[i] > 0.) || !std::isfinite(norm[i]))
+            return false;
+    }
+    for (int i = 0; i < 3; ++i)
+        for (int j = i + 1; j < 3; ++j) {
+            gslpp::complex overlap = 0.;
+            for (int k = 0; k < 3; ++k)
+                overlap += mass(i, k) * mass(j, k).conjugate();
+            const double separation = std::abs(norm[j] * norm[j] - norm[i] * norm[i]) / (norm[i] * norm[j]);
+            if (!(overlap.abs() <= tolerance * std::min(1., separation) * norm[i] * norm[j]))
+                return false;
+        }
+
+    int order[3] = {0, 1, 2};
+    std::stable_sort(order, order + 3, [&norm](int a, int b) { return norm[a] < norm[b]; });
+    right = FlavourMatrix(3, 3, 0.);
+    left = FlavourMatrix(3, 3, 0.);
+    for (int k = 0; k < 3; ++k) {
+        const int row = order[k];
+        masses(k) = norm[row];
+        right.assign(row, k, 1.);
+        // column k of V is the conjugate of the normalized row
+        for (int j = 0; j < 3; ++j)
+            left.assign(j, k, mass(row, j).conjugate() / norm[row]);
+    }
+    return true;
+}
+}
+
+bool NPSMEFTd6General::diagonalizeQuarksWithoutRunning(const RGESolver& solver, double vevSquared,
+                                                     double deltaVev, QuarkMassBasis& basis)
+{
+    /* Without running, RGESolver builds the Yukawa matrices from the input masses and CKM
+       angles as a diagonal matrix times a unitary one (Y_u diagonal and Y_d = D_d V^+ in the UP
+       basis, and conversely in the DOWN basis): their rows, which carry the right-handed index,
+       are mutually orthogonal. If the dimension-6 terms of the mass matrices are negligible,
+       M = (1 + delta_v) v/sqrt2 Y then has an analytic singular value decomposition and the
+       numerical SVD of diagonalizeQuarks() is not needed. Returns false whenever any condition
+       fails; the caller then uses diagonalizeQuarks(). */
+    if (!std::isfinite(vevSquared) || !(vevSquared > 0.) || !std::isfinite(deltaVev) || !(1. + deltaVev > 0.))
+        return false;
+    const double vevOverSqrtTwo = std::sqrt(vevSquared) / std::sqrt(2.);
+
+    const auto decompose = [&](const std::string& yukawaName, const std::string& operatorName,
+                               FlavourMatrix& right, FlavourMatrix& left, gslpp::vector<double>& masses) {
+        const FlavourMatrix mass = readSMEFTMatrix(solver, yukawaName) * ((1. + deltaVev) * vevOverSqrtTwo);
+        if (!decomposeOrthogonalRows(mass, right, left, masses))
+            return false;
+
+        /* The neglected term dM = -v/sqrt2 v^2/2 C^+. By Weyl's inequality each mass moves by at
+           most ||dM||_2 <= ||dM||_F, and by Wedin's theorem each rotation by at most ||dM||_F
+           over the smallest mass gap. Require ||dM||_F <= epsilon min(m_min, gap): dropping dM
+           then changes nothing beyond double rounding, also for the lightest quark. A coefficient
+           that is exactly zero passes; a NaN fails. */
+        const FlavourMatrix shift = readSMEFTMatrix(solver, operatorName) * (vevOverSqrtTwo * vevSquared / 2.);
+        double shiftNorm2 = 0.;
+        for (int i = 0; i < 3; ++i)
+            for (int j = 0; j < 3; ++j)
+                shiftNorm2 += shift(i, j).abs2();
+        double scale = masses(0);
+        for (int k = 0; k < 2; ++k)
+            scale = std::min(scale, masses(k + 1) - masses(k));
+        return std::sqrt(shiftNorm2) <= std::numeric_limits<double>::epsilon() * scale;
+    };
+
+    QuarkMassBasis result;
+    if (!decompose("Yu", "CuH", result.upRight, result.upLeft, result.upMasses)
+            || !decompose("Yd", "CdH", result.downRight, result.downLeft, result.downMasses))
+        return false;
+    standardizeQuarkBasis(result);
+    basis = result;
     return true;
 }
 
@@ -8848,7 +8949,9 @@ bool NPSMEFTd6General::PostUpdate() {
     ////////////////////////////////////////////////////////////////////////////
 
     QuarkMassBasis ewBasis;
-    if (!diagonalizeQuarks(SMEFTEvolEW, v2, getDelta_v(), includeYukawaCorrections, ewBasis))
+    // Without running (RGEci false) and with negligible C_uH, C_dH the decomposition is analytic.
+    const bool analytic = !runToEW && diagonalizeQuarksWithoutRunning(SMEFTEvolEW, v2, getDelta_v(), ewBasis);
+    if (!analytic && !diagonalizeQuarks(SMEFTEvolEW, v2, getDelta_v(), includeYukawaCorrections, ewBasis))
         return false;
     ewQuarkMasses = quarkMassesOf(ewBasis);
 

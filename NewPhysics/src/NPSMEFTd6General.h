@@ -8828,6 +8828,21 @@ private:
 
     static bool diagonalizeQuarks(const RGESolver& solver, double vevSquared, double deltaVev,
             bool includeYukawaCorrections, QuarkMassBasis& basis);
+    /**
+     * @brief Analytic quark mass basis without running, if @f$C_{uH}@f$ and @f$C_{dH}@f$ are negligible.
+     * @details Without running the Yukawa matrices of RGESolver have mutually orthogonal rows, so
+     * the mass matrices @f$(1+\delta_v) v Y/\sqrt2@f$ have an analytic singular value decomposition.
+     * Used only if the normalized overlaps of the rows are below @f$24\epsilon\min(1, |m_j^2-m_i^2|/(m_i m_j))@f$,
+     * so that treating them as zero changes no rotation beyond double precision even for nearly
+     * degenerate masses, and if the dimension-6 term @f$-v^3 C^\dagger/(2\sqrt2)@f$ of each mass matrix has a
+     * Frobenius norm below @f$\epsilon@f$ times the smallest mass and the smallest mass gap of its
+     * sector, so that it changes no mass or rotation beyond double precision.
+     * @return false if any condition fails: diagonalizeQuarks() is then used
+     */
+    static bool diagonalizeQuarksWithoutRunning(const RGESolver& solver, double vevSquared, double deltaVev,
+            QuarkMassBasis& basis);
+    /** @brief Rephases the quark fields so that the CKM matrix is in the standard parametrization. */
+    static void standardizeQuarkBasis(QuarkMassBasis& basis);
     static void rotateWilsonCoefficients(const RGESolver& solver, const QuarkMassBasis& basis,
             WilsonCoefficients& coefficients);
 
