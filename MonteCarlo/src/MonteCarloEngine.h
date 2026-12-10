@@ -138,8 +138,8 @@ public:
      *  Returns true if the point includes such a parameter. */
     bool applyFlatIntervalCenters(std::vector<double>& point) const;
 
-    /** Warn once about active disjoint priors before an untempered MCMC run. */
-    void warnAboutUntemperedFlatIntervals() const;
+    /** Before an MCMC run, warn once about disjoint priors if bat_MPI cannot step across their gaps. */
+    void warnAboutFlatIntervalGaps() const;
 
     /** Warn before a Minuit run without MCMC: Minuit cannot cross the gaps of disjoint flat priors. */
     void warnAboutMinuitInDisjointPriors() const;
