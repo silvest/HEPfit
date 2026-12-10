@@ -8614,13 +8614,15 @@ namespace {
    M = U diag(m) V^+ with U a permutation (masses in ascending order, as from the SVD) and
    the rows of V^+ the normalized rows of M. Returns false, leaving the outputs unspecified,
    unless every row norm is positive and finite and every normalized overlap between two rows
-   is below the tolerance. */
+   is below a tolerance that decreases with the separation of their norms. */
 bool decomposeOrthogonalRows(const FlavourMatrix& mass, FlavourMatrix& right, FlavourMatrix& left,
                              gslpp::vector<double>& masses)
 {
-    // 8 n epsilon, n = 3: the rows built by RGESolver overlap at the 1e-16 level. A residual
-    // overlap tau moves the rotations by at most about tau m_i m_j / (m_j^2 - m_i^2) and the
-    // masses at O(tau^2).
+    // The rows built by RGESolver overlap at the 1e-16 level. Treating a residual overlap tau as
+    // zero moves the rotations by about tau m_i m_j / |m_j^2 - m_i^2| and the masses at O(tau^2).
+    // The tolerance, 8 n epsilon (n = 3) times min(1, |m_j^2 - m_i^2| / (m_i m_j)), keeps that
+    // below 24 epsilon also for nearly degenerate masses, where rounding of the overlap itself
+    // then exceeds the tolerance and the SVD is used.
     const double tolerance = 24. * std::numeric_limits<double>::epsilon();
     double norm[3];
     for (int i = 0; i < 3; ++i) {
@@ -8636,7 +8638,8 @@ bool decomposeOrthogonalRows(const FlavourMatrix& mass, FlavourMatrix& right, Fl
             gslpp::complex overlap = 0.;
             for (int k = 0; k < 3; ++k)
                 overlap += mass(i, k) * mass(j, k).conjugate();
-            if (!(overlap.abs() <= tolerance * norm[i] * norm[j]))
+            const double separation = std::abs(norm[j] * norm[j] - norm[i] * norm[i]) / (norm[i] * norm[j]);
+            if (!(overlap.abs() <= tolerance * std::min(1., separation) * norm[i] * norm[j]))
                 return false;
         }
 
