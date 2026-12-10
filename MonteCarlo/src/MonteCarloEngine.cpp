@@ -1400,9 +1400,15 @@ std::string MonteCarloEngine::goodFormat(double value, double rms, int rmsPrecis
         int e = (int) floor(log10(rms)) - (rmsPrecision - 1);
         if (round(rms / pow(10., e)) >= pow(10., rmsPrecision)) e++; // e.g. 0.00996 -> 0.010
         double unit = pow(10., e);
+        if (e > 0) { // print the number of units and append the zeros, avoiding floating-point artifacts for large values
+            double units = round(value / unit);
+            if (units == 0.) out << 0;
+            else out << std::fixed << std::setprecision(0) << units << std::string(e, '0');
+            return out.str();
+        }
         double rounded = round(value / unit) * unit;
         if (rounded == 0.) rounded = 0.; // avoid printing -0
-        out << std::fixed << std::setprecision(e < 0 ? -e : 0) << rounded;
+        out << std::fixed << std::setprecision(-e) << rounded;
         return out.str();
     }
     if (significants == 0) { // rms = 0 (e.g. a constant) or not finite: nothing to round to, log10(rms) undefined
