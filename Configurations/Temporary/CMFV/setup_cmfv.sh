@@ -19,6 +19,9 @@
 #                 is sampled (flat, measurement +- 50 sigma) and BBs1 is derived from it; BBs1 is fixed as a
 #                 parameter and its lattice prior is put on the derived value (Observable BBs1); the Jacobian is in
 #                 the model. Same posterior, without the Ftt - f_Bs^2 B_Bs degeneracy in the sampled coordinates.
+#   --range NAME LO:HI  flat prior of the shift NAME (Ftt, CMFV_dX, ...) restricted to [LO, HI], applied last
+#                 (repeatable): one sign region of the free fit per run, e.g.
+#                 --range CMFV_dX -6:-2 --range CMFV_dY -3:-0.95 --range CMFV_dC7 -0.6:0.5
 #   --dE LO:HI    shift of the gluon-penguin function E free with a flat prior on [LO, HI] (CMFV_dE, default 0;
 #                 E0(x_t) ~ 0.26 in the SM); it enters only K -> pi pi
 # then: cd <output dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
@@ -26,12 +29,13 @@ set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
 [ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
-ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0
+ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0; RANGES=()
 while [ $# -gt 0 ]; do
   a=$1
   case $a in
     --epsprime) EPSP=1 ;;
     --dms-param) DMSP=1 ;;
+    --range) [[ $3 =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--range NAME LO:HI"; exit 1; }; RANGES+=("$2 $3"); shift 2 ;;
     --dE) DE=$2; shift; [[ $DE =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--dE LO:HI"; exit 1; } ;;
     --zdom) ZDOM=1 ;;
     --smlike) SMLIKE=1 ;;
@@ -76,6 +80,11 @@ if [ -n "$DE" ]; then
   grep -qE '^ModelParameter\s+CMFV_dE\s' CMFV.conf || sed -i -E '/^ModelParameter\s+CMFV_dC7\s/a ModelParameter  CMFV_dE     0.     0.   0.' CMFV.conf
   setflat CMFV_dE ${DE%%:*} ${DE##*:}
 fi
+for r in "${RANGES[@]}"; do
+  n=${r%% *}; v=${r#* }
+  grep -qE "^ModelParameter\s+$n\s" CMFV.conf || { echo "--range: $n is not a parameter of CMFV.conf"; exit 1; }
+  setflat $n ${v%%:*} ${v##*:}
+done
 if [ $DMSP = 1 ]; then
   [ $SM = 1 ] && { echo "--dms-param needs Ftt free (not with --sm)"; exit 1; }
   read B EB <<< "$(awk '$1=="ModelParameter" && $2=="BBs1" {print $3, $4}' UTfit.conf)"

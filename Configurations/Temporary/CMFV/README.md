@@ -23,7 +23,7 @@ eps'/eps is off by default; with `--epsprime` it enters the likelihood, and the 
 ## Run directories
 
 ```sh
-Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm] [--epsprime] [--dE LO:HI] [--dms-param]
+Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm] [--epsprime] [--dE LO:HI] [--dms-param] [--range NAME LO:HI ...]
 cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 ```
 
@@ -39,6 +39,7 @@ cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 | `--epsprime` | eps'/eps in the likelihood as in the UTfit configuration (16.6 ± 3.3 ×10⁻⁴); the shifts of X, Y, Z enter the K → ππ matching (`CMFVMatching::CMK`). With `--fix-irrelevant` the K → ππ inputs stay free: 111 sampled parameters |
 | `--dE LO:HI` | shift of the gluon-penguin function E (`CMFV_dE`, flat on [LO, HI]; E0(x_t) ≈ 0.26 in the SM); it enters only K → ππ. eps'/eps then constrains mainly dE + 4.86 dZ (±1.26 in dE per sigma), so dE follows dZ: use a range that contains the image of the dZ range, e.g. `--dE -30:30`, so that the prior contains the 3 sigma range of the posterior |
 | `--dms-param` | Delta M_s parametrization (model flag `CMFV_DMsParametrization`): the theory value of Delta M_s (`CMFV_DMsTh`, flat on the measurement ± 50 σ) is sampled instead of the bag parameter `BBs1`, which the model derives from it (Delta M_s is linear in `BBs1` in CMFV; `BBs1` = `CMFV_DMsTh` / Delta M_s(`BBs1` = 1)). `BBs1` is fixed as a parameter, its lattice prior is put on the derived value (`Observable BBs1 ... MCMC weight`), and the Jacobian is added by the model (`getLogPriorCorrection`). The posterior is unchanged; the degeneracy between `Ftt` and f_Bs² B_Bs along the Delta M_s constraint (0.03%) is removed from the sampled coordinates |
+| `--range NAME LO:HI` | restrict the flat prior of the shift NAME (`Ftt`, `CMFV_dX`, ...) to [LO, HI], applied after the other options (repeatable): one sign region of the free fit per run, e.g. `--range CMFV_dX -6:-2 --range CMFV_dY -3:-0.95 --range CMFV_dC7 -0.6:0.5` |
 
 The free fit has separated sign-flipped solutions of X, Y and C7 (C7 together with C9), hence parallel tempering:
 `MonteCarlo_PT.conf` is a starting point (4 ladders x 6 temperatures, pilot length). Check the mixing between
