@@ -1406,7 +1406,7 @@ std::string MonteCarloEngine::goodFormat(double value, double rms, int rmsPrecis
         return out.str();
     }
     if (significants == 0) { // rms = 0 (e.g. a constant) or not finite: nothing to round to, log10(rms) undefined
-        out << value;
+        out << std::setprecision(std::numeric_limits<double>::digits10) << value; // print in full
         return out.str();
     }
     if (value == 0.0) { // log10(0) below would give nan
