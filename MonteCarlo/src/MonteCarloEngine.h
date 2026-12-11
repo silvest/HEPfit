@@ -740,6 +740,14 @@ private:
      */
     std::string goodFormat(double value, double rms, int rmsPrecision = 2);
 
+    /**
+     * @brief A get method to format the rms in the Statistics file.
+     * @param[in] rms the rms value
+     * @param[in] rmsPrecision the number of significant digits of the rms
+     * @return a string containing the formatted rms
+     */
+    std::string formatRMS(double rms, int rmsPrecision = 2);
+
     bool collectObservableWeight(const Observable& observable) const;
     void fillLogLikelihoodPlots(const std::map<std::string, double>& physicalParameters, double logLikelihood);
 
