@@ -25,6 +25,7 @@ def main():
     parser.add_argument('--mpiexec', default='mpirun')
     parser.add_argument('--mpi-flags', default='')
     parser.add_argument('--expect-streaming', action='store_true')
+    parser.add_argument('--expect-chain-reseed', action='store_true')
     args = parser.parse_args()
     flags = [flag for flag in args.mpi_flags.split(';') if flag]
     command = [args.mpiexec, '-n', '3', *flags, str(Path(args.analysis).resolve()),
@@ -125,8 +126,45 @@ HistogramBufferSize 0
         assert not list(work.glob('*pt_*.csv'))
         print('Smooth adaptation with legacy stopping and disabled PT exports passed')
 
+        if args.expect_chain_reseed:
+            # Healthy chains give no reason to reseed (and 12 sweeps allow fewer checks than the
+            # patience); check the wiring, status columns and history for ordinary and PT runs.
+            for pt in (False, True):
+                work = base / f'chain_reseed_pt{pt}'
+                work.mkdir()
+                (work / 'model.conf').write_text(model_config())
+                (work / 'mc.conf').write_text('ChainReseed true\nChainReseedThreshold 3\nChainReseedPatience 2\n'
+                    'ChainReseedMaxPerChain 1\nPreRunPolicy staged\nSettlingSweeps 4\n' +
+                    (pt_options if pt else '') + common)
+                run(command, work)
+                status = rows(work / 'fit_test_warmup_status.csv')[0]
+                assert status['stage'] == 'complete' and status['chain_reseeding'] == '1', status
+                assert status['replica_reseeding'] == '0'
+                history = work / ('fit_test_pt_reseeds.csv' if pt else 'fit_test_reseeds.csv')
+                events = rows(history)
+                assert len(events) == int(status['chain_reseeds']) + int(status['replica_reseeds'])
+                assert all(event['kind'] == 'chain' for event in events)
+                if not pt:
+                    assert not list(work.glob('*pt_*.csv'))
+                print(f'chain reseeding (PT {pt}): status columns and event history passed')
+            work = base / 'chain_reseed_off'
+            work.mkdir()
+            (work / 'model.conf').write_text(model_config())
+            (work / 'mc.conf').write_text('PreRunPolicy staged\nSettlingSweeps 4\n' + common)
+            run(command, work)
+            status = rows(work / 'fit_test_warmup_status.csv')[0]
+            assert status['chain_reseeding'] == '0' and status['chain_reseeds'] == '0'
+            assert not (work / 'fit_test_reseeds.csv').exists()
+            print('chain reseeding is off by default')
+            work = base / 'legacy_smooth_no_transport'
+
         # Runtime errors must abort the MPI worker loop promptly, before sampler collectives.
         for options, message in [
+            ('ChainReseed true', 'ChainReseed requires PreRunPolicy staged'),
+            ('PreRunPolicy staged\nSettlingSweeps 0\nChainReseed true', 'positive SettlingSweeps'),
+            ('PreRunPolicy staged\nChainReseedPatience 2', 'require ChainReseed true'),
+            ('PreRunPolicy staged\nChainReseed true\nChainReseedMaxPerChain 0', 'Invalid ChainReseedMaxPerChain'),
+            ('PreRunPolicy staged\nChainReseed true\nNChains 1', 'NChains >= 2'),
             ('PreRunPolicy staged\nSettlingSweeps -1', 'SettlingSweeps'),
             ('SettlingSweeps 7', 'requires PreRunPolicy staged'),
             ('PreRunPolicy other', 'legacy or staged'),

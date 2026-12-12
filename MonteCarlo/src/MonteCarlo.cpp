@@ -1025,6 +1025,11 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     warmup.ValidateRun(MCEngine.GetNIterationsPreRunMax(), factorizedPreRun,
                        MCEngine.GetProposeMultivariate(), !FileIn.empty(), !preRunData.empty(),
                        RunMinuitOnly || ComputeHessianOnly);
+    warmup.ValidateReseed(MCEngine.GetNChains(), !proposal.load.empty() && !proposal.resumeAdaptation);
+#ifndef HEPFIT_BAT_HAS_CHAIN_RESEEDING
+    if (warmup.chainReseed)
+        throw std::runtime_error("ChainReseed requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
 #ifndef HEPFIT_BAT_HAS_STAGED_WARMUP
     if (warmup.staged)
         throw std::runtime_error("PreRunPolicy staged requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
@@ -1086,11 +1091,22 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
 #endif
         MCEngine.setNChains(MCEngine.GetNChains());
         writechains = true; // Cold samples are required for production diagnostics.
+#ifdef HEPFIT_BAT_HAS_CHAIN_RESEEDING
+        if (warmup.chainReseed)
+            MCEngine.SetPreRunReseedingOutput(OutFile.substr(0, OutFile.size() - 5) + "_pt_reseeds.csv");
+#endif
         std::cout << "Parallel tempering: " << ladders << " ladders, "
                   << pt.temperatures.size() << " temperatures, "
                   << MCEngine.GetNChains() << " total replicas; saving cold chains.\n";
 #endif
     }
+#ifdef HEPFIT_BAT_HAS_CHAIN_RESEEDING
+    // Prerun only: a chain (PT: cold slot) stuck far below the others copies another one.
+    MCEngine.SetPreRunChainReseeding(warmup.chainReseed, warmup.chainReseedThreshold,
+                                     warmup.chainReseedPatience, warmup.chainReseedMaxPerChain);
+    if (warmup.chainReseed && !parallelTempering)
+        MCEngine.SetPreRunReseedingOutput(OutFile.substr(0, OutFile.size() - 5) + "_reseeds.csv");
+#endif
 #ifdef HEPFIT_BAT_HAS_PROPOSAL_CACHE
     // Configure after final chain/temperature/proposal settings, before BAT initializes.
     // BAT validates the full cache against this model and saves at the end of warmup.
