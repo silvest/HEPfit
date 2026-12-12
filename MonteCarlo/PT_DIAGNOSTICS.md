@@ -490,9 +490,12 @@ default 2. With 155 free parameters the default gap is 310. A chain is reseeded
 after `ChainReseedPatience` consecutive flagged checks in which it did not climb
 by more than sqrt(d) per check, so a slowly relaxing chain is left alone. A chain
 is reseeded at most `ChainReseedMaxPerChain` times. Sources rotate among the
-unflagged chains. If most chains are trapped, the median is trapped too and
-nothing is reseeded. The copy includes the state and the joint proposal
-covariance; the chain keeps its scale factors. With PT, the hot slots of a
+unflagged chains. Nothing is reseeded while more than half of the chains are
+flagged: a basin holding most chains is not called a trap, and BAT warns that the
+run may be multimodal (with `NChains 2` the lower chain may still copy the other).
+The copy includes the state and the joint proposal covariance; the chain keeps
+its scale factors. After a reseed the moments of all cold chains and the saved
+R-value history restart, so later R-values compare equal sample counts. With PT, the hot slots of a
 repaired ladder are reseeded at later checks only with `PTReseed true`.
 
 The staged policy with positive settling is required: a copied chain starts
