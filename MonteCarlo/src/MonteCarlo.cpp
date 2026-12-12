@@ -1048,6 +1048,10 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (pt.adaptTemperatures)
         throw std::runtime_error("PTAdaptTemperatures requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
+#ifndef HEPFIT_BAT_HAS_PT_RESEEDING
+    if (pt.reseed)
+        throw std::runtime_error("PTReseed requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
     parallelTempering = pt.enabled;
     ptDiagnostics = pt.diagnostics;
     if (parallelTempering) {
@@ -1069,6 +1073,12 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         MCEngine.SetPTTemperatureAdaptation(pt.adaptTemperatures, pt.adaptInterval, pt.adaptRounds, pt.adaptDamping);
         if (pt.adaptTemperatures)
             MCEngine.SetPTTemperatureAdaptationOutput(OutFile.substr(0, OutFile.size() - 5) + "_pt_temperature_adaptation.csv");
+#endif
+#ifdef HEPFIT_BAT_HAS_PT_RESEEDING
+        // Prerun only: stuck hot replicas copy their colder neighbour (discarded samples).
+        MCEngine.SetPTPreRunReseeding(pt.reseed, pt.reseedThreshold, pt.reseedMinSwaps);
+        if (pt.reseed)
+            MCEngine.SetPTPreRunReseedingOutput(OutFile.substr(0, OutFile.size() - 5) + "_pt_reseeds.csv");
 #endif
 #ifdef HEPFIT_BAT_HAS_PT_STREAMING
         if (ptDiagnostics)
