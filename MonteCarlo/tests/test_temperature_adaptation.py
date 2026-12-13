@@ -14,6 +14,7 @@ p.add_argument('--bat-source', required=True)
 p.add_argument('--mpiexec', required=True)
 p.add_argument('--mpi-flags', default='')
 p.add_argument('--expect-resume', action='store_true')
+p.add_argument('--expect-reseed', action='store_true')
 a = p.parse_args()
 command = [a.mpiexec, '-n', '3', *[f for f in a.mpi_flags.split(';') if f],
            str(Path(a.analysis).resolve()), 'model.conf', 'mc.conf']
@@ -100,7 +101,23 @@ with tempfile.TemporaryDirectory(prefix='hepfit-temperatures-') as directory:
             history = rows(work / 'resumed_pt_temperature_adaptation.csv')
             assert [float(r['temperature']) for r in history if r['sweep'] == '0'] == final_grid
             output_checks(work, 'resumed')
-    for options, message in [
+    if a.expect_reseed:
+        # A healthy EW ladder gives no reason to reseed; check wiring, status and history.
+        (work / 'mc.conf').write_text(tuning + common + 'PTReseed true\nPTReseedThreshold 10\nPTReseedMinSwaps 2\n')
+        run([*command, '--rootfile', 'reseeded'], work)
+        s = rows(work / 'reseeded_warmup_status.csv')[0]
+        assert s['replica_reseeding'] == '1' and s['temperature_updates'] == '2'
+        events = rows(work / 'reseeded_pt_reseeds.csv')
+        assert len(events) == int(s['replica_reseeds'])
+        assert all(0 < int(e['sweep']) < 25 and int(e['slot']) >= 2 for e in events)
+        output_checks(work, 'reseeded')
+        s = rows(work / 'fresh_warmup_status.csv')[0]
+        assert s['replica_reseeding'] == '0' and s['replica_reseeds'] == '0'
+    reseed_failures = [
+        ('PTReseedThreshold 5', 'require PTReseed true'),
+        ('PTReseed true\nPTReseedMinSwaps 0', 'Invalid PTReseedMinSwaps'),
+    ] if a.expect_reseed else []
+    for options, message in reseed_failures + [
         ('PTAdaptTemperatures true', 'PreRunPolicy staged'),
         ('PTAdaptInterval 4', 'require PTAdaptTemperatures'),
         ('PTAdaptTemperatures true\nPreRunPolicy staged\nPTAdaptInterval 1000', 'proposal-check window'),

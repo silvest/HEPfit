@@ -18,6 +18,9 @@ struct HEPfitPTConfig {
     bool adaptTemperatures = false, hasAdaptOptions = false;
     unsigned adaptInterval = 1000, adaptRounds = 4;
     double adaptDamping = 0.5;
+    bool reseed = false, hasReseedOptions = false;
+    double reseedThreshold = 10.;
+    unsigned reseedMinSwaps = 20;
 
     /// Return false for a normal HEPfit option, true for a consumed PT option.
     bool ParseLine(std::string line)
@@ -28,7 +31,8 @@ struct HEPfitPTConfig {
         input >> key;
         if (key != "ParallelTempering" && key != "PTTemperatures" &&
                 key != "PTSwapInterval" && key != "PTDiagnostics" && key != "PTAdaptTemperatures" &&
-                key != "PTAdaptInterval" && key != "PTAdaptRounds" && key != "PTAdaptDamping") return false;
+                key != "PTAdaptInterval" && key != "PTAdaptRounds" && key != "PTAdaptDamping" &&
+                key != "PTReseed" && key != "PTReseedThreshold" && key != "PTReseedMinSwaps") return false;
         if (key == "PTTemperatures") {
             std::getline(input, line);
             for (char& c : line) if (c == ',' || c == ':') c = ' ';
@@ -54,7 +58,15 @@ struct HEPfitPTConfig {
                 if (used != value.size() || !std::isfinite(adaptDamping) || adaptDamping <= 0. || adaptDamping > 1.)
                     throw std::runtime_error("PTAdaptDamping must be in (0,1].");
                 hasAdaptOptions = true;
-            } else if (key == "PTSwapInterval" || key == "PTAdaptInterval" || key == "PTAdaptRounds") {
+            } else if (key == "PTReseedThreshold") {
+                std::size_t used = 0;
+                try { reseedThreshold = std::stod(value, &used); }
+                catch (const std::exception&) { throw std::runtime_error("Invalid PTReseedThreshold."); }
+                if (used != value.size() || !std::isfinite(reseedThreshold) || reseedThreshold <= 0.)
+                    throw std::runtime_error("PTReseedThreshold must be finite and positive.");
+                hasReseedOptions = true;
+            } else if (key == "PTSwapInterval" || key == "PTAdaptInterval" || key == "PTAdaptRounds" ||
+                       key == "PTReseedMinSwaps") {
                 if (value.find_first_not_of("0123456789") != std::string::npos)
                     throw std::runtime_error(key + " must be a positive integer.");
                 unsigned long interval;
@@ -64,12 +76,14 @@ struct HEPfitPTConfig {
                     (key == "PTAdaptInterval" ? std::numeric_limits<int>::max() : std::numeric_limits<unsigned>::max());
                 if (!interval || interval > limit) throw std::runtime_error("Invalid " + key);
                 if (key == "PTSwapInterval") { swapInterval = static_cast<unsigned>(interval); hasSwapInterval = true; }
+                else if (key == "PTReseedMinSwaps") { reseedMinSwaps = static_cast<unsigned>(interval); hasReseedOptions = true; }
                 else { (key == "PTAdaptInterval" ? adaptInterval : adaptRounds) = static_cast<unsigned>(interval); hasAdaptOptions = true; }
             } else {
                 if (value != "true" && value != "false")
                     throw std::runtime_error(key + " must be true or false.");
                 if (key == "ParallelTempering") enabled = value == "true";
                 else if (key == "PTAdaptTemperatures") adaptTemperatures = value == "true";
+                else if (key == "PTReseed") reseed = value == "true";
                 else diagnostics = value == "true";
             }
         }
@@ -82,6 +96,10 @@ struct HEPfitPTConfig {
             throw std::runtime_error("PTAdaptInterval/PTAdaptRounds/PTAdaptDamping require PTAdaptTemperatures true.");
         if (adaptTemperatures && (!enabled || temperatures.size() < 3))
             throw std::runtime_error("PTAdaptTemperatures requires ParallelTempering true and at least three temperatures.");
+        if (hasReseedOptions && !reseed)
+            throw std::runtime_error("PTReseedThreshold/PTReseedMinSwaps require PTReseed true.");
+        if (reseed && !enabled)
+            throw std::runtime_error("PTReseed requires ParallelTempering true.");
         if (!enabled) {
             if (!temperatures.empty() || hasSwapInterval)
                 throw std::runtime_error("PTTemperatures/PTSwapInterval require ParallelTempering true.");
@@ -98,6 +116,9 @@ struct HEPfitPTConfig {
                             unsigned factorized, unsigned check, bool joint) const
     {
         Validate();
+        // Reseeding acts only between adaptive prerun windows; a fixed proposal has none.
+        if (reseed && fixedProposal)
+            throw std::runtime_error("PTReseed acts only during an adaptive prerun; with LoadProposal set ResumeProposalAdaptation true or remove PTReseed.");
         if (!adaptTemperatures) return;
         if (!staged || fixedProposal || !settling)
             throw std::runtime_error("PTAdaptTemperatures requires PreRunPolicy staged, positive SettlingSweeps and an adaptive prerun.");

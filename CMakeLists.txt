@@ -400,6 +400,8 @@ unset(HEPFIT_BAT_HAS_PROPOSAL_CACHE CACHE)
 unset(HEPFIT_BAT_HAS_PROPOSAL_RESUME CACHE)
 unset(HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY CACHE)
 unset(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION CACHE)
+unset(HEPFIT_BAT_HAS_PT_RESEEDING CACHE)
+unset(HEPFIT_BAT_HAS_CHAIN_RESEEDING CACHE)
 if(BAT_INSTALL)
   # The bundled download is legacy BAT even if the current prefix has a PT API.
   set(HEPFIT_BAT_HAS_DISJOINT_FLAT_PRIOR FALSE)
@@ -411,6 +413,8 @@ if(BAT_INSTALL)
   set(HEPFIT_BAT_HAS_PROPOSAL_RESUME FALSE)
   set(HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY FALSE)
   set(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION FALSE)
+  set(HEPFIT_BAT_HAS_PT_RESEEDING FALSE)
+  set(HEPFIT_BAT_HAS_CHAIN_RESEEDING FALSE)
 else()
 check_cxx_source_compiles("#include <BAT/BCDisjointFlatPrior.h>
 int main() { BCDisjointFlatPrior prior({{0., 1.}, {2., 3.}}); }
@@ -459,6 +463,18 @@ int main() {
     auto output = &BCEngineMCMC::SetPTTemperatureAdaptationOutput;
     (void)configure; (void)output;
 }" HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION)
+check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+int main() {
+    auto configure = &BCEngineMCMC::SetPTPreRunReseeding;
+    auto output = &BCEngineMCMC::SetPTPreRunReseedingOutput;
+    (void)configure; (void)output;
+}" HEPFIT_BAT_HAS_PT_RESEEDING)
+check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+int main() {
+    auto configure = &BCEngineMCMC::SetPreRunChainReseeding;
+    auto output = &BCEngineMCMC::SetPreRunReseedingOutput;
+    (void)configure; (void)output;
+}" HEPFIT_BAT_HAS_CHAIN_RESEEDING)
 endif()
 set(CMAKE_REQUIRED_FLAGS "${_pt_saved_flags}")
 set(CMAKE_REQUIRED_INCLUDES "${_pt_saved_includes}")
@@ -476,6 +492,7 @@ message(STATUS "BAT staged warmup: ${HEPFIT_BAT_HAS_STAGED_WARMUP}; smooth adapt
 message(STATUS "BAT proposal cache: ${HEPFIT_BAT_HAS_PROPOSAL_CACHE}; resume adaptation: ${HEPFIT_BAT_HAS_PROPOSAL_RESUME}")
 message(STATUS "BAT supports resuming R-value history: ${HEPFIT_BAT_HAS_RESUME_RVALUE_HISTORY}")
 message(STATUS "BAT PT temperature adaptation: ${HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION}")
+message(STATUS "BAT PT prerun replica reseeding: ${HEPFIT_BAT_HAS_PT_RESEEDING}; chain reseeding: ${HEPFIT_BAT_HAS_CHAIN_RESEEDING}")
 
 unset(IBAT CACHE)
 unset(LBAT CACHE)
@@ -875,10 +892,15 @@ if(HEPFIT_BUILD_PT_TESTS)
       ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
   endif()
   if(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION AND MPIBAT AND HEPFIT_DIAGNOSTICS_PYTHON AND HEPFIT_BAT_SOURCE_DIR)
+    set(_pt_reseed_test_option "")
+    if(HEPFIT_BAT_HAS_PT_RESEEDING)
+      set(_pt_reseed_test_option --expect-reseed)
+    endif()
     add_test(NAME HEPfit_temperature_adaptation COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
       ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_temperature_adaptation.py
       --analysis $<TARGET_FILE:analysis> --bat-source ${HEPFIT_BAT_SOURCE_DIR}
-      --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_proposal_resume_test_option})
+      --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_proposal_resume_test_option}
+      ${_pt_reseed_test_option})
     set_tests_properties(HEPfit_temperature_adaptation PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE
       ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
   endif()
@@ -894,10 +916,15 @@ if(HEPFIT_BUILD_PT_TESTS)
     set_tests_properties(HEPfit_PT_integration PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE
       ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
     if(HEPFIT_BAT_HAS_STAGED_WARMUP AND HEPFIT_BAT_HAS_SMOOTH_ADAPTATION)
+      set(_chain_reseed_test_option "")
+      if(HEPFIT_BAT_HAS_CHAIN_RESEEDING)
+        set(_chain_reseed_test_option --expect-chain-reseed)
+      endif()
       add_test(NAME HEPfit_warmup_integration COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
         ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_warmup_integration.py
         --analysis $<TARGET_FILE:analysis> --bat-source ${HEPFIT_BAT_SOURCE_DIR}
-        --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_pt_streaming_test_option})
+        --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}" ${_pt_streaming_test_option}
+        ${_chain_reseed_test_option})
       set_tests_properties(HEPfit_warmup_integration PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE
         ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
       if(HEPFIT_BAT_HAS_PROPOSAL_CACHE)

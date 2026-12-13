@@ -66,5 +66,29 @@ int main()
         catch (const std::runtime_error&) { failed=true; }
         check(failed);
     }
+    // Prerun replica reseeding: off by default, PT only, adaptive prerun only.
+    HEPfitPTConfig plain;
+    check(!plain.reseed && plain.reseedThreshold == 10. && plain.reseedMinSwaps == 20);
+    HEPfitPTConfig reseed;
+    for (auto line : {"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true",
+                      "PTReseedThreshold 2.5 # c*T*sqrt(d)", "PTReseedMinSwaps 7"})
+        check(reseed.ParseLine(line));
+    reseed.Validate();
+    check(reseed.reseed && reseed.reseedThreshold == 2.5 && reseed.reseedMinSwaps == 7);
+    reseed.ValidateAdaptation(false, false, 0, 200, 150, 20, true); // legacy prerun is adaptive too
+    bool fixed = false;
+    try { reseed.ValidateAdaptation(true, true, 5, 200, 150, 20, true); } catch (const std::runtime_error&) { fixed = true; }
+    check(fixed);
+    reject({"PTReseed true"});
+    reject({"PTReseed yes"});
+    reject({"PTReseedThreshold 5"});
+    reject({"PTReseedMinSwaps 5"});
+    reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed false", "PTReseedThreshold 5"});
+    reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedThreshold 0"});
+    reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedThreshold -1"});
+    reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedThreshold inf"});
+    reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedThreshold 3x"});
+    reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedMinSwaps 0"});
+    reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedMinSwaps 2.5"});
     std::cout << "PT configuration validation passed\n";
 }

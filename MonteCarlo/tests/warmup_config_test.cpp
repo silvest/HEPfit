@@ -26,6 +26,9 @@ int main()
     defaults.Validate();
     check(!defaults.Enabled() && !defaults.staged && !defaults.smooth);
     check(defaults.settlingSweeps == 1000);
+    check(!defaults.chainReseed && defaults.chainReseedThreshold == 2. &&
+          defaults.chainReseedPatience == 3 && defaults.chainReseedMaxPerChain == 1);
+    defaults.ValidateReseed(1, true); // disabled: nothing to check
     check(!defaults.ParseLine("PrerunMaxIter 12"));
     HEPfitWarmupConfig config;
     check(config.ParseLine(" SettlingSweeps 7 # discard"));
@@ -42,6 +45,31 @@ int main()
     independent.ParseLine("SmoothAdaptation true");
     independent.ValidateRun(12, 3, true, false, false, false);
     check(!independent.staged && independent.smooth);
+    HEPfitWarmupConfig reseed;
+    check(reseed.ParseLine("ChainReseedThreshold 3.5 # after the switch is fine"));
+    check(reseed.ParseLine("ChainReseedPatience 4"));
+    check(reseed.ParseLine("ChainReseedMaxPerChain 2\r"));
+    check(reseed.ParseLine("ChainReseed true"));
+    check(reseed.ParseLine("PreRunPolicy staged"));
+    reseed.ValidateRun(12, 3, true, false, false, false);
+    reseed.ValidateReseed(2, false);
+    check(reseed.chainReseed && reseed.chainReseedThreshold == 3.5 &&
+          reseed.chainReseedPatience == 4 && reseed.chainReseedMaxPerChain == 2);
+    bool single = false, fixed = false;
+    try { reseed.ValidateReseed(1, false); } catch (const std::runtime_error&) { single = true; }
+    try { reseed.ValidateReseed(4, true); } catch (const std::runtime_error&) { fixed = true; }
+    check(single && fixed);
+    reject({"ChainReseed true"});
+    reject({"ChainReseed yes", "PreRunPolicy staged"});
+    reject({"ChainReseed", "PreRunPolicy staged"});
+    reject({"ChainReseed true", "PreRunPolicy staged", "SettlingSweeps 0"});
+    reject({"ChainReseedThreshold 2", "PreRunPolicy staged"});
+    reject({"ChainReseed false", "ChainReseedPatience 2", "PreRunPolicy staged"});
+    for (auto bad : {"ChainReseedThreshold 0", "ChainReseedThreshold -1", "ChainReseedThreshold nan",
+                     "ChainReseedThreshold inf", "ChainReseedThreshold 2x", "ChainReseedPatience 0",
+                     "ChainReseedPatience -1", "ChainReseedPatience 1.5", "ChainReseedMaxPerChain 0",
+                     "ChainReseedMaxPerChain 2147483648", "ChainReseedPatience 2 3"})
+        reject({"ChainReseed true", "PreRunPolicy staged", bad});
     reject({"PreRunPolicy unknown"});
     reject({"PreRunPolicy"});
     reject({"PreRunPolicy staged junk"});

@@ -41,6 +41,9 @@ Start with `Analysis/MonteCarlo_PT.conf`. The new options are:
 | `PTTemperatures 1:2:4:8:16:32` | Strictly increasing finite temperatures starting at 1; at least two. Commas or whitespace also work. |
 | `PTSwapInterval 10` | Attempt exchanges every 10 sampler sweeps; positive integer, default 10. |
 | `PTDiagnostics true` | Export production swap and replica round-trip CSV files; default true. |
+| `PTReseed true` | Prerun only: reseed hot replicas cut off from the cold end (see below); default false. |
+| `PTReseedThreshold 10` | Reseed slot k when logL(k-1) - logL(k) > threshold * T_k * sqrt(free parameters); finite, positive. |
+| `PTReseedMinSwaps 20` | Rejected exchanges with slot k-1 needed before judging slot k; positive integer. |
 
 With PT, `NChains` is the number of independent ladders and must be at least two.
 For example, four ladders with six temperatures have 24 replicas and four cold
@@ -94,6 +97,10 @@ produces an error before sampling.
 | `SettlingSweeps 1000` | Number of discarded fixed-proposal sweeps, default 1000; specifying it requires `PreRunPolicy staged`. Zero is allowed. |
 | `SmoothAdaptation false` | Default: existing proposal scale updates. |
 | `SmoothAdaptation true` | Second patch: bounded, diminishing log-scale updates during adaptation, independently of the stopping policy. |
+| `ChainReseed true` | Prerun only: a chain (with PT, a ladder's cold slot) stuck far below the others copies another one (see "Optional prerun reseeding of whole chains"); default false. Requires `PreRunPolicy staged`, positive `SettlingSweeps` and `NChains >= 2`. |
+| `ChainReseedThreshold 2` | Flag a chain when the median log likelihood of the other chains exceeds its own by more than threshold * d (free parameters); finite, positive. |
+| `ChainReseedPatience 3` | Consecutive flagged checks, without the chain climbing by more than sqrt(d) per check, before it is reseeded; positive integer. |
+| `ChainReseedMaxPerChain 1` | Maximum reseeds of one chain; positive integer. Later traps of that chain only produce a warning. |
 
 The staged policy ignores the legacy minimum-prerun and early-stop gates.
 Acceptance estimates and legacy R values remain available as tuning information.
@@ -372,7 +379,9 @@ PT runs, plus single-process PT, zero settling, smooth adaptation with legacy
 stopping, and status output with PT exports disabled. It checks exact sweep budgets,
 production-only ROOT entries and histogram counts, synchronized likelihoods and
 replica metadata, independent phase exports, status ingestion by the analyzer,
-and termination of MPI workers on invalid warmup options. Configuration tests
+termination of MPI workers on invalid warmup options, and, when BAT supports it,
+the `ChainReseed` wiring for ordinary and PT runs (status columns, event
+history, default off). Configuration tests
 also run independently of the BAT feature set. Generic kernel-freezing, update
 mathematics and posterior-moment regression tests remain in `bat_MPI`.
 
@@ -410,6 +419,95 @@ marks unfinished phases, and ignores uncommitted trailing output. It does not ch
 cold posterior R-hat/ESS. Run the ordinary ROOT analysis for those checks. Details of
 all files and diagnostic interpretation are in `bat_MPI/diagnostics/README.txt`.
 
+
+## Optional prerun reseeding of stuck replicas
+
+In high-dimensional fits started from one point (e.g. `MCMCInitialPosition Center`),
+hot replicas can relax into a poor local basin while the cold ones reach the
+posterior bulk. They keep accepting local moves, but no exchange across the gap
+is ever accepted: the ladder is cut and production has no round trips. Lowering
+the hottest temperature does not help when the trap exists at every temperature
+above some threshold. Rebuild HEPfit against a `bat_MPI` that reports
+`BAT PT prerun replica reseeding: 1` and add:
+
+```text
+PTReseed true
+PTReseedThreshold 10
+PTReseedMinSwaps 20
+```
+
+At the end of every adaptive prerun check window (`NIterationsUpdateMax`
+sweeps, including each `PTAdaptInterval` checkpoint, but not the last window),
+each ladder is walked up from T=1. Slot k copies slot k-1 when at least
+`PTReseedMinSwaps` exchanges between them since the pair was last judged were
+all rejected and the cold-side log likelihood exceeds slot k's by more than
+`PTReseedThreshold * T_k * sqrt(d)`, d the number of free parameters. Slots
+above a reseeded one are then judged by that gap alone, so one check repairs a
+whole trapped tail. The copy includes the state and the joint proposal
+covariance scaled by T_k/T_{k-1}; slot k keeps its scale factors. Cold slots
+are never changed. Reseeding is never done during settling or production. All
+prerun samples are discarded, so it changes only the production starting point
+and proposal, not detailed balance.
+
+It works with the legacy or staged prerun, with or without
+`PTAdaptTemperatures`, and with `ResumeProposalAdaptation true`. It is
+rejected with a fixed `LoadProposal`, which has no adaptive prerun.
+`<root-prefix>_pt_reseeds.csv` lists each event (sweep, ladder, slot,
+temperatures, replica, log likelihood before/after, gap, limit, swap counts,
+cascade flag). The warmup status adds `replica_reseeding`, `replica_reseeds`
+and `last_replica_reseed`. If the same hot slot is reseeded at every check,
+the trap is favoured by the tempered target at that temperature, and reseeding
+cannot remove it.
+
+Replica identities now follow configurations across prerun, warmup and
+production. Older `bat_MPI` versions relabelled them at each phase start, so
+`*_pt_states.csv` showed spurious temperature jumps at the phase boundaries.
+
+## Optional prerun reseeding of whole chains (ordinary MCMC and PT)
+
+An ordinary multi-chain fit can leave one chain in a poor basin far below the
+others, and with PT a whole ladder, cold slot included, can be trapped; `PTReseed`
+never changes cold slots. Rebuild HEPfit against a `bat_MPI` that reports
+`chain reseeding: 1` and add:
+
+```text
+PreRunPolicy staged
+SettlingSweeps 2000
+ChainReseed true
+ChainReseedThreshold 2
+ChainReseedPatience 3
+ChainReseedMaxPerChain 1
+```
+
+The chains compared are all chains without PT and the T=1 slots of the
+independent ladders with PT. Every `NIterationsUpdateMax` sweeps of the
+adaptive prerun, chain c is flagged when the median log likelihood of the other
+chains exceeds its own by more than `ChainReseedThreshold * d`. With no exchange
+to show that the chain is cut off, this gate scales with d, not sqrt(d): a lower
+mode can carry comparable posterior mass only if it is wider, and a gap of
+threshold*d requires every width to be larger by exp(threshold), 7.4 for the
+default 2. With 155 free parameters the default gap is 310. A chain is reseeded
+after `ChainReseedPatience` consecutive flagged checks in which it did not climb
+by more than sqrt(d) per check, so a slowly relaxing chain is left alone. A chain
+is reseeded at most `ChainReseedMaxPerChain` times. Sources rotate among the
+unflagged chains. Nothing is reseeded while more than half of the chains are
+flagged: a basin holding most chains is not called a trap, and BAT warns that the
+run may be multimodal (with `NChains 2` the lower chain may still copy the other).
+The copy includes the state and the joint proposal covariance; the chain keeps
+its scale factors. After a reseed the moments of all cold chains and the saved
+R-value history restart, so later R-values compare equal sample counts. With PT, the hot slots of a
+repaired ladder are reseeded at later checks only with `PTReseed true`.
+
+The staged policy with positive settling is required: a copied chain starts
+correlated with its source, so legacy R-value stopping would be optimistic, and
+settling gives the copies time to decorrelate before production. Prerun samples
+are discarded, so production detailed balance is unaffected, but between-chain
+diagnostics of a run with reseeds should be read with that correlation in mind.
+The events go to `<root-prefix>_reseeds.csv` (with PT, `<root-prefix>_pt_reseeds.csv`,
+shared with `PTReseed`; rows have `kind` chain or ladder and also give the
+number of consecutive flagged checks). The warmup status adds `chain_reseeding`,
+`chain_reseeds` and `last_chain_reseed`. `ChainReseed` is rejected with a fixed
+`LoadProposal`, which has no adaptive prerun.
 
 ## Optional temperature-ladder optimization
 
