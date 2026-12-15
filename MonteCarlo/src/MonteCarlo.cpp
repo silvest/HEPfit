@@ -18,6 +18,7 @@
 #ifdef _MPI
 #include <mpi.h>
 #endif
+#include <cstdio>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -52,6 +53,16 @@ template<class Engine>
 unsigned int getFactorizedPreRun(const Engine&, long)
 {
     return 0;
+}
+
+/// Interval-jump statistics of the run writing `outFile` (".root"), with or without PT.
+/// One suffix for both modes keeps the name a function of the ROOT prefix alone, so job
+/// tags cannot collide (an ordinary run tagged "_pt" and an untagged PT run). It is also
+/// the file BAT clears by itself, at MCMC initialization, for a PT run with diagnostics
+/// and jumps off: prefix + "_" + "pt_interval_jumps.csv".
+std::string intervalJumpStatisticsFile(const std::string& outFile)
+{
+    return outFile.substr(0, outFile.size() - 5) + "_pt_interval_jumps.csv";
 }
 
 }
@@ -508,7 +519,11 @@ void MonteCarlo::Run(const int rank) {
   
             MCEngine.CreateHistogramMaps();
             
-            /* Open root file for storing data. */
+            /* Open root file for storing data. The configuration is validated and the
+               MCMC run starts here: drop the jump statistics left by an earlier run with
+               this ROOT prefix (a run with jumps rewrites them at its first checkpoint
+               and at the end of every phase). Nothing is removed if validation fails. */
+            std::remove(intervalJumpStatisticsFile(OutFile).c_str());
             if (writechains) {
                 MCEngine.WriteMarkovChain(OutFile, "RECREATE", true, false); /*Run: true, PreRun: false*/
                 MCEngine.AddChains();
@@ -1057,6 +1072,14 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (pt.reseed)
         throw std::runtime_error("PTReseed requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
+#ifndef HEPFIT_BAT_HAS_INTERVAL_JUMPS
+    if (pt.intervalJump)
+        throw std::runtime_error("IntervalJump requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
+    // Both modes return before sampling, so a jump request would be silently ignored.
+    // (--loadRun and ReadPreRunData still run a main run, which makes jumps.)
+    if (pt.intervalJump && (RunMinuitOnly || ComputeHessianOnly))
+        throw std::runtime_error("IntervalJump cannot be combined with RunMinuitOnly or ComputeHessianOnly: neither mode samples.");
     parallelTempering = pt.enabled;
     ptDiagnostics = pt.diagnostics;
     if (parallelTempering) {
@@ -1106,6 +1129,18 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
                                      warmup.chainReseedPatience, warmup.chainReseedMaxPerChain);
     if (warmup.chainReseed && !parallelTempering)
         MCEngine.SetPreRunReseedingOutput(OutFile.substr(0, OutFile.size() - 5) + "_reseeds.csv");
+#endif
+#ifdef HEPFIT_BAT_HAS_INTERVAL_JUMPS
+    // Every sweep and replica, all phases: optional Metropolis jumps between equal-width
+    // flat_intervals (sign flips), with or without PT. BAT rejects unsupported layouts here.
+    try {
+        MCEngine.SetIntervalJumps(pt.intervalJump, pt.intervalJumpProbability, pt.intervalJumpMaxBlock,
+            pt.intervalJumpTranslate ? BCEngineMCMC::kIntervalJumpTranslate : BCEngineMCMC::kIntervalJumpMirror);
+    } catch (const std::invalid_argument& e) {
+        throw std::runtime_error(std::string("IntervalJump: ") + e.what());
+    }
+    if (pt.intervalJump)
+        MCEngine.SetIntervalJumpOutput(intervalJumpStatisticsFile(OutFile));
 #endif
 #ifdef HEPFIT_BAT_HAS_PROPOSAL_CACHE
     // Configure after final chain/temperature/proposal settings, before BAT initializes.

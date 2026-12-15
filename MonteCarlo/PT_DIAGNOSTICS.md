@@ -44,6 +44,10 @@ Start with `Analysis/MonteCarlo_PT.conf`. The new options are:
 | `PTReseed true` | Prerun only: reseed hot replicas cut off from the cold end (see below); default false. |
 | `PTReseedThreshold 10` | Reseed slot k when logL(k-1) - logL(k) > threshold * T_k * sqrt(free parameters); finite, positive. |
 | `PTReseedMinSwaps 20` | Rejected exchanges with slot k-1 needed before judging slot k; positive integer. |
+| `IntervalJump true` | Jumps between equal-width `flat_intervals` (sign flips), every phase and replica; also without PT (see below); default false. |
+| `IntervalJumpProbability 0.1` | Jump attempts per sweep and replica, in (0,1). |
+| `IntervalJumpMaxBlock 1` | A jump moves 1..n eligible parameters at once (size drawn uniformly); positive integer. |
+| `IntervalJumpMap mirror` | `mirror` (c -> -c for +-[a,b]) or `translate` (same position within the interval). |
 
 With PT, `NChains` is the number of independent ladders and must be at least two.
 For example, four ladders with six temperatures have 24 replicas and four cold
@@ -373,6 +377,11 @@ replica identities and likelihoods, transport exports, offline parameter and
 observable analysis, and termination on invalid PT configuration. Configure
 `MPIEXEC_PREFLAGS` when your MPI installation needs launcher-specific flags.
 
+`HEPfit_disjoint_prior` samples `flat_intervals` parameters; with a BAT that
+has interval jumps it also runs `IntervalJump true` with and without PT, checks
+the statistics CSV and that both intervals are visited, and that unequal widths
+and stray `IntervalJump*` options are rejected at configuration.
+
 With both new BAT APIs present, a second MPI integration test covers staged
 warmup with legacy/smooth scales and coordinate/joint proposals, for ordinary and
 PT runs, plus single-process PT, zero settling, smooth adaptation with legacy
@@ -508,6 +517,77 @@ shared with `PTReseed`; rows have `kind` chain or ladder and also give the
 number of consecutive flagged checks). The warmup status adds `chain_reseeding`,
 `chain_reseeds` and `last_chain_reseed`. `ChainReseed` is rejected with a fixed
 `LoadProposal`, which has no adaptive prerun.
+
+## Optional interval jumps (sign flips) for `flat_intervals` priors
+
+Local moves of a `flat_intervals` parameter step in the gap-free coordinate, so
+they cross from one interval to another only through the joint of the two
+(|c| at its lower bound for a sign-gap prior `-1.5 -0.5 0.5 1.5`). When the
+likelihood is small there, chains keep their sign sectors at every temperature,
+since tempering flattens only the likelihood: independent PT ladders then end
+in different sectors and R-hat stays large. Rebuild HEPfit against a `bat_MPI`
+that reports `BAT interval jumps for disjoint flat priors: 1` and add:
+
+```text
+IntervalJump true
+IntervalJumpProbability 0.1
+IntervalJumpMaxBlock 1
+IntervalJumpMap mirror
+```
+
+Once per sweep, after its local moves and before replica exchange, every
+replica (every ladder and temperature; prerun, settling and production)
+attempts a jump with probability `IntervalJumpProbability`, in (0,1): at 1 a
+symmetric two-sector target would flip sign deterministically every sweep, and
+an even `NLag` would keep a single sign. A jump draws a block
+size m uniformly in 1..`IntervalJumpMaxBlock`, m eligible parameters uniformly,
+and for each a target interval uniformly among its other intervals within the
+parameter limits; all move at once, interval k = [a_k,b_k] to j = [a_j,b_j] by
+
+- `mirror`: x -> a_j + (w - (x - a_k)), i.e. c -> -c for [-b,-a] U [a,b];
+- `translate`: x -> a_j + (x - a_k),
+
+with w the common width. Widths may differ by a relative 1e-9 (rounding in the
+`flat_intervals` values): both directions then use the smallest width, and a
+point beyond it is not moved, so a jump and its reverse are exact inverses.
+
+The jump is accepted with min(1, exp[(logL' - logL)/T + log prior' - log prior])
+at the replica's temperature T. A parameter is eligible when two or more of its
+intervals overlap its limits, and those must all have the same width: then the
+proposal is symmetric and plain Metropolis acceptance satisfies detailed
+balance. Unequal widths would need a Jacobian factor and stop the run when it is
+configured (`IntervalJump: Interval jumps need intervals of equal width ...`);
+so does a model without eligible parameters. The other keys require
+`IntervalJump true`. The move works with or without `ParallelTempering`, with
+any warmup policy and with saved or loaded proposals. `RunMinuitOnly` and
+`ComputeHessianOnly` reject it, since they never sample; `--loadRun` and
+`ReadPreRunData` accept it, since the main run that follows makes jumps.
+
+`mirror` keeps |c| and is the natural sign flip when the likelihood depends on
+|c| at leading order. A single flip is accepted only if the rest of the state
+is compatible with the new sign; if signs are correlated, allow small blocks
+(`IntervalJumpMaxBlock 2` or `3`), at the price of lower acceptance for
+uncorrelated parameters. Each jump costs one likelihood evaluation, so
+`IntervalJumpProbability 0.1` adds about 0.1 evaluations per sweep and replica
+(a joint sweep costs one, a coordinate sweep one per free parameter).
+
+Acceptance counts per parameter go to `<root-prefix>_pt_interval_jumps.csv`,
+with or without PT (one name per ROOT prefix, so that an ordinary run tagged
+`_pt` and an untagged PT run cannot share a file), rewritten every 1000 sweeps
+and at the end of each phase, one row per phase, temperature slot (summed over
+ladders) and eligible parameter: `phase, sweeps, parameter_index, parameter,
+temperature_index, temperature, attempts, accepted, acceptance_rate,
+invalid_proposals, nonfinite_evaluations, block_attempts, block_accepted`.
+A parameter counts an attempt for every jump that includes it; `block_*` count
+jumps of more than one parameter. A parameter whose cold acceptance stays near
+zero while its hot acceptance is large has sectors with very different weights,
+or a sign correlated with others (try blocks). Region changes made by jumps
+count as `local` in `*_pt_region_transitions.csv`. An MCMC run deletes the jump
+CSV of its ROOT prefix when it creates its ROOT file, after the configuration
+has been validated: a rerun with the same `--job_tag` and jumps off never leaves
+an earlier run's statistics next to the new ROOT file, and a rerun rejected by
+the configuration leaves the previous fit untouched. (BAT clears the same file
+by itself for a PT run with diagnostics and jumps off.)
 
 ## Optional temperature-ladder optimization
 

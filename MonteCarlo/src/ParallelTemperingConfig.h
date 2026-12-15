@@ -9,6 +9,22 @@
 #include <vector>
 
 /// Order-independent PT options, shared by the runtime parser and regression tests.
+///
+/// Interval jumps (sign flips) for parameters with `flat_intervals` priors are parsed
+/// here too, although they also work without parallel tempering:
+///   IntervalJump true|false         enable BAT's interval-jump Metropolis move (default false)
+///   IntervalJumpProbability <p>     jump attempts per sweep and replica, in (0,1) (default 0.1);
+///                                   1 is excluded, as in BAT: deterministic flips can alias with NLag
+///   IntervalJumpMaxBlock <n>        parameters moved together: 1..n, drawn uniformly (default 1)
+///   IntervalJumpMap mirror|translate  x -> a_j + (b_k - x), i.e. c -> -c for +-[a,b] (default),
+///                                   or x -> a_j + (x - a_k)
+/// Every replica, at every temperature and in every phase (prerun, settling, production),
+/// attempts a jump with the given probability after its local moves: a uniform block of
+/// eligible parameters, each moved to the corresponding point of another of its intervals
+/// (drawn uniformly), accepted with the Metropolis ratio at the replica's temperature.
+/// Eligible parameters have two or more intervals within their limits, all of equal width,
+/// so the proposal is symmetric; unequal widths are rejected when the run is configured.
+/// The other keys require IntervalJump true.
 struct HEPfitPTConfig {
     bool enabled = false;
     bool diagnostics = true;
@@ -21,6 +37,9 @@ struct HEPfitPTConfig {
     bool reseed = false, hasReseedOptions = false;
     double reseedThreshold = 10.;
     unsigned reseedMinSwaps = 20;
+    bool intervalJump = false, hasIntervalJumpOptions = false, intervalJumpTranslate = false;
+    double intervalJumpProbability = 0.1;
+    unsigned intervalJumpMaxBlock = 1;
 
     /// Return false for a normal HEPfit option, true for a consumed PT option.
     bool ParseLine(std::string line)
@@ -32,7 +51,9 @@ struct HEPfitPTConfig {
         if (key != "ParallelTempering" && key != "PTTemperatures" &&
                 key != "PTSwapInterval" && key != "PTDiagnostics" && key != "PTAdaptTemperatures" &&
                 key != "PTAdaptInterval" && key != "PTAdaptRounds" && key != "PTAdaptDamping" &&
-                key != "PTReseed" && key != "PTReseedThreshold" && key != "PTReseedMinSwaps") return false;
+                key != "PTReseed" && key != "PTReseedThreshold" && key != "PTReseedMinSwaps" &&
+                key != "IntervalJump" && key != "IntervalJumpProbability" && key != "IntervalJumpMaxBlock" &&
+                key != "IntervalJumpMap") return false;
         if (key == "PTTemperatures") {
             std::getline(input, line);
             for (char& c : line) if (c == ',' || c == ':') c = ' ';
@@ -65,8 +86,21 @@ struct HEPfitPTConfig {
                 if (used != value.size() || !std::isfinite(reseedThreshold) || reseedThreshold <= 0.)
                     throw std::runtime_error("PTReseedThreshold must be finite and positive.");
                 hasReseedOptions = true;
+            } else if (key == "IntervalJumpProbability") {
+                std::size_t used = 0;
+                try { intervalJumpProbability = std::stod(value, &used); }
+                catch (const std::exception&) { throw std::runtime_error("Invalid IntervalJumpProbability."); }
+                if (used != value.size() || !std::isfinite(intervalJumpProbability) ||
+                        intervalJumpProbability <= 0. || intervalJumpProbability >= 1.)
+                    throw std::runtime_error("IntervalJumpProbability must be in (0,1).");
+                hasIntervalJumpOptions = true;
+            } else if (key == "IntervalJumpMap") {
+                if (value != "mirror" && value != "translate")
+                    throw std::runtime_error("IntervalJumpMap must be mirror or translate.");
+                intervalJumpTranslate = value == "translate";
+                hasIntervalJumpOptions = true;
             } else if (key == "PTSwapInterval" || key == "PTAdaptInterval" || key == "PTAdaptRounds" ||
-                       key == "PTReseedMinSwaps") {
+                       key == "PTReseedMinSwaps" || key == "IntervalJumpMaxBlock") {
                 if (value.find_first_not_of("0123456789") != std::string::npos)
                     throw std::runtime_error(key + " must be a positive integer.");
                 unsigned long interval;
@@ -77,6 +111,7 @@ struct HEPfitPTConfig {
                 if (!interval || interval > limit) throw std::runtime_error("Invalid " + key);
                 if (key == "PTSwapInterval") { swapInterval = static_cast<unsigned>(interval); hasSwapInterval = true; }
                 else if (key == "PTReseedMinSwaps") { reseedMinSwaps = static_cast<unsigned>(interval); hasReseedOptions = true; }
+                else if (key == "IntervalJumpMaxBlock") { intervalJumpMaxBlock = static_cast<unsigned>(interval); hasIntervalJumpOptions = true; }
                 else { (key == "PTAdaptInterval" ? adaptInterval : adaptRounds) = static_cast<unsigned>(interval); hasAdaptOptions = true; }
             } else {
                 if (value != "true" && value != "false")
@@ -84,6 +119,7 @@ struct HEPfitPTConfig {
                 if (key == "ParallelTempering") enabled = value == "true";
                 else if (key == "PTAdaptTemperatures") adaptTemperatures = value == "true";
                 else if (key == "PTReseed") reseed = value == "true";
+                else if (key == "IntervalJump") intervalJump = value == "true";
                 else diagnostics = value == "true";
             }
         }
@@ -100,6 +136,8 @@ struct HEPfitPTConfig {
             throw std::runtime_error("PTReseedThreshold/PTReseedMinSwaps require PTReseed true.");
         if (reseed && !enabled)
             throw std::runtime_error("PTReseed requires ParallelTempering true.");
+        if (hasIntervalJumpOptions && !intervalJump)
+            throw std::runtime_error("IntervalJumpProbability/IntervalJumpMaxBlock/IntervalJumpMap require IntervalJump true.");
         if (!enabled) {
             if (!temperatures.empty() || hasSwapInterval)
                 throw std::runtime_error("PTTemperatures/PTSwapInterval require ParallelTempering true.");
