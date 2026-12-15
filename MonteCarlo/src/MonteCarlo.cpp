@@ -55,6 +55,16 @@ unsigned int getFactorizedPreRun(const Engine&, long)
     return 0;
 }
 
+/// Interval-jump statistics of the run writing `outFile` (".root"), with or without PT.
+/// One suffix for both modes keeps the name a function of the ROOT prefix alone, so job
+/// tags cannot collide (an ordinary run tagged "_pt" and an untagged PT run). It is also
+/// the file BAT clears by itself, at MCMC initialization, for a PT run with diagnostics
+/// and jumps off: prefix + "_" + "pt_interval_jumps.csv".
+std::string intervalJumpStatisticsFile(const std::string& outFile)
+{
+    return outFile.substr(0, outFile.size() - 5) + "_pt_interval_jumps.csv";
+}
+
 }
 
 MonteCarlo::MonteCarlo(
@@ -509,7 +519,11 @@ void MonteCarlo::Run(const int rank) {
   
             MCEngine.CreateHistogramMaps();
             
-            /* Open root file for storing data. */
+            /* Open root file for storing data. The configuration is validated and the
+               MCMC run starts here: drop the jump statistics left by an earlier run with
+               this ROOT prefix (a run with jumps rewrites them at its first checkpoint
+               and at the end of every phase). Nothing is removed if validation fails. */
+            std::remove(intervalJumpStatisticsFile(OutFile).c_str());
             if (writechains) {
                 MCEngine.WriteMarkovChain(OutFile, "RECREATE", true, false); /*Run: true, PreRun: false*/
                 MCEngine.AddChains();
@@ -1126,18 +1140,8 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         throw std::runtime_error(std::string("IntervalJump: ") + e.what());
     }
     if (pt.intervalJump)
-        MCEngine.SetIntervalJumpOutput(OutFile.substr(0, OutFile.size() - 5) +
-                                       (parallelTempering ? "_pt_interval_jumps.csv" : "_interval_jumps.csv"));
+        MCEngine.SetIntervalJumpOutput(intervalJumpStatisticsFile(OutFile));
 #endif
-    // An MCMC run must not leave an earlier run's jump statistics next to its new ROOT
-    // file: BAT clears them only with PT diagnostics, and only when jumps are off. Remove
-    // both names; a run with jumps rewrites its own at the first checkpoint and at the end
-    // of every phase.
-    if (!RunMinuitOnly && !ComputeHessianOnly) {
-        const std::string prefix = OutFile.substr(0, OutFile.size() - 5);
-        std::remove((prefix + "_pt_interval_jumps.csv").c_str());
-        std::remove((prefix + "_interval_jumps.csv").c_str());
-    }
 #ifdef HEPFIT_BAT_HAS_PROPOSAL_CACHE
     // Configure after final chain/temperature/proposal settings, before BAT initializes.
     // BAT validates the full cache against this model and saves at the end of warmup.

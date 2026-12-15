@@ -139,12 +139,17 @@ def check_interval_jumps(analysis, command, work, settings):
     (work / 'model.conf').write_text(model_config(mtop_prior='flat_intervals 161 163 165 167'))
     jumps = 'IntervalJump true\nIntervalJumpProbability 0.5\nIntervalJumpMap translate\n'
     pt = 'ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
-    names = {'MCout_pt_interval_jumps.csv', 'MCout_interval_jumps.csv'}
-    # Back to back with the same output prefix: each run leaves only its own statistics.
-    for tempered, name, slots in ((True, 'MCout_pt_interval_jumps.csv', 3), (False, 'MCout_interval_jumps.csv', 1)):
+    # One statistics file per ROOT prefix, with and without PT: <prefix>_pt_interval_jumps.csv.
+    name = 'MCout_pt_interval_jumps.csv'
+    quiet = pt + 'PTDiagnostics false\n'  # PT without diagnostics: BAT does not clear the file
+
+    def jump_files():
+        return {path.name for path in work.glob('MCout*interval_jumps.csv')}
+
+    for tempered, slots in ((True, 3), (False, 1)):
         (work / 'mc.conf').write_text((pt if tempered else '') + jumps + settings)
         run(command, work)
-        assert {path.name for path in work.glob('MCout*interval_jumps.csv')} == {name}, list(work.iterdir())
+        assert jump_files() == {name}, list(work.iterdir())
         rows = jump_rows(work / name)
         production = [row for row in rows if row['phase'] == 'production']
         assert sorted(int(row['temperature_index']) for row in production) == list(range(slots)), rows
@@ -157,15 +162,40 @@ def check_interval_jumps(analysis, command, work, settings):
         assert np.all(((mass >= 161) & (mass <= 163)) | ((mass >= 165) & (mass <= 167))), mass
         assert np.any(mass < 164) and np.any(mass > 164), 'Both intervals should be visited'
 
-    # A rerun without jumps, with or without PT, removes the previous run's statistics
-    # (under PT without diagnostics, where BAT itself would not clear them).
-    quiet = pt + 'PTDiagnostics false\n'
     for tempered in (True, False):
-        (work / 'mc.conf').write_text((quiet if tempered else '') + jumps + settings)
+        mode = quiet if tempered else ''
+        (work / 'mc.conf').write_text(mode + jumps + settings)
         run(command, work)
-        (work / 'mc.conf').write_text((quiet if tempered else '') + settings)
+        kept = {path: path.read_bytes() for path in (work / 'MCout.root', work / name)}
+        # A rerun rejected late in the configuration leaves the previous fit untouched.
+        (work / 'mc.conf').write_text(mode + settings + 'MinimumEfficiency 0.6\nMaximumEfficiency 0.5\n')
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert 'MaximumEfficiency (default 0.5) must be greater' in result.stdout, result.stdout
+        assert all(path.exists() and path.read_bytes() == data for path, data in kept.items()), \
+            'a rejected run changed or removed the previous fit'
+        # A successful rerun without jumps removes the previous run's statistics.
+        (work / 'mc.conf').write_text(mode + settings)
         run(command, work)
-        assert not any((work / name).exists() for name in names), list(work.iterdir())
+        assert not jump_files(), list(work.iterdir())
+
+    # Job tags: an ordinary run tagged _pt (MCout_pt.root) and an untagged PT run (MCout.root)
+    # keep separate statistics, in both orders, whatever the second run does.
+    tagged = [*command, '--job_tag', '_pt']
+    tagged_name = 'MCout_pt_pt_interval_jumps.csv'
+    (work / 'mc.conf').write_text(jumps + settings)
+    run(tagged, work)
+    assert jump_files() == {tagged_name}, list(work.iterdir())
+    kept = (work / tagged_name).read_bytes()
+    for second in (settings, pt + settings, pt + jumps + settings):  # BAT clears its own file in the second
+        (work / 'mc.conf').write_text(second)
+        run(command, work)
+        assert (work / tagged_name).read_bytes() == kept, 'an untagged run changed the statistics of MCout_pt.root'
+    assert jump_files() == {tagged_name, name}, list(work.iterdir())
+    kept = (work / name).read_bytes()
+    for second in (settings, jumps + settings):
+        (work / 'mc.conf').write_text(second)
+        run(tagged, work)
+        assert (work / name).read_bytes() == kept, 'a run tagged _pt changed the statistics of MCout.root'
 
     # The optimizer-only modes never sample, so they reject a jump request.
     for mode in ('RunMinuitOnly true\n', 'ComputeHessianOnly true\n'):

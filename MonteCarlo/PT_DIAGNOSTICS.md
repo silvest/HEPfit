@@ -571,8 +571,9 @@ uncorrelated parameters. Each jump costs one likelihood evaluation, so
 `IntervalJumpProbability 0.1` adds about 0.1 evaluations per sweep and replica
 (a joint sweep costs one, a coordinate sweep one per free parameter).
 
-Acceptance counts per parameter go to `<root-prefix>_pt_interval_jumps.csv`
-(`<root-prefix>_interval_jumps.csv` without PT), rewritten every 1000 sweeps
+Acceptance counts per parameter go to `<root-prefix>_pt_interval_jumps.csv`,
+with or without PT (one name per ROOT prefix, so that an ordinary run tagged
+`_pt` and an untagged PT run cannot share a file), rewritten every 1000 sweeps
 and at the end of each phase, one row per phase, temperature slot (summed over
 ladders) and eligible parameter: `phase, sweeps, parameter_index, parameter,
 temperature_index, temperature, attempts, accepted, acceptance_rate,
@@ -581,10 +582,12 @@ A parameter counts an attempt for every jump that includes it; `block_*` count
 jumps of more than one parameter. A parameter whose cold acceptance stays near
 zero while its hot acceptance is large has sectors with very different weights,
 or a sign correlated with others (try blocks). Region changes made by jumps
-count as `local` in `*_pt_region_transitions.csv`. Every MCMC run deletes both
-jump CSVs of its output prefix when it starts, so a rerun with the same
-`--job_tag`, with jumps off or in the other PT mode, never leaves an earlier
-run's statistics next to the new ROOT file.
+count as `local` in `*_pt_region_transitions.csv`. An MCMC run deletes the jump
+CSV of its ROOT prefix when it creates its ROOT file, after the configuration
+has been validated: a rerun with the same `--job_tag` and jumps off never leaves
+an earlier run's statistics next to the new ROOT file, and a rerun rejected by
+the configuration leaves the previous fit untouched. (BAT clears the same file
+by itself for a PT run with diagnostics and jumps off.)
 
 ## Optional temperature-ladder optimization
 
