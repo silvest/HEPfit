@@ -559,7 +559,9 @@ balance. Unequal widths would need a Jacobian factor and stop the run when it is
 configured (`IntervalJump: Interval jumps need intervals of equal width ...`);
 so does a model without eligible parameters. The other keys require
 `IntervalJump true`. The move works with or without `ParallelTempering`, with
-any warmup policy and with saved or loaded proposals.
+any warmup policy and with saved or loaded proposals. `RunMinuitOnly` and
+`ComputeHessianOnly` reject it, since they never sample; `--loadRun` and
+`ReadPreRunData` accept it, since the main run that follows makes jumps.
 
 `mirror` keeps |c| and is the natural sign flip when the likelihood depends on
 |c| at leading order. A single flip is accepted only if the rest of the state
@@ -579,7 +581,10 @@ A parameter counts an attempt for every jump that includes it; `block_*` count
 jumps of more than one parameter. A parameter whose cold acceptance stays near
 zero while its hot acceptance is large has sectors with very different weights,
 or a sign correlated with others (try blocks). Region changes made by jumps
-count as `local` in `*_pt_region_transitions.csv`.
+count as `local` in `*_pt_region_transitions.csv`. Every MCMC run deletes both
+jump CSVs of its output prefix when it starts, so a rerun with the same
+`--job_tag`, with jumps off or in the other PT mode, never leaves an earlier
+run's statistics next to the new ROOT file.
 
 ## Optional temperature-ladder optimization
 

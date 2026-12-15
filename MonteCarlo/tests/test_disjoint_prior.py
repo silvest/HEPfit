@@ -139,11 +139,12 @@ def check_interval_jumps(analysis, command, work, settings):
     (work / 'model.conf').write_text(model_config(mtop_prior='flat_intervals 161 163 165 167'))
     jumps = 'IntervalJump true\nIntervalJumpProbability 0.5\nIntervalJumpMap translate\n'
     pt = 'ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
+    names = {'MCout_pt_interval_jumps.csv', 'MCout_interval_jumps.csv'}
+    # Back to back with the same output prefix: each run leaves only its own statistics.
     for tempered, name, slots in ((True, 'MCout_pt_interval_jumps.csv', 3), (False, 'MCout_interval_jumps.csv', 1)):
-        for stale in work.glob('MCout*interval_jumps.csv'):
-            stale.unlink()
         (work / 'mc.conf').write_text((pt if tempered else '') + jumps + settings)
         run(command, work)
+        assert {path.name for path in work.glob('MCout*interval_jumps.csv')} == {name}, list(work.iterdir())
         rows = jump_rows(work / name)
         production = [row for row in rows if row['phase'] == 'production']
         assert sorted(int(row['temperature_index']) for row in production) == list(range(slots)), rows
@@ -155,6 +156,22 @@ def check_interval_jumps(analysis, command, work, settings):
             mass = output['StandardModel_mcmc'].arrays(library='np')['mtop']
         assert np.all(((mass >= 161) & (mass <= 163)) | ((mass >= 165) & (mass <= 167))), mass
         assert np.any(mass < 164) and np.any(mass > 164), 'Both intervals should be visited'
+
+    # A rerun without jumps, with or without PT, removes the previous run's statistics
+    # (under PT without diagnostics, where BAT itself would not clear them).
+    quiet = pt + 'PTDiagnostics false\n'
+    for tempered in (True, False):
+        (work / 'mc.conf').write_text((quiet if tempered else '') + jumps + settings)
+        run(command, work)
+        (work / 'mc.conf').write_text((quiet if tempered else '') + settings)
+        run(command, work)
+        assert not any((work / name).exists() for name in names), list(work.iterdir())
+
+    # The optimizer-only modes never sample, so they reject a jump request.
+    for mode in ('RunMinuitOnly true\n', 'ComputeHessianOnly true\n'):
+        (work / 'mc.conf').write_text(jumps + mode + settings)
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert 'IntervalJump cannot be combined with RunMinuitOnly or ComputeHessianOnly' in result.stdout, result.stdout
 
     # Unequal widths are rejected when the run is configured, and nothing runs.
     (work / 'model.conf').write_text(model_config(mtop_prior='flat_intervals 161 163.5 165 167'))
