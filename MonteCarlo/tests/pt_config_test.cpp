@@ -90,5 +90,32 @@ int main()
     reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedThreshold 3x"});
     reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedMinSwaps 0"});
     reject({"ParallelTempering true", "PTTemperatures 1:2", "PTReseed true", "PTReseedMinSwaps 2.5"});
+    // Interval jumps: off by default, with or without PT, options require IntervalJump true.
+    check(!plain.intervalJump && plain.intervalJumpProbability == 0.1 && plain.intervalJumpMaxBlock == 1
+          && !plain.intervalJumpTranslate);
+    HEPfitPTConfig jump;
+    for (auto line : {"IntervalJumpProbability 0.25 # per sweep", "IntervalJumpMaxBlock 3",
+                      "IntervalJumpMap translate", "IntervalJump true"})
+        check(jump.ParseLine(line));
+    jump.Validate();
+    check(jump.intervalJump && !jump.enabled && jump.intervalJumpProbability == 0.25
+          && jump.intervalJumpMaxBlock == 3 && jump.intervalJumpTranslate);
+    HEPfitPTConfig jumpPT;
+    for (auto line : {"ParallelTempering true", "PTTemperatures 1:2", "IntervalJump true",
+                      "IntervalJumpProbability 1", "IntervalJumpMap mirror"})
+        check(jumpPT.ParseLine(line));
+    jumpPT.ValidateAdaptation(true, true, 5, 200, 150, 20, true); // any prerun, fixed proposals too
+    check(jumpPT.intervalJump && jumpPT.intervalJumpProbability == 1. && !jumpPT.intervalJumpTranslate);
+    reject({"IntervalJump yes"});
+    reject({"IntervalJump"});
+    reject({"IntervalJump true false"});
+    reject({"IntervalJumpProbability 0.2"});
+    reject({"IntervalJump false", "IntervalJumpMaxBlock 2"});
+    reject({"IntervalJumpMap mirror"});
+    for (auto bad : {"IntervalJumpProbability 0", "IntervalJumpProbability -0.1", "IntervalJumpProbability 1.5",
+                     "IntervalJumpProbability nan", "IntervalJumpProbability inf", "IntervalJumpProbability 0.1x",
+                     "IntervalJumpMaxBlock 0", "IntervalJumpMaxBlock -1", "IntervalJumpMaxBlock 1.5",
+                     "IntervalJumpMaxBlock 99999999999", "IntervalJumpMap reflect", "IntervalJumpMap"})
+        reject({"IntervalJump true", bad});
     std::cout << "PT configuration validation passed\n";
 }

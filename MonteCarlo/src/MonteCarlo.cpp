@@ -1057,6 +1057,10 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (pt.reseed)
         throw std::runtime_error("PTReseed requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
+#ifndef HEPFIT_BAT_HAS_INTERVAL_JUMPS
+    if (pt.intervalJump)
+        throw std::runtime_error("IntervalJump requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
     parallelTempering = pt.enabled;
     ptDiagnostics = pt.diagnostics;
     if (parallelTempering) {
@@ -1106,6 +1110,19 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
                                      warmup.chainReseedPatience, warmup.chainReseedMaxPerChain);
     if (warmup.chainReseed && !parallelTempering)
         MCEngine.SetPreRunReseedingOutput(OutFile.substr(0, OutFile.size() - 5) + "_reseeds.csv");
+#endif
+#ifdef HEPFIT_BAT_HAS_INTERVAL_JUMPS
+    // Every sweep and replica, all phases: optional Metropolis jumps between equal-width
+    // flat_intervals (sign flips), with or without PT. BAT rejects unsupported layouts here.
+    try {
+        MCEngine.SetIntervalJumps(pt.intervalJump, pt.intervalJumpProbability, pt.intervalJumpMaxBlock,
+            pt.intervalJumpTranslate ? BCEngineMCMC::kIntervalJumpTranslate : BCEngineMCMC::kIntervalJumpMirror);
+    } catch (const std::invalid_argument& e) {
+        throw std::runtime_error(std::string("IntervalJump: ") + e.what());
+    }
+    if (pt.intervalJump)
+        MCEngine.SetIntervalJumpOutput(OutFile.substr(0, OutFile.size() - 5) +
+                                       (parallelTempering ? "_pt_interval_jumps.csv" : "_interval_jumps.csv"));
 #endif
 #ifdef HEPFIT_BAT_HAS_PROPOSAL_CACHE
     // Configure after final chain/temperature/proposal settings, before BAT initializes.

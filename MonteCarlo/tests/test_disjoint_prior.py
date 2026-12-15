@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Sample a HEPfit parameter with two separated flat intervals in one MPI fit."""
 import argparse
+import csv
 from pathlib import Path
 import tempfile
 
@@ -22,6 +23,7 @@ def main():
     parser.add_argument('--analysis', required=True)
     parser.add_argument('--mpiexec', required=True)
     parser.add_argument('--mpi-flags', default='')
+    parser.add_argument('--expect-interval-jumps', action='store_true')
     args = parser.parse_args()
     analysis = str(Path(args.analysis).resolve())
     flags = [flag for flag in args.mpi_flags.split(';') if flag]
@@ -118,9 +120,51 @@ PrintTrianglePlot false
         log = (work / 'MinuitMinimizationResults.txt').read_text()
         assert 'cannot cross the gaps of disjoint flat priors' in log, log
 
+        if args.expect_interval_jumps:
+            check_interval_jumps(analysis, command, work, settings)
+
         (work / 'model.conf').write_text(model_config())
         result = run(command, work)
         assert warning not in result.stdout, result.stdout
+
+
+def jump_rows(path):
+    with open(path, newline='') as handle:
+        return [row for row in csv.DictReader(handle) if row['parameter'] == 'mtop']
+
+
+def check_interval_jumps(analysis, command, work, settings):
+    """IntervalJump moves mtop between equal-width intervals, with and without PT."""
+    previous = (work / 'mc.conf').read_text()  # restored for the caller's next run
+    (work / 'model.conf').write_text(model_config(mtop_prior='flat_intervals 161 163 165 167'))
+    jumps = 'IntervalJump true\nIntervalJumpProbability 0.5\nIntervalJumpMap translate\n'
+    pt = 'ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
+    for tempered, name, slots in ((True, 'MCout_pt_interval_jumps.csv', 3), (False, 'MCout_interval_jumps.csv', 1)):
+        for stale in work.glob('MCout*interval_jumps.csv'):
+            stale.unlink()
+        (work / 'mc.conf').write_text((pt if tempered else '') + jumps + settings)
+        run(command, work)
+        rows = jump_rows(work / name)
+        production = [row for row in rows if row['phase'] == 'production']
+        assert sorted(int(row['temperature_index']) for row in production) == list(range(slots)), rows
+        assert {row['phase'] for row in rows} == {'prerun', 'production'}, rows
+        for row in production:
+            assert int(row['attempts']) > 100 and int(row['invalid_proposals']) == 0, row
+        assert int(production[0]['accepted']) > 0, production[0]
+        with uproot.open(work / 'MCout.root') as output:
+            mass = output['StandardModel_mcmc'].arrays(library='np')['mtop']
+        assert np.all(((mass >= 161) & (mass <= 163)) | ((mass >= 165) & (mass <= 167))), mass
+        assert np.any(mass < 164) and np.any(mass > 164), 'Both intervals should be visited'
+
+    # Unequal widths are rejected when the run is configured, and nothing runs.
+    (work / 'model.conf').write_text(model_config(mtop_prior='flat_intervals 161 163.5 165 167'))
+    (work / 'mc.conf').write_text(jumps + settings)
+    result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+    assert 'IntervalJump: Interval jumps need intervals of equal width' in result.stdout, result.stdout
+    (work / 'mc.conf').write_text('IntervalJumpMaxBlock 2\n' + settings)
+    result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+    assert 'require IntervalJump true' in result.stdout, result.stdout
+    (work / 'mc.conf').write_text(previous)
 
 
 if __name__ == '__main__':
