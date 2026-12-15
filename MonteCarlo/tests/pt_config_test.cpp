@@ -102,10 +102,10 @@ int main()
           && jump.intervalJumpMaxBlock == 3 && jump.intervalJumpTranslate);
     HEPfitPTConfig jumpPT;
     for (auto line : {"ParallelTempering true", "PTTemperatures 1:2", "IntervalJump true",
-                      "IntervalJumpProbability 1", "IntervalJumpMap mirror"})
+                      "IntervalJumpProbability 0.9", "IntervalJumpMap mirror"})
         check(jumpPT.ParseLine(line));
     jumpPT.ValidateAdaptation(true, true, 5, 200, 150, 20, true); // any prerun, fixed proposals too
-    check(jumpPT.intervalJump && jumpPT.intervalJumpProbability == 1. && !jumpPT.intervalJumpTranslate);
+    check(jumpPT.intervalJump && jumpPT.intervalJumpProbability == 0.9 && !jumpPT.intervalJumpTranslate);
     reject({"IntervalJump yes"});
     reject({"IntervalJump"});
     reject({"IntervalJump true false"});
@@ -113,6 +113,7 @@ int main()
     reject({"IntervalJump false", "IntervalJumpMaxBlock 2"});
     reject({"IntervalJumpMap mirror"});
     for (auto bad : {"IntervalJumpProbability 0", "IntervalJumpProbability -0.1", "IntervalJumpProbability 1.5",
+                     "IntervalJumpProbability 1",
                      "IntervalJumpProbability nan", "IntervalJumpProbability inf", "IntervalJumpProbability 0.1x",
                      "IntervalJumpMaxBlock 0", "IntervalJumpMaxBlock -1", "IntervalJumpMaxBlock 1.5",
                      "IntervalJumpMaxBlock 99999999999", "IntervalJumpMap reflect", "IntervalJumpMap"})

@@ -45,7 +45,7 @@ Start with `Analysis/MonteCarlo_PT.conf`. The new options are:
 | `PTReseedThreshold 10` | Reseed slot k when logL(k-1) - logL(k) > threshold * T_k * sqrt(free parameters); finite, positive. |
 | `PTReseedMinSwaps 20` | Rejected exchanges with slot k-1 needed before judging slot k; positive integer. |
 | `IntervalJump true` | Jumps between equal-width `flat_intervals` (sign flips), every phase and replica; also without PT (see below); default false. |
-| `IntervalJumpProbability 0.1` | Jump attempts per sweep and replica, in (0,1]. |
+| `IntervalJumpProbability 0.1` | Jump attempts per sweep and replica, in (0,1). |
 | `IntervalJumpMaxBlock 1` | A jump moves 1..n eligible parameters at once (size drawn uniformly); positive integer. |
 | `IntervalJumpMap mirror` | `mirror` (c -> -c for +-[a,b]) or `translate` (same position within the interval). |
 
@@ -537,13 +537,19 @@ IntervalJumpMap mirror
 
 Once per sweep, after its local moves and before replica exchange, every
 replica (every ladder and temperature; prerun, settling and production)
-attempts a jump with probability `IntervalJumpProbability`. A jump draws a block
+attempts a jump with probability `IntervalJumpProbability`, in (0,1): at 1 a
+symmetric two-sector target would flip sign deterministically every sweep, and
+an even `NLag` would keep a single sign. A jump draws a block
 size m uniformly in 1..`IntervalJumpMaxBlock`, m eligible parameters uniformly,
 and for each a target interval uniformly among its other intervals within the
 parameter limits; all move at once, interval k = [a_k,b_k] to j = [a_j,b_j] by
 
-- `mirror`: x -> a_j + (b_k - x), i.e. c -> -c for [-b,-a] U [a,b];
-- `translate`: x -> a_j + (x - a_k).
+- `mirror`: x -> a_j + (w - (x - a_k)), i.e. c -> -c for [-b,-a] U [a,b];
+- `translate`: x -> a_j + (x - a_k),
+
+with w the common width. Widths may differ by a relative 1e-9 (rounding in the
+`flat_intervals` values): both directions then use the smallest width, and a
+point beyond it is not moved, so a jump and its reverse are exact inverses.
 
 The jump is accepted with min(1, exp[(logL' - logL)/T + log prior' - log prior])
 at the replica's temperature T. A parameter is eligible when two or more of its

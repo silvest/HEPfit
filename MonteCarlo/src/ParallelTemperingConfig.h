@@ -13,7 +13,8 @@
 /// Interval jumps (sign flips) for parameters with `flat_intervals` priors are parsed
 /// here too, although they also work without parallel tempering:
 ///   IntervalJump true|false         enable BAT's interval-jump Metropolis move (default false)
-///   IntervalJumpProbability <p>     jump attempts per sweep and replica, in (0,1] (default 0.1)
+///   IntervalJumpProbability <p>     jump attempts per sweep and replica, in (0,1) (default 0.1);
+///                                   1 is excluded, as in BAT: deterministic flips can alias with NLag
 ///   IntervalJumpMaxBlock <n>        parameters moved together: 1..n, drawn uniformly (default 1)
 ///   IntervalJumpMap mirror|translate  x -> a_j + (b_k - x), i.e. c -> -c for +-[a,b] (default),
 ///                                   or x -> a_j + (x - a_k)
@@ -90,8 +91,8 @@ struct HEPfitPTConfig {
                 try { intervalJumpProbability = std::stod(value, &used); }
                 catch (const std::exception&) { throw std::runtime_error("Invalid IntervalJumpProbability."); }
                 if (used != value.size() || !std::isfinite(intervalJumpProbability) ||
-                        intervalJumpProbability <= 0. || intervalJumpProbability > 1.)
-                    throw std::runtime_error("IntervalJumpProbability must be in (0,1].");
+                        intervalJumpProbability <= 0. || intervalJumpProbability >= 1.)
+                    throw std::runtime_error("IntervalJumpProbability must be in (0,1).");
                 hasIntervalJumpOptions = true;
             } else if (key == "IntervalJumpMap") {
                 if (value != "mirror" && value != "translate")
