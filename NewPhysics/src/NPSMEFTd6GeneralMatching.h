@@ -88,6 +88,31 @@ public:
      */
     virtual std::vector<WilsonCoefficient>& CMprimebsg();
 
+    /**
+     * @brief NP contribution to the \f$ b \to s \ell^+ \ell^- \f$ Wilson coefficients
+     * (C9, C10, CS, CP in the Misiak basis used by MVll/MPll), at the EW scale,
+     * from the LEFT coefficients \f$ L_{ed}^{V,LL} \f$, \f$ L_{de}^{V,LR} \f$, \f$ L_{ed}^{S,RR} \f$, \f$ L_{ed}^{S,RL} \f$.
+     * @param[in] lepton ELECTRON, MU or TAU (any other value gives no NP contribution)
+     * @return SM matching followed by the NP matching
+     */
+    virtual std::vector<WilsonCoefficient>& CMBMll(QCD::lepton lepton);
+
+    /**
+     * @brief NP contribution to the primed \f$ b \to s \ell^+ \ell^- \f$ Wilson coefficients
+     * (C9', C10', CS', CP'), at the EW scale.
+     * @param[in] lepton ELECTRON, MU or TAU (any other value gives no NP contribution)
+     * @return SM matching followed by the NP matching
+     */
+    virtual std::vector<WilsonCoefficient>& CMprimeBMll(QCD::lepton lepton);
+
+    /**
+     * @brief NP contribution to the \f$ b \to s \nu \bar\nu \f$ Wilson coefficients
+     * \f$ C_L, C_R \f$, from \f$ L_{\nu d}^{V,LL} \f$ and \f$ L_{\nu d}^{V,LR} \f$.
+     * @param[in] lepton NEUTRINO_1, NEUTRINO_2 or NEUTRINO_3 (any other value gives no NP contribution)
+     * @return SM matching followed by the NP matching
+     */
+    virtual std::vector<WilsonCoefficient>& CMBXsnn(QCD::lepton lepton);
+
     //dimension 6 four-fermion operators involving all left-handed fields
 
     /**
@@ -588,6 +613,13 @@ private:
     double v2;
     double v;
     WilsonCoefficient mcd2, mcd1, mcbd, mcbs, mck2, mculeptonnu, mckpnn, mcbsg, mcprimebsg;
+    WilsonCoefficient mcBMll, mcprimeBMll, mcbsnn;
+
+    /**
+     * @brief Factor converting a JMS LEFT coefficient of a semileptonic (sbar ... b) operator,
+     * in GeV^-2, into the HEPfit normalisation of C9, C10, CS, CP, C_L, C_R.
+     */
+    gslpp::complex semileptonicFactor() const;
     //TRandom3 myrnd;
 
 };

@@ -48,7 +48,10 @@ NPSMEFTd6GeneralMatching::NPSMEFTd6GeneralMatching(const NPSMEFTd6General &NPSME
                                                                                                  mculeptonnu(5, NDR, LO), 
                                                                                                  mckpnn(2, NDR, NLO, NLO_QED11),
                                                                                                  mcbsg(8, NDR, NNLO),
-                                                                                                 mcprimebsg(8, NDR, NNLO)
+                                                                                                 mcprimebsg(8, NDR, NNLO),
+                                                                                                 mcBMll(13, NDR, NLO),
+                                                                                                 mcprimeBMll(13, NDR, NLO),
+                                                                                                 mcbsnn(2, NDR, NLO, NLO_QED11)
                                                                                                  
 {
 }
@@ -1387,6 +1390,183 @@ std::vector<WilsonCoefficient>& NPSMEFTd6GeneralMatching::CMprimebsg() {
 
     vmcprimebsg.push_back(mcprimebsg);
     return (vmcprimebsg);
+}
+
+/*******************************************************************************
+ * Semileptonic b -> s l+ l- and b -> s nu nubar                               *
+ *                                                                             *
+ * Conventions. The JMS coefficients with down-quark indices (1,2) multiply    *
+ * (sbar ... b) operators. HEPfit normalises these Wilson coefficients to      *
+ * lambda_t = computelamt_s() = V_ts V_tb^*, i.e. to the (bbar ... s)          *
+ * operators (see also Bsmumu.cpp and the CddVLL[2][1][2][1] entry of          *
+ * CMdbs2()). Writing H = -4 G_F/sqrt(2) lambda_t alpha/(4 pi) sum C_i O_i,    *
+ * with O_9 = (sbar g^mu P_L b)(lbar g_mu l), O_10 = ... (lbar g_mu g5 l),     *
+ * O_S = (sbar P_R b)(lbar l), O_P = (sbar P_R b)(lbar g5 l),                  *
+ * O_L = (sbar g^mu P_L b)(nubar g_mu (1-g5) nu), primes for P_L <-> P_R on    *
+ * the quark current, one gets                                                 *
+ *     C_i = conj(L_i) * pi / (sqrt(2) G_F alpha lambda_t),                    *
+ * with L_i the combination of JMS coefficients given below. The scalar        *
+ * coefficients enter the Misiak-basis vector without the m_b factor, as in    *
+ * NPSMEFTd6Matching (MVll/MPll multiply by m_b/M_W and M_W/m_b).              *
+ * At tree level and for real coefficients this reproduces exactly the         *
+ * dictionary of NPSMEFTd6Matching, e.g.                                       *
+ *     C9 = pi v^2/(alpha Lambda^2 lambda_t) (C_qe + C_lq1 + C_lq3).           *
+ * alpha = getAle() is the same constant used in the MVll/MPll normalisation.  *
+ * The coefficients are given at mu_W; they include the full SMEFT running    *
+ * Lambda -> mu_W and the tree-level SMEFT -> LEFT matching.                   *
+ * ****************************************************************************/
+
+namespace {
+int chargedLeptonIndex(QCD::lepton lepton)
+{
+    switch (lepton) {
+        case QCD::ELECTRON: return 0;
+        case QCD::MU: return 1;
+        case QCD::TAU: return 2;
+        // MVll/MPll also request these coefficients for the nu nubar final states: no NP there
+        default: return -1;
+    }
+}
+
+int neutrinoIndex(QCD::lepton lepton)
+{
+    switch (lepton) {
+        case QCD::NEUTRINO_1: return 0;
+        case QCD::NEUTRINO_2: return 1;
+        case QCD::NEUTRINO_3: return 2;
+        default: return -1;
+    }
+}
+}
+
+gslpp::complex NPSMEFTd6GeneralMatching::semileptonicFactor() const
+{
+    return M_PI / (sqrt(2.) * mySMEFT.getGF() * mySMEFT.getAle() * mySMEFT.getCKM().computelamt_s());
+}
+
+std::vector<WilsonCoefficient>& NPSMEFTd6GeneralMatching::CMBMll(QCD::lepton lepton)
+{
+    vmcBMll = StandardModelMatching::CMBMll(lepton);
+
+    const int l = chargedLeptonIndex(lepton);
+    const gslpp::complex f = semileptonicFactor();
+
+    gslpp::complex LedVLL = 0., LdeVLR = 0., LedSRR = 0., LedSRLhc = 0.;
+    if (l >= 0) {
+        LedVLL = getCedVLL(l, l, 1, 2);
+        LdeVLR = getCdeVLR(1, 2, l, l);
+        // (lbar P_R l)(sbar P_R b) and h.c. of (lbar P_R l)(bbar P_L s) -> (sbar P_R b)
+        LedSRR = getCedSRR(l, l, 1, 2);
+        LedSRLhc = getCedSRL(l, l, 2, 1).conjugate();
+    }
+
+    mcBMll.setMu(mySMEFT.getMuw());
+
+    switch (mcBMll.getOrder()) {
+        case NNLO:
+        case NLO:
+            for (int j = 0; j < 13; j++) mcBMll.setCoeff(j, 0., NLO);
+        case LO:
+            for (int j = 0; j < 13; j++) mcBMll.setCoeff(j, 0., LO);
+            mcBMll.setCoeff(8, (LedVLL + LdeVLR).conjugate() * f, LO);
+            mcBMll.setCoeff(9, (LdeVLR - LedVLL).conjugate() * f, LO);
+            mcBMll.setCoeff(10, (LedSRR + LedSRLhc).conjugate() * f, LO);
+            mcBMll.setCoeff(11, (LedSRR - LedSRLhc).conjugate() * f, LO);
+            break;
+        default:
+            std::stringstream out;
+            out << mcBMll.getOrder();
+            throw std::runtime_error("NPSMEFTd6GeneralMatching::CMBMll(): order " + out.str() + " not implemented");
+    }
+
+    vmcBMll.push_back(mcBMll);
+    return (vmcBMll);
+}
+
+std::vector<WilsonCoefficient>& NPSMEFTd6GeneralMatching::CMprimeBMll(QCD::lepton lepton)
+{
+    vmcprimeBMll = StandardModelMatching::CMprimeBMll(lepton);
+
+    const int l = chargedLeptonIndex(lepton);
+    const gslpp::complex f = semileptonicFactor();
+
+    gslpp::complex LedVLR = 0., LedVRR = 0., LedSRL = 0., LedSRRhc = 0.;
+    if (l >= 0) {
+        LedVLR = getCedVLR(l, l, 1, 2);
+        LedVRR = getCedVRR(l, l, 1, 2);
+        // (lbar P_R l)(sbar P_L b) and h.c. of (lbar P_R l)(bbar P_R s) -> (sbar P_L b)
+        LedSRL = getCedSRL(l, l, 1, 2);
+        LedSRRhc = getCedSRR(l, l, 2, 1).conjugate();
+    }
+
+    mcprimeBMll.setMu(mySMEFT.getMuw());
+
+    switch (mcprimeBMll.getOrder()) {
+        case NNLO:
+        case NLO:
+            for (int j = 0; j < 13; j++) mcprimeBMll.setCoeff(j, 0., NLO);
+        case LO:
+            for (int j = 0; j < 13; j++) mcprimeBMll.setCoeff(j, 0., LO);
+            mcprimeBMll.setCoeff(8, (LedVRR + LedVLR).conjugate() * f, LO);
+            mcprimeBMll.setCoeff(9, (LedVRR - LedVLR).conjugate() * f, LO);
+            mcprimeBMll.setCoeff(10, (LedSRL + LedSRRhc).conjugate() * f, LO);
+            mcprimeBMll.setCoeff(11, (LedSRL - LedSRRhc).conjugate() * f, LO);
+            break;
+        default:
+            std::stringstream out;
+            out << mcprimeBMll.getOrder();
+            throw std::runtime_error("NPSMEFTd6GeneralMatching::CMprimeBMll(): order " + out.str() + " not implemented");
+    }
+
+    vmcprimeBMll.push_back(mcprimeBMll);
+    return (vmcprimeBMll);
+}
+
+std::vector<WilsonCoefficient>& NPSMEFTd6GeneralMatching::CMBXsnn(QCD::lepton lepton)
+{
+    vmcbsnn = StandardModelMatching::CMBXsnn(lepton);
+
+    const int n = neutrinoIndex(lepton);
+    gslpp::complex CL = 0., CR = 0.;
+    if (n >= 0) {
+        const gslpp::complex f = semileptonicFactor();
+        CL = getCnudVLL(n, n, 1, 2).conjugate() * f;
+        CR = getCnudVLR(n, n, 1, 2).conjugate() * f;
+    }
+
+    mcbsnn.setMu(mySMEFT.getMuw());
+
+    switch (mcbsnn.getOrder()) {
+        case NNLO:
+        case NLO:
+            mcbsnn.setCoeff(0, 0., NLO);
+            mcbsnn.setCoeff(1, 0., NLO);
+        case LO:
+            mcbsnn.setCoeff(0, CL, LO);
+            mcbsnn.setCoeff(1, CR, LO);
+            break;
+        default:
+            std::stringstream out;
+            out << mcbsnn.getOrder();
+            throw std::runtime_error("NPSMEFTd6GeneralMatching::CMBXsnn(): order " + out.str() + " not implemented");
+    }
+
+    switch (mcbsnn.getOrder_qed()) {
+        case NLO_QED11:
+            mcbsnn.setCoeff(0, 0., NLO_QED11);
+            mcbsnn.setCoeff(1, 0., NLO_QED11);
+        case LO_QED:
+            mcbsnn.setCoeff(0, 0., LO_QED);
+            mcbsnn.setCoeff(1, 0., LO_QED);
+            break;
+        default:
+            std::stringstream out;
+            out << mcbsnn.getOrder_qed();
+            throw std::runtime_error("NPSMEFTd6GeneralMatching::CMBXsnn(): qed order " + out.str() + " not implemented");
+    }
+
+    vmcbsnn.push_back(mcbsnn);
+    return (vmcbsnn);
 }
 
 /*******************************************************************************
