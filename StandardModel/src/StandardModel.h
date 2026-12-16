@@ -1259,9 +1259,17 @@ public:
 
     /**
      * @brief The tree-level mass of the @f$W@f$ boson, @f$M_W^{\mathrm{tree}}@f$.
+     * Computed using @f$\alpha(M_Z)@f$.
      * @return @f$M_W^{\mathrm{tree}}@f$ in GeV.
      */
     const double Mw_tree() const;
+    
+    /**
+     * @brief The tree-level mass of the @f$W@f$ boson, @f$M_W^{\mathrm{tree}}@f$.
+     * Computed using @f$\alpha(0)@f$.
+     * @return @f$M_W^{\mathrm{tree}}@f$ in GeV.
+     */
+    const double Mw_tree_0() const;
 
     /**
      * @brief The square of the sine of the weak mixing angle @f$s_0^2@f$ defined

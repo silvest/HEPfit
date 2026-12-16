@@ -1036,6 +1036,15 @@ const double StandardModel::Mw_tree() const
     if (FlagMWinput){
         return Mw_inp;
     } else
+        // For the tree level expression, use alpha(MZ) instead of alpha(0)
+        return ( Mz / sqrt(2.0) * sqrt(1.0 + sqrt(1.0 - 4.0 * M_PI * alphaMz() / sqrt(2.0) / GF / Mz / Mz)));
+}
+
+const double StandardModel::Mw_tree_0() const
+{
+    if (FlagMWinput){
+        return Mw_inp;
+    } else
         return ( Mz / sqrt(2.0) * sqrt(1.0 + sqrt(1.0 - 4.0 * M_PI * ale / sqrt(2.0) / GF / Mz / Mz)));
 }
 
@@ -1073,15 +1082,15 @@ const double StandardModel::Mw() const
         Mw = myApproximateFormulae->Mw();
     else {
         //std::cout << std::setprecision(12)
-        //          << "TEST: Mw_tree = " << Mw_tree() << std::endl;
+        //          << "TEST: Mw_tree = " << Mw_tree_0() << std::endl;
 
         double DeltaRho[orders_EW_size], DeltaR_rem[orders_EW_size];
-        ComputeDeltaRho(Mw_tree(), DeltaRho);
-        ComputeDeltaR_rem(Mw_tree(), DeltaR_rem);
-        Mw = resumMw(Mw_tree(), DeltaRho, DeltaR_rem);
+        ComputeDeltaRho(Mw_tree_0(), DeltaRho);
+        ComputeDeltaR_rem(Mw_tree_0(), DeltaR_rem);
+        Mw = resumMw(Mw_tree_0(), DeltaRho, DeltaR_rem);
 
         /* Mw from iterations */
-        double Mw_org = Mw_tree();
+        double Mw_org = Mw_tree_0();
         while (fabs(Mw - Mw_org) > Mw_error) {
             Mw_org = Mw;
             ComputeDeltaRho(Mw, DeltaRho);
@@ -1224,7 +1233,7 @@ void StandardModel::ComputeDeltaR_rem(const double Mw_i,
 double StandardModel::Mzbar() const
 {
     double G0 = GF * pow(Mz, 3.0) / 24.0 / sqrt(2.0) / M_PI;
-    double sW2tree = 1.0 - Mw_tree() * Mw_tree() / Mz / Mz;
+    double sW2tree = 1.0 - Mw_tree_0() * Mw_tree_0() / Mz / Mz;
     double Gz = 6.0 * G0; // neutrinos
     Gz += 3.0 * G0 * (pow(1.0 - 4.0 * sW2tree, 2.0) + 1.0); // e, mu and tau
     Gz += 6.0 * G0 * (pow(1.0 - 8.0 / 3.0 * sW2tree, 2.0) + 1.0)

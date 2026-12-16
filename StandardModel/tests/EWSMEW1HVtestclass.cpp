@@ -23,7 +23,7 @@ void EWSMEW1HVtestclass::setUp() {
     setSMparameters(*mySM);   
     myEW1HV = new EWSMOneLoopEW_HV(*mySM);
 
-    Mw = mySM->Mw_tree();/* Tests are done with the tree-level Mw */
+    Mw = mySM->Mw_tree_0();/* Tests are done with the tree-level Mw */
     Mw2 = Mw*Mw;
     Mz = mySM->getMz();
     Mz2 = Mz*Mz;

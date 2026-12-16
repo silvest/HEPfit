@@ -1193,7 +1193,7 @@ const double GeneralTHDM::GTHDMDeltaT() const
     double MZ=getMz();
     double MZ2 = MZ*MZ;
     
-    double MW=Mw_tree();
+    double MW=Mw_tree_0();
     double MW2 = MW*MW;
     
     double s_W2 = 1.0-c02();
@@ -1265,7 +1265,7 @@ const double GeneralTHDM::GTHDMDeltaU() const
     double MZ=getMz();
     double MZ2 = MZ*MZ;
     
-    double MW=Mw_tree();
+    double MW=Mw_tree_0();
     double MW2 = MW*MW;
 
 
@@ -1349,5 +1349,5 @@ const double GeneralTHDM::Mw() const{
      
     return (myMw);
 //    return (trueSM.Mw());
-//    return (Mw_tree());
+//    return (Mw_tree_0());
 }

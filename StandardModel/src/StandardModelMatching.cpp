@@ -126,7 +126,7 @@ void StandardModelMatching::updateSMParameters() {
     alstilde = SM.Als(Muw, FULLNNNLO, true, true) / 4. / M_PI; //  SM.Alstilde5(Muw) WHICH ONE TO USE?
     aletilde = SM.Ale(Muw, FULLNLO) / 4. / M_PI; // Ale / 4. / M_PI; // WHERE IS ale(mu)?
     GF = SM.getGF();
-    Mw_tree = SM.Mw_tree();
+    Mw_tree = SM.Mw_tree_0();
     Mw = SM.Mw(); /* on-shell Mw */
     sW2 = SM.sW2(); /* on-shell sW2 */
     /* NP models should be added here after writing codes for Mw. */

@@ -94,7 +94,7 @@ double DeltaT::computeThValue()
     double cos2_ba = 1. - sin2_ba;
     double MZ=myTHDM->getMz();
     double MZ2 = MZ*MZ;
-    double MW=mycache->MWTHDM(myTHDM->Mw_tree());
+    double MW=mycache->MWTHDM(myTHDM->Mw_tree_0());
     double MW2 = MW*MW;
     double s_W2 = 1.0-mycache->cW2THDM(myTHDM->c02());
 
@@ -132,7 +132,7 @@ double DeltaU::computeThValue()
     double cos2_ba = 1. - sin2_ba;
     double MZ=myTHDM->getMz();
     double MZ2 = MZ*MZ;
-    double MW =mycache->MWTHDM(myTHDM->Mw_tree());
+    double MW =mycache->MWTHDM(myTHDM->Mw_tree_0());
     double MW2 = MW*MW;
 
     gslpp::complex B00prime_MZ2_MW2_mA2_mHp2;

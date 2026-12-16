@@ -62,7 +62,7 @@ double CPenguinBoxMu::X_ch()
 {
 
     double x = pow(model.Mrun(model.getMuw(), model.getQuarks(QCD::TOP).getMass_scale(),
-            model.getQuarks(QCD::TOP).getMass(), QCD::TOP, FULLNNLO) / model.Mw_tree(), 2.);
+            model.getQuarks(QCD::TOP).getMass(), QCD::TOP, FULLNNLO) / model.Mw_tree_0(), 2.);
     double a = charmAmplitude();
     double b = model.getCKM().computelamt().real() / model.getCKM().getLambda()*
             (modelmatching.Y0(x) + model.Als(model.getMuw()) / 4. / M_PI * modelmatching.Y1(x, model.getMuw()));

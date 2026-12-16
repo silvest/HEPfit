@@ -16744,7 +16744,7 @@ const double NPSMEFTd6General::deltaAFB(const Particle f) const
     double Ge = gVe * gVe + gAe * gAe;
         
     double AeSM = 2.0 * gAe * gVe / Ge;   // trueSM.A_f(leptons[ELECTRON]);
-    double delAe0 = deltaA_f_tree(leptons[ELECTRON]);
+//    double delAe0 = deltaA_f_tree(leptons[ELECTRON]);  // Not needed unless the formulae with delAf0, delAe0 is used. Keep
     double delAe = deltaA_f(leptons[ELECTRON]);
     
     // SM-loop correction
@@ -16754,7 +16754,8 @@ const double NPSMEFTd6General::deltaAFB(const Particle f) const
     if ( f.getIndex() == 1 ) {
         
         dAFB = (3.0/2.0) * ( AeSM * delAe
-                + cNLOd6 * ( delAeSM * delAe0 ) ); //Missing NLO pieces in the product 3/4 * Ae^2 not contained above
+                + cNLOd6 * ( delAeSM * delAe ) ); //Missing NLO pieces in the product 3/4 * Ae^2 not contained above. Temporary: uses full delAe. This includes some SM_NLO x NP_NLO but gives better agreement with AFB=3/4 Ae^2.
+//                + cNLOd6 * ( delAeSM * delAe0 ) ); //Missing NLO pieces in the product 3/4 * Ae^2 not contained above
         
         //if (delGVf != 0.0 || delGAf != 0.0) {
         //    double gVe = gV_f_tree(leptons[ELECTRON]);
@@ -16770,14 +16771,15 @@ const double NPSMEFTd6General::deltaAFB(const Particle f) const
         double Gf = gVf * gVf + gAf * gAf;
         
         double AfSM = 2.0 * gAf * gVf / Gf;  // trueSM.A_f(f); 
-        double delAf0 = deltaA_f_tree(f);
+//        double delAf0 = deltaA_f_tree(f);  // Not needed unless the formulae with delAf0, delAe0 is used. Keep
         double delAf = deltaA_f(f); 
         
     // SM-loop correction
         double delAfSM = (trueSM.A_f(f) - AfSM);
         
         dAFB = (3.0/4.0) * ( ( AfSM * delAe + AeSM * delAf )
-                + cNLOd6 * ( delAeSM * delAf0 + delAfSM * delAe0 ) ); //Missing NLO pieces in the product 3/4 * Ae * Af not contained above
+                + cNLOd6 * ( delAeSM * delAf + delAfSM * delAe ) ); //Missing NLO pieces in the product 3/4 * Ae * Af not contained above. Temporary: uses full delAf, delAe. This includes some SM_NLO x NP_NLO but gives better agreement with AFB=3/4 Ae Af.               
+//                + cNLOd6 * ( delAeSM * delAf0 + delAfSM * delAe0 ) ); //Missing NLO pieces in the product 3/4 * Ae * Af not contained above
                 
         //double delGVe = deltaGV_f(leptons[ELECTRON]);
         //double delGAe = deltaGA_f(leptons[ELECTRON]);
@@ -17769,7 +17771,7 @@ const double NPSMEFTd6General::deltaG1_hZARatio() const {
             3.0 * vSMs * Qs * AHZga_f(tau_s, lambda_s) +
             vSMtau * Qtau * AHZga_f(tau_tau, lambda_tau) +
             vSMmu * Qmu * AHZga_f(tau_mu, lambda_mu)) / cW_tree +
-            AHZga_W(tau_W, lambda_W));
+            (trueSM.AHZga_W(tau_W, lambda_W)));
 
     dg = deltaloc / gSM - (aPiv / gSM) * (
             (3.0 * vSMt * dKappa_t * Qt * AHZga_f(tau_t, lambda_t) +
@@ -17778,7 +17780,7 @@ const double NPSMEFTd6General::deltaG1_hZARatio() const {
             3.0 * vSMs * dKappa_s * Qs * AHZga_f(tau_s, lambda_s) +
             dKappa_tau * vSMtau * Qtau * AHZga_f(tau_tau, lambda_tau) +
             dKappa_mu * vSMmu * Qmu * AHZga_f(tau_mu, lambda_mu)) / cW_tree +
-            dKappa_W * AHZga_W(tau_W, lambda_W) +
+            dKappa_W * (trueSM.AHZga_W(tau_W, lambda_W)) +
             (3.0 * dvSMt * Qt * AHZga_f(tau_t, lambda_t) +
             3.0 * dvSMb * Qb * AHZga_f(tau_b, lambda_b) +
             3.0 * dvSMc * Qc * AHZga_f(tau_c, lambda_c) +
@@ -18058,7 +18060,7 @@ const double NPSMEFTd6General::deltaG1_hZARatio_mu(const double mu) const {
             3.0 * vSMs * Qs * AHZga_f(tau_s, lambda_s) +
             vSMtau * Qtau * AHZga_f(tau_tau, lambda_tau) +
             vSMmu * Qmu * AHZga_f(tau_mu, lambda_mu)) / cW_tree +
-            AHZga_W(tau_W, lambda_W));
+            (trueSM.AHZga_W(tau_W, lambda_W)));
 
     dg = deltaloc / gSM - (aPiv / gSM) * (
             (3.0 * vSMt * dKappa_t * Qt * AHZga_f(tau_t, lambda_t) +
@@ -18067,7 +18069,7 @@ const double NPSMEFTd6General::deltaG1_hZARatio_mu(const double mu) const {
             3.0 * vSMs * dKappa_s * Qs * AHZga_f(tau_s, lambda_s) +
             dKappa_tau * vSMtau * Qtau * AHZga_f(tau_tau, lambda_tau) +
             dKappa_mu * vSMmu * Qmu * AHZga_f(tau_mu, lambda_mu)) / cW_tree +
-            dKappa_W * AHZga_W(tau_W, lambda_W) +
+            dKappa_W * (trueSM.AHZga_W(tau_W, lambda_W)) +
             (3.0 * dvSMt * Qt * AHZga_f(tau_t, lambda_t) +
             3.0 * dvSMb * Qb * AHZga_f(tau_b, lambda_b) +
             3.0 * dvSMc * Qc * AHZga_f(tau_c, lambda_c) +

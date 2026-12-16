@@ -26,7 +26,7 @@ void EWSMQCD2testclass::setUp() {
 
     myCache->setFlagDebug(true);
 
-    Mw = myCache->Mw(mySM->Mw_tree());/* Tests are done with the tree-level Mw */
+    Mw = myCache->Mw(mySM->Mw_tree_0());/* Tests are done with the tree-level Mw */
     Mw2 = Mw*Mw;
     Mz = myCache->Mz();
     Mz2 = Mz*Mz;

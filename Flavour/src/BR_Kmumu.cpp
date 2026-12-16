@@ -21,7 +21,7 @@ BR_Kmumu::BR_Kmumu(StandardModel& SM_i)
 double BR_Kmumu::computeThValue()
 {
     double theta= asin(sqrt( (M_PI * mySM.getAle() )/( sqrt(2) * mySM.getGF() * 
-                   mySM.Mw_tree() * mySM.Mw_tree()) ));
+                   mySM.Mw_tree_0() * mySM.Mw_tree_0()) ));
     
     return((mySM.getMesons(QCD::K_0).getLifetime() / mySM.getMesons(QCD::K_P).getLifetime())
            * mySM.getAle()*mySM.getAle()/(M_PI*M_PI*pow(sin(theta),4.))

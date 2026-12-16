@@ -101,7 +101,19 @@ public:
         return result;
     }
     
-
+    /**
+     * @brief A method to set a string flag of %NPbase, in the model and in trueSM.
+     * @param[in] name name of a model flag
+     * @param[in] value the string to be assigned to the flag specified by name
+     * @return a boolean that is true if the execution is successful
+     */
+    virtual bool setFlagStr(const std::string name, const std::string value) override
+    {
+        bool result = false;
+        result = trueSM.setFlagStr(name, value) && StandardModel::setFlagStr(name, value);
+        return result;
+    }
+    
     ////////////////////////////////////////////////////////////////////////
 
     /**
@@ -277,7 +289,7 @@ public:
      * @return @f$\delta g_L^f(\mu)@f$
      */
     // no generation mixing
-    const double deltaGL_f_mu(const Particle p, const double mu) const;
+    virtual const double deltaGL_f_mu(const Particle p, const double mu) const;
 
     /**
      * @brief New physics contribution to the neutral-current right-handed coupling @f$g_R^f@f$.
@@ -286,7 +298,7 @@ public:
      * @return @f$\delta g_R^f(\mu)@f$
      */
     // no generation mixing
-    const double deltaGR_f_mu(const Particle p, const double mu) const;
+    virtual const double deltaGR_f_mu(const Particle p, const double mu) const;
     
     /////////////////////// Corrections to LH and RH Wff couplings (scale independent and dependent) /////////////////////////    
     

@@ -64,7 +64,7 @@ gslpp::vector<double> CPenguinBox::WMatchP(orders order)
 {
     double x = model.getMatching().x_t(model.getMuw());
 
-    double l = log(model.getMuw() * model.getMuw() / model.Mw_tree() / model.Mw_tree());
+    double l = log(model.getMuw() * model.getMuw() / model.Mw_tree_0() / model.Mw_tree_0());
 
     switch (order) {
         case(LO):
@@ -158,7 +158,7 @@ double CPenguinBox::BmatchP(orders order)
 
 gslpp::vector<double> CPenguinBox::WMatchB(orders order)
 {
-    double l = log(model.getMuw() * model.getMuw() / model.Mw_tree() / model.Mw_tree());
+    double l = log(model.getMuw() * model.getMuw() / model.Mw_tree_0() / model.Mw_tree_0());
 
     switch (order) {
         case(LO):

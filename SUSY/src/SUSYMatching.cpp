@@ -195,7 +195,7 @@ void SUSYMatching::updateSUSYParameters()
     v = mySUSY.v();
     v1 = mySUSY.v1();
     v2 = mySUSY.v2();
-    gW = sqrt(8. * mySUSY.getGF() / sqrt(2.)) * mySUSY.Mw_tree();
+    gW = sqrt(8. * mySUSY.getGF() / sqrt(2.)) * mySUSY.Mw_tree_0();
     myN = mySUSY.getN();
     myV = mySUSY.getV();
     myU = mySUSY.getU();
@@ -210,7 +210,7 @@ void SUSYMatching::updateSUSYParameters()
 //    std::cout << mym_sn_sq << " mym_sn_sq " << std::endl;
 //    std::cout << mym_se_sq << " mym_se_sq " << std::endl;
     
-    mW = mySUSY.Mw_tree();
+    mW = mySUSY.Mw_tree_0();
     sinthetaW = sqrt(mySUSY.StandardModel::sW2(mW));
 
     upQmassM.assign(0,0,mySUSY.Mq_Q(mySUSY.UP));
@@ -411,7 +411,7 @@ double SUSYMatching::DLLp(double a, double b, int k) {
             std::cout << "MU2squarks = " << mySUSY.getMsu2() << std::endl;
             std::cout << "Mgluino = " << mySUSY.getM3() << std::endl;
             std::cout << "MHp = " << mySUSY.getMHp() << std::endl;
-            std::cout << "Mw_tree = " << mySUSY.Mw_tree() << std::endl;
+            std::cout << "Mw_tree = " << mySUSY.Mw_tree_0() << std::endl;
             std::cout << "Mup(Q_S) = " << mySUSYMQ(0) << std::endl;
             std::cout << "Mdown(Q_S) = " << mySUSYMQ(1) << std::endl;
             std::cout << "Mc(Q_S) = " << mySUSYMQ(2) << std::endl;
@@ -960,7 +960,7 @@ void SUSYMatching::Comp_VdDNL(int flag){
     
     gslpp::complex VdDNL_bkj(0., 0., false);
     /* tree-level cW2 */
-    double cW2 = mySUSY.Mw_tree()*mySUSY.Mw_tree()/mySUSY.getMz()/mySUSY.getMz();
+    double cW2 = mySUSY.Mw_tree_0()*mySUSY.Mw_tree_0()/mySUSY.getMz()/mySUSY.getMz();
     /* SM value for cW2 in the on-shell scheme */
     //double cW2 = mySUSY.StandardModel::cW2();
     /* MSSM value for cW2 in the on-shell scheme */
@@ -1032,7 +1032,7 @@ void SUSYMatching::Comp_VdDNR(int flag) {
 
     gslpp::complex VdDNR_bkj(0., 0., false);
     /* tree-level cW2 */
-    double cW2 = mySUSY.Mw_tree()*mySUSY.Mw_tree()/mySUSY.getMz()/mySUSY.getMz();
+    double cW2 = mySUSY.Mw_tree_0()*mySUSY.Mw_tree_0()/mySUSY.getMz()/mySUSY.getMz();
     /* SM value for cW2 in the on-shell scheme */
     //double cW2 = mySUSY.StandardModel::cW2();
     /* MSSM value for cW2 in the on-shell scheme */
@@ -1694,7 +1694,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::CdF2dHp(int b, int q, int Dmixingfla
     
     
     int I, J, k, l, S, O;
-    double M2W = mySUSY.Mw_tree();
+    double M2W = mySUSY.Mw_tree_0();
     double M2H = mySUSY.getMHp();
     double M2I;
     double M2J;
@@ -3411,7 +3411,7 @@ gslpp::vector <gslpp::complex> SUSYMatching::CalcC7(int b, int q) {
     gslpp::complex CLO(0., 0., false);
     double m2top = mySUSYMQ(4) * mySUSYMQ(4);
     double M2Hp = mySUSY.getMHp() * mySUSY.getMHp();
-    double M2W = mySUSY.Mw_tree() * mySUSY.Mw_tree();
+    double M2W = mySUSY.Mw_tree_0() * mySUSY.Mw_tree_0();
 
     gslpp::vector<double> myMU2Squarks(6, 0.);
     myMU2Squarks = mySUSY.getMsu2();
@@ -3765,7 +3765,7 @@ gslpp::complex SUSYMatching::bsll_DeltaC7_SUSY()
 {
 
     double pi = M_PI;
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double mt = mySUSY.Mq_Q(mySUSY.TOP);
     double mb = mySUSY.Mq_Q(mySUSY.BOTTOM);
     double g3 = sqrt(4. * pi * Als);
@@ -3813,7 +3813,7 @@ gslpp::complex SUSYMatching::bsll_Y_SUSY(int lep_pair)
 
 
     double pi = M_PI;
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double mt = mySUSY.Mq_Q(mySUSY.TOP);
     double g3 = sqrt(4. * pi * Als);
     double sw2 = sinthetaW*sinthetaW;
@@ -3914,7 +3914,7 @@ gslpp::complex SUSYMatching::bsll_Z_SUSY(int lep_pair)
 {
 
     double pi = M_PI;
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double sw2 = sinthetaW*sinthetaW;
     double mt = mySUSY.Mq_Q(mySUSY.TOP);
 
@@ -4052,7 +4052,7 @@ void SUSYMatching::NeutralinoRemixing() {
 
     NeutralinoRemixing();
 
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double pi = M_PI;
     double piconst = 1.0/(32.0 * pi * pi);
     double sw2 = mySUSY.StandardModel::sW2(MW);
@@ -4367,7 +4367,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::BFunctions(int li_to_lj) {
 
     NeutralinoRemixing();
 
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double pi = M_PI;
     double sw2 = mySUSY.StandardModel::sW2(MW);
     double stw = sqrt(sw2);
@@ -4729,7 +4729,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::BHFunctions(int li_to_lj) {
     NeutralinoRemixing();
 
     double MZ = mySUSY.getMz();
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double pi = M_PI;
     double piconst = 1.0/(32.0 * pi * pi);
     double sw2 = mySUSY.StandardModel::sW2(MW);
@@ -6223,7 +6223,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::DFunctions() {
 
     NeutralinoRemixing();
 
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double pi = M_PI;
     double sw2 = mySUSY.StandardModel::sW2(MW);
     double stw = sqrt(sw2);
@@ -6360,7 +6360,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::FFunctions(int li_to_lj) {
     NeutralinoRemixing();
 
     double MZ = mySUSY.getMz();
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double pi = M_PI;
     double piconst = 1.0/(32.0 * pi * pi);
     double sw2 = mySUSY.StandardModel::sW2(MW);
@@ -6621,7 +6621,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::gminus2mu() {
 
     NeutralinoRemixing();
 
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double pi = M_PI;
     double piconst = 1.0/(32.0 * pi * pi);
     double sw2 = mySUSY.StandardModel::sW2(MW);
@@ -7473,7 +7473,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::C7_Lepton(int li_to_lj) {
 gslpp::vector<gslpp::complex> SUSYMatching::C9_Lepton(int li_to_lj) {
 
     double MZ = mySUSY.getMz();
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double sw2 = mySUSY.StandardModel::sW2(MW);
     double cw2 = 1.0 - sw2;
 
@@ -7493,7 +7493,7 @@ gslpp::vector<gslpp::complex> SUSYMatching::C9_Lepton(int li_to_lj) {
 gslpp::vector<gslpp::complex> SUSYMatching::C10_Lepton(int li_to_lj) {
 
     double MZ = mySUSY.getMz();
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double sw2 = mySUSY.StandardModel::sW2(MW);
     double cw2 = 1.0 - sw2;
 
@@ -7622,7 +7622,7 @@ std::vector<WilsonCoefficient>& SUSYMatching::CMDLi3j(int li_lj) {
 
 std::vector<WilsonCoefficient>& SUSYMatching::CMmueconv() {
 
-    double MW = mySUSY.Mw_tree();
+    double MW = mySUSY.Mw_tree_0();
     double sw2 = mySUSY.StandardModel::sW2(MW);
 
     vmcmueconv = StandardModelMatching::CMmueconv();

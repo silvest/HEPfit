@@ -23,7 +23,7 @@ SUSYSpectrum::SUSYSpectrum(const SUSY & SUSY_in)
 
 bool SUSYSpectrum::CalcHiggs(double mh[4], gslpp::complex& saeff_i)
 {
-    double Mw = mySUSY.Mw_tree();
+    double Mw = mySUSY.Mw_tree_0();
     double Mz = mySUSY.getMz();
     double cos2b = 2.0 * mySUSY.getCosb() * mySUSY.getCosb() - 1.0;
 
@@ -51,7 +51,7 @@ bool SUSYSpectrum::CalcHiggs(double mh[4], gslpp::complex& saeff_i)
 
 bool SUSYSpectrum::CalcChargino(gslpp::matrix<gslpp::complex>& U_i, gslpp::matrix<gslpp::complex>& V_i, gslpp::vector<double>& mch_i)
 {
-    double Mw = mySUSY.Mw_tree();
+    double Mw = mySUSY.Mw_tree_0();
 
     Mchargino.assign(0, 0, mySUSY.getM2());
     Mchargino.assign(0, 1, sqrt(2) * Mw * mySUSY.getSinb());
@@ -77,7 +77,7 @@ bool SUSYSpectrum::CalcChargino(gslpp::matrix<gslpp::complex>& U_i, gslpp::matri
 
 bool SUSYSpectrum::CalcNeutralino(gslpp::matrix<gslpp::complex>& N_i, gslpp::vector<double>& mneu_i)
 {
-    double Mw = mySUSY.Mw_tree();
+    double Mw = mySUSY.Mw_tree_0();
     double Mz = mySUSY.getMz();
     double cW2 = Mw*Mw/Mz/Mz;
     double cW = sqrt(cW2);
@@ -130,7 +130,7 @@ bool SUSYSpectrum::CalcNeutralino(gslpp::matrix<gslpp::complex>& N_i, gslpp::vec
 
 bool SUSYSpectrum::CalcSup(gslpp::matrix<gslpp::complex>& Ru_i, gslpp::vector<double>& m_su2_i)
 {
-    double Mw = mySUSY.Mw_tree();
+    double Mw = mySUSY.Mw_tree_0();
     double Mz2 = mySUSY.getMz()*mySUSY.getMz();
     double sW2 = 1.0 - Mw*Mw/Mz2;
     double cos2b = 2.0 * mySUSY.getCosb() * mySUSY.getCosb() - 1.0;
@@ -171,7 +171,7 @@ bool SUSYSpectrum::CalcSup(gslpp::matrix<gslpp::complex>& Ru_i, gslpp::vector<do
 
 bool SUSYSpectrum::CalcSdown(gslpp::matrix<gslpp::complex>& Rd_i, gslpp::vector<double>& m_sd2_i)
 {
-    double Mw = mySUSY.Mw_tree();
+    double Mw = mySUSY.Mw_tree_0();
     double Mz2 = mySUSY.getMz()*mySUSY.getMz();
     double sW2 = 1.0 - Mw*Mw/Mz2;
     double cos2b = 2.0 * mySUSY.getCosb() * mySUSY.getCosb() - 1.0;
@@ -244,7 +244,7 @@ bool SUSYSpectrum::CalcSneutrino(gslpp::matrix<gslpp::complex>& Rn_i, gslpp::vec
 
 bool SUSYSpectrum::CalcSelectron(gslpp::matrix<gslpp::complex>& Rl_i, gslpp::vector<double>& m_se2_i)
 {
-    double Mw = mySUSY.Mw_tree();
+    double Mw = mySUSY.Mw_tree_0();
     double Mz2 = mySUSY.getMz()*mySUSY.getMz();
     double sW2 = 1.0 - Mw*Mw/Mz2;
     double cos2b = 2.0 * mySUSY.getCosb() * mySUSY.getCosb() - 1.0;

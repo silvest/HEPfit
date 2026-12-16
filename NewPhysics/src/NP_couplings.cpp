@@ -26,7 +26,7 @@ deltagZveveL::~deltagZveveL()
 
 double deltagZveveL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::NEUTRINO_1));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::NEUTRINO_1));
     double dg = myNPbase->deltaGL_f_mu(SM.getLeptons(StandardModel::NEUTRINO_1), mu);
@@ -52,7 +52,7 @@ deltagZvmuvmuL::~deltagZvmuvmuL()
 
 double deltagZvmuvmuL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::NEUTRINO_2));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::NEUTRINO_2));
     double dg = myNPbase->deltaGL_f_mu(SM.getLeptons(StandardModel::NEUTRINO_2), mu);
@@ -78,7 +78,7 @@ deltagZvtavtaL::~deltagZvtavtaL()
 
 double deltagZvtavtaL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::NEUTRINO_3));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::NEUTRINO_3));   
     double dg = myNPbase->deltaGL_f_mu(SM.getLeptons(StandardModel::NEUTRINO_3), mu);
@@ -105,7 +105,7 @@ deltagZeeL::~deltagZeeL()
 
 double deltagZeeL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::ELECTRON));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::ELECTRON));
     double dg = myNPbase->deltaGL_f_mu(SM.getLeptons(StandardModel::ELECTRON), mu);
@@ -131,7 +131,7 @@ deltagZeeR::~deltagZeeR()
 
 double deltagZeeR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::ELECTRON));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::ELECTRON));
     double dg = myNPbase->deltaGR_f_mu(SM.getLeptons(StandardModel::ELECTRON), mu);
@@ -156,7 +156,7 @@ deltagZmumuL::~deltagZmumuL()
 
 double deltagZmumuL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::MU));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::MU));
     double dg = myNPbase->deltaGL_f_mu(SM.getLeptons(StandardModel::MU), mu);
@@ -182,7 +182,7 @@ deltagZmumuR::~deltagZmumuR()
 
 double deltagZmumuR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::MU));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::MU));
     double dg = myNPbase->deltaGR_f_mu(SM.getLeptons(StandardModel::MU), mu);
@@ -207,7 +207,7 @@ deltagZtataL::~deltagZtataL()
 
 double deltagZtataL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::TAU));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::TAU));
     double dg = myNPbase->deltaGL_f_mu(SM.getLeptons(StandardModel::TAU), mu);
@@ -233,7 +233,7 @@ deltagZtataR::~deltagZtataR()
 
 double deltagZtataR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getLeptons(StandardModel::TAU));
     //double dgA = myNPbase->deltaGA_f(SM.getLeptons(StandardModel::TAU));
     double dg = myNPbase->deltaGR_f_mu(SM.getLeptons(StandardModel::TAU), mu);
@@ -259,7 +259,7 @@ deltagZuuL::~deltagZuuL()
 
 double deltagZuuL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::UP));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::UP));
     double dg = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::UP), mu);
@@ -285,7 +285,7 @@ deltagZuuR::~deltagZuuR()
 
 double deltagZuuR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::UP));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::UP));
     double dg = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::UP), mu);
@@ -310,7 +310,7 @@ deltagZuuV::~deltagZuuV()
 
 double deltagZuuV::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::UP));
     double dgL = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::UP), mu);
     double dgR = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::UP), mu);
@@ -360,7 +360,7 @@ deltagZccL::~deltagZccL()
 
 double deltagZccL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::CHARM));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::CHARM));
     double dg = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::CHARM), mu);
@@ -386,7 +386,7 @@ deltagZccR::~deltagZccR()
 
 double deltagZccR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::CHARM));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::CHARM));
     double dg = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::CHARM), mu);
@@ -413,7 +413,7 @@ deltagZttL::~deltagZttL()
 double deltagZttL::computeThValue()
 {
 //    Corrections to Ztt eff. couplings are 0 by default in NPBase, unless overrriden. 
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::TOP));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::TOP));
     double dg = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::TOP), mu);
@@ -440,7 +440,7 @@ deltagZttR::~deltagZttR()
 double deltagZttR::computeThValue()
 {
 //    Corrections to Ztt eff. couplings are 0 by default in NPBase, unless overrriden. 
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::TOP));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::TOP));
     double dg = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::TOP), mu);
@@ -466,7 +466,7 @@ deltagZttV::~deltagZttV()
 double deltagZttV::computeThValue()
 {
 //    Corrections to Ztt eff. couplings are 0 by default in NPBase, unless overrriden. 
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::TOP));
     double dgL = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::TOP), mu);
     double dgR = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::TOP), mu);
@@ -517,7 +517,7 @@ deltagZddL::~deltagZddL()
 
 double deltagZddL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::DOWN));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::DOWN));
     double dg = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::DOWN), mu);
@@ -543,7 +543,7 @@ deltagZddV::~deltagZddV()
 
 double deltagZddV::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::DOWN));
     double dgL = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::DOWN), mu);
     double dgR = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::DOWN), mu);
@@ -593,7 +593,7 @@ deltagZddR::~deltagZddR()
 
 double deltagZddR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::DOWN));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::DOWN)); 
     double dg = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::DOWN), mu); 
@@ -618,7 +618,7 @@ deltagZssL::~deltagZssL()
 
 double deltagZssL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::STRANGE));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::STRANGE));
     double dg = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::STRANGE), mu);
@@ -644,7 +644,7 @@ deltagZssR::~deltagZssR()
 
 double deltagZssR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::STRANGE));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::STRANGE));
     double dg = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::STRANGE), mu);
@@ -669,7 +669,7 @@ deltagZbbL::~deltagZbbL()
 
 double deltagZbbL::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::BOTTOM));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::BOTTOM)); 
     double dg = myNPbase->deltaGL_f_mu(SM.getQuarks(StandardModel::BOTTOM), mu); 
@@ -695,7 +695,7 @@ deltagZbbR::~deltagZbbR()
 
 double deltagZbbR::computeThValue()
 {
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     //double dgV = myNPbase->deltaGV_f(SM.getQuarks(StandardModel::BOTTOM));
     //double dgA = myNPbase->deltaGA_f(SM.getQuarks(StandardModel::BOTTOM)); 
     double dg = myNPbase->deltaGR_f_mu(SM.getQuarks(StandardModel::BOTTOM), mu); 
@@ -800,7 +800,7 @@ double deltagEffZeeL::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getLeptons(StandardModel::ELECTRON));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     
     double gLSM = (SM.getLeptons(StandardModel::ELECTRON)).getIsospin() 
     - ((SM.getLeptons(StandardModel::ELECTRON)).getCharge())*sw2_tree;
@@ -834,7 +834,7 @@ double deltagEffZeeR::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getLeptons(StandardModel::ELECTRON));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     
     double gLSM = (SM.getLeptons(StandardModel::ELECTRON)).getIsospin() 
     - ((SM.getLeptons(StandardModel::ELECTRON)).getCharge())*sw2_tree;
@@ -868,7 +868,7 @@ double deltagEffZmumuL::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getLeptons(StandardModel::MU));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     
     double gLSM = (SM.getLeptons(StandardModel::MU)).getIsospin() 
     - ((SM.getLeptons(StandardModel::MU)).getCharge())*sw2_tree;
@@ -902,7 +902,7 @@ double deltagEffZmumuR::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getLeptons(StandardModel::MU));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     
     double gLSM = (SM.getLeptons(StandardModel::MU)).getIsospin() 
     - ((SM.getLeptons(StandardModel::MU)).getCharge())*sw2_tree;
@@ -936,7 +936,7 @@ double deltagEffZtataL::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getLeptons(StandardModel::TAU));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     
     double gLSM = (SM.getLeptons(StandardModel::TAU)).getIsospin() 
     - ((SM.getLeptons(StandardModel::TAU)).getCharge())*sw2_tree;
@@ -970,7 +970,7 @@ double deltagEffZtataR::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getLeptons(StandardModel::TAU));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     
     double gLSM = (SM.getLeptons(StandardModel::TAU)).getIsospin() 
     - ((SM.getLeptons(StandardModel::TAU)).getCharge())*sw2_tree;
@@ -1005,7 +1005,7 @@ double deltagEffZccL::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getQuarks(StandardModel::CHARM));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     double Nc = 3.0;
     
     double gLSM = (SM.getQuarks(StandardModel::CHARM)).getIsospin() 
@@ -1040,7 +1040,7 @@ double deltagEffZccR::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getQuarks(StandardModel::CHARM));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());
     double Nc = 3.0;
     
     double gLSM = (SM.getQuarks(StandardModel::CHARM)).getIsospin() 
@@ -1075,7 +1075,7 @@ double deltagEffZssL::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getQuarks(StandardModel::STRANGE));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());    
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());    
     double Nc = 3.0;
     
     double gLSM = (SM.getQuarks(StandardModel::STRANGE)).getIsospin() 
@@ -1110,7 +1110,7 @@ double deltagEffZssR::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getQuarks(StandardModel::STRANGE));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());    
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());    
     double Nc = 3.0;
     
     double gLSM = (SM.getQuarks(StandardModel::STRANGE)).getIsospin() 
@@ -1145,7 +1145,7 @@ double deltagEffZbbL::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getQuarks(StandardModel::BOTTOM));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());    
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());    
     double Nc = 3.0;
     
     double gLSM = (SM.getQuarks(StandardModel::BOTTOM)).getIsospin() 
@@ -1180,7 +1180,7 @@ double deltagEffZbbR::computeThValue()
     double dAf = myNPbase->deltaA_f(SM.getQuarks(StandardModel::BOTTOM));    
     
     double GEff0 = 3.0 * M_PI / ( sqrt(2.0) * SM.getGF() * pow((SM.getMz()), 3.0) );
-    double sw2_tree = 1.0 - (SM.StandardModel::Mw_tree())*(SM.StandardModel::Mw_tree())/(SM.getMz())/(SM.getMz());    
+    double sw2_tree = 1.0 - (SM.getTrueSM().Mw_tree())*(SM.getTrueSM().Mw_tree())/(SM.getMz())/(SM.getMz());    
     double Nc = 3.0;
     
     double gLSM = (SM.getQuarks(StandardModel::BOTTOM)).getIsospin() 
@@ -1917,7 +1917,7 @@ deltagHWW::~deltagHWW()
 double deltagHWW::computeThValue()
 {
     double dg = myNPbase->deltaG3_hWW_mu(mu);
-    double gSM = 2.0 * (SM.StandardModel::Mw_tree())* (SM.StandardModel::Mw_tree()) / (SM.v());
+    double gSM = 2.0 * (SM.getTrueSM().Mw_tree())* (SM.getTrueSM().Mw_tree()) / (SM.v());
     
     return dg/gSM;
 }
@@ -2037,7 +2037,7 @@ double gHWZSMLin::computeThValue()
     double gZSM = (SM.getMz()) * (SM.getMz()) / (SM.v());
     
     double dgW = myNPbase->deltaG3_hWW_mu(mu);
-    double gWSM = 2.0 * (SM.StandardModel::Mw_tree())* (SM.StandardModel::Mw_tree()) / (SM.v());
+    double gWSM = 2.0 * (SM.getTrueSM().Mw_tree())* (SM.getTrueSM().Mw_tree()) / (SM.v());
     
     return (1.0 + dgW/gWSM - dgZ/gZSM);
 }
@@ -2426,7 +2426,7 @@ deltaMW::~deltaMW()
 
 double deltaMW::computeThValue()
 {
-    return (myNPbase->Mw())/SM.StandardModel::Mw() - 1.;
+    return (myNPbase->Mw())/(SM.getTrueSM().Mw()) - 1.;
 }
 
 /* -------------------------------------*/
@@ -4000,7 +4000,7 @@ dalphaMzRef::~dalphaMzRef()
 
 double dalphaMzRef::computeThValue()
 {
-    double aMz = SM.alphaMz();
+    double aMz = SM.getTrueSM().alphaMz();
     
     return (aMz - 0.007754942001072636)/0.007754942001072636;
 }

@@ -1705,7 +1705,7 @@ public:
      * @return @f$\delta g_L^f@f$
      */
     // no generation mixing
-    const double deltaGL_f(const Particle p) const;
+    virtual const double deltaGL_f(const Particle p) const;
 
     /**
      * @brief New physics contribution to the neutral-current right-handed coupling @f$g_R^f@f$.
@@ -1713,7 +1713,7 @@ public:
      * @return @f$\delta g_R^f@f$
      */
     // no generation mixing
-    const double deltaGR_f(const Particle p) const;
+    virtual const double deltaGR_f(const Particle p) const;
     
     /**
      * @brief New physics contribution to the neutral-current left-handed coupling @f$g_L^f@f$.
@@ -1722,7 +1722,7 @@ public:
      * @return @f$\delta g_L^f(\mu)@f$
      */
     // no generation mixing
-    const double deltaGL_f_mu(const Particle p, const double mu) const;
+    virtual const double deltaGL_f_mu(const Particle p, const double mu) const override;
 
     /**
      * @brief New physics contribution to the neutral-current right-handed coupling @f$g_R^f@f$.
@@ -1731,7 +1731,7 @@ public:
      * @return @f$\delta g_R^f(\mu)@f$
      */
     // no generation mixing
-    const double deltaGR_f_mu(const Particle p, const double mu) const;
+    virtual const double deltaGR_f_mu(const Particle p, const double mu) const override;
     
     // Modifications of Wff couplings
 

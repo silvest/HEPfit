@@ -11643,7 +11643,7 @@ double GeneralTHDMcache::updateCache()
     Ale=myGTHDM->getAle();
     Als=myGTHDM->getAlsMz();
     MZ=myGTHDM->getMz();
-    MW=MWGTHDM(myGTHDM->Mw_tree());
+    MW=MWGTHDM(myGTHDM->Mw_tree_0());
     cW2=cW2GTHDM(myGTHDM->c02());
     sW2=1.0-cW2;
     GF=1.0/(sqrt(2.0)*vev*vev);

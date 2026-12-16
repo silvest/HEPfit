@@ -96,7 +96,7 @@ bool FeynHiggsWrapper::SetFeynHiggsPars()
     //FHSetDebug(2);
     //FHSetDebug(3);
 
-    Mw_FHinput = mySUSY.Mw_tree(); /* Tree-level W-boson mass */
+    Mw_FHinput = mySUSY.Mw_tree_0(); /* Tree-level W-boson mass */
     //Mw_FHinput = mySUSY.StandardModel::Mw(); /* SM prediction, which should not be used, since mHl cannot be set before calling FeynHiggs. */
     //std::cout << "Mw = " << Mw_FHinput << " used in FeynHiggsWrapper::SetFeynHiggsPars()" << std::endl;
 

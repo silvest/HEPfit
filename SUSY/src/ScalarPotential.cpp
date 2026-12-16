@@ -31,7 +31,7 @@ gslpp::vector<double> SUSYScalarPotential::coefficients()
     double musq = muH.abs2();
     double mHdsq = mA*mA*tanb*tanb/(1.0+tanb*tanb)-0.5*MZ*MZ*(1.0-tanb*tanb)/(1.0+tanb*tanb)-musq;
     double vd = mySUSY.v1();
-    double Mw = mySUSY.Mw_tree();
+    double Mw = mySUSY.Mw_tree_0();
     double sw2 = mySUSY.StandardModel::sW2(Mw);
     double ttw2 = sw2/(1.0 - sw2);
     double g2sq = 8. * mySUSY.getGF() / sqrt(2.0) * Mw * Mw;

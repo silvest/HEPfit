@@ -12867,7 +12867,7 @@ double THDMcache::updateCache()
     mA2=myTHDM->getmA2();
     mHp2=myTHDM->getmHp2();
     Rpeps=myTHDM->getRpeps();
-    MW=MWTHDM(myTHDM->Mw_tree());
+    MW=MWTHDM(myTHDM->Mw_tree_0());
     cW2=cW2THDM(myTHDM->c02());
     /*This should be the only reference to the SM Higgs mass!*/
     mHl=myTHDM->getMHl();

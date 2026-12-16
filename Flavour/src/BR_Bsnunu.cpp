@@ -19,8 +19,8 @@ BR_Bsnunu::BR_Bsnunu(StandardModel& SM_i)
 double BR_Bsnunu::computeThValue()
 {
     double theta= asin(sqrt( (M_PI * mySM.getAle() )/( sqrt(2) *
-                  mySM.getGF() * mySM.Mw_tree() * 
-                  mySM.Mw_tree()) ));
+                  mySM.getGF() * mySM.Mw_tree_0() * 
+                  mySM.Mw_tree_0()) ));
     
     double z = mySM.getQuarks(QCD::CHARM).getMass()/
                mySM.getQuarks(QCD::BOTTOM).getMass();

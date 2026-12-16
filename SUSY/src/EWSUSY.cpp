@@ -1316,7 +1316,7 @@ double EWSUSY::Mw_MSSM() const
 {
     /* initial value for Mw */
     double Mw_org; 
-    Mw_org = mySUSY.Mw_tree(); /** This is kep this way for packaging: MUST BE INSPECTED **/
+    Mw_org = mySUSY.Mw_tree_0(); /** This is kep this way for packaging: MUST BE INSPECTED **/
     /* BEGIN: REMOVE FROM THE PACKAGE */
 #if FEYNHIGGS
     if(mySUSY.IsFlag_FH()) Mw_org = mySUSY.getMyFH()->getMw_FHinput(); /** This is kep this way for packaging: MUST BE INSPECTED **/
