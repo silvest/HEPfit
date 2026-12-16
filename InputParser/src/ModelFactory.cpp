@@ -13,7 +13,6 @@
 #include "NPHiggs.h"
 #include "NPZbbbar.h"
 #include "NPZbbbarLinearized.h"
-#include "NPSMEFTd6.h"
 #include "NPSMEFTd6General.h"
 #include "NPSMEFTd6U2qU1le.h"
 #include "NPSMEFTd6U2.h"
@@ -65,7 +64,6 @@ ModelFactory::ModelFactory()
     modelFactory["NPZbbbarLR"] = []() -> StandardModel* { return new NPZbbbar(true); };
     modelFactory["NPZbbbarLinearized"] = []() -> StandardModel* { return new NPZbbbarLinearized(false); };
     modelFactory["NPZbbbarLinearizedLR"] = []() -> StandardModel* { return new NPZbbbarLinearized(true); };
-    modelFactory["NPSMEFTd6"] = []() -> StandardModel* { return new NPSMEFTd6(false, false); };
     modelFactory["NPSMEFTd6General"] = []() -> StandardModel* { return new NPSMEFTd6General(); };
     modelFactory["NPSMEFTd6U2qU1le"] = []() -> StandardModel* { return new NPSMEFTd6U2qU1le(); };
     modelFactory["NPSMEFTd6U2"] = []() -> StandardModel* { return new NPSMEFTd6U2(); };
@@ -83,7 +81,6 @@ ModelFactory::ModelFactory()
     modelFactory["NPSMEFT6dtopquark"] = []() -> StandardModel* { return new NPSMEFT6dtopquark(); };
 
     modelFactory["SigmaBR"] = []() -> StandardModel* { return new SigmaBR(); };
-    modelFactory["NPSMEFTd6_LFU_QFU"] = []() -> StandardModel* { return new NPSMEFTd6(true, true); };
     modelFactory["HiggsKigen"] = []() -> StandardModel* { return new HiggsKigen(); };
     modelFactory["HiggsChiral"] = []() -> StandardModel* { return new HiggsChiral(); };
     modelFactory["NPDF2"] = []() -> StandardModel* { return new NPDF2(); };
