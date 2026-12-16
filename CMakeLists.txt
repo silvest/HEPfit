@@ -403,6 +403,7 @@ unset(HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION CACHE)
 unset(HEPFIT_BAT_HAS_PT_RESEEDING CACHE)
 unset(HEPFIT_BAT_HAS_CHAIN_RESEEDING CACHE)
 unset(HEPFIT_BAT_HAS_INTERVAL_JUMPS CACHE)
+unset(HEPFIT_BAT_HAS_PT_GAP_FILL CACHE)
 if(BAT_INSTALL)
   # The bundled download is legacy BAT even if the current prefix has a PT API.
   set(HEPFIT_BAT_HAS_DISJOINT_FLAT_PRIOR FALSE)
@@ -417,6 +418,7 @@ if(BAT_INSTALL)
   set(HEPFIT_BAT_HAS_PT_RESEEDING FALSE)
   set(HEPFIT_BAT_HAS_CHAIN_RESEEDING FALSE)
   set(HEPFIT_BAT_HAS_INTERVAL_JUMPS FALSE)
+  set(HEPFIT_BAT_HAS_PT_GAP_FILL FALSE)
 else()
 check_cxx_source_compiles("#include <BAT/BCDisjointFlatPrior.h>
 int main() { BCDisjointFlatPrior prior({{0., 1.}, {2., 3.}}); }
@@ -485,6 +487,13 @@ int main() {
     auto translate = BCEngineMCMC::kIntervalJumpTranslate;
     (void)configure; (void)output; (void)mirror; (void)translate;
 }" HEPFIT_BAT_HAS_INTERVAL_JUMPS)
+check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+int main() {
+    auto configure = &BCEngineMCMC::SetPTGapFill;
+    auto output = &BCEngineMCMC::SetPTGapFillOutput;
+    static_assert(BCEngineMCMC::kGapFillEvaluation == 6., \"worker code\");
+    (void)configure; (void)output;
+}" HEPFIT_BAT_HAS_PT_GAP_FILL)
 endif()
 set(CMAKE_REQUIRED_FLAGS "${_pt_saved_flags}")
 set(CMAKE_REQUIRED_INCLUDES "${_pt_saved_includes}")
@@ -504,6 +513,7 @@ message(STATUS "BAT supports resuming R-value history: ${HEPFIT_BAT_HAS_RESUME_R
 message(STATUS "BAT PT temperature adaptation: ${HEPFIT_BAT_HAS_PT_TEMPERATURE_ADAPTATION}")
 message(STATUS "BAT PT prerun replica reseeding: ${HEPFIT_BAT_HAS_PT_RESEEDING}; chain reseeding: ${HEPFIT_BAT_HAS_CHAIN_RESEEDING}")
 message(STATUS "BAT interval jumps for disjoint flat priors: ${HEPFIT_BAT_HAS_INTERVAL_JUMPS}")
+message(STATUS "BAT PT gap filling for disjoint flat priors: ${HEPFIT_BAT_HAS_PT_GAP_FILL}")
 
 unset(IBAT CACHE)
 unset(LBAT CACHE)
@@ -900,10 +910,14 @@ if(HEPFIT_BUILD_PT_TESTS)
     if(HEPFIT_BAT_HAS_INTERVAL_JUMPS)
       set(_interval_jump_test_option --expect-interval-jumps)
     endif()
+    set(_gap_fill_test_option "")
+    if(HEPFIT_BAT_HAS_PT_GAP_FILL)
+      set(_gap_fill_test_option --expect-gap-fill)
+    endif()
     add_test(NAME HEPfit_disjoint_prior COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
       ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_disjoint_prior.py
       --analysis $<TARGET_FILE:analysis> --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}"
-      ${_interval_jump_test_option})
+      ${_interval_jump_test_option} ${_gap_fill_test_option})
     set_tests_properties(HEPfit_disjoint_prior PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE
       ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")
   endif()

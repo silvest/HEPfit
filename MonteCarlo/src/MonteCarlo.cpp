@@ -65,6 +65,15 @@ std::string intervalJumpStatisticsFile(const std::string& outFile)
     return outFile.substr(0, outFile.size() - 5) + "_pt_interval_jumps.csv";
 }
 
+std::string gapFillStatisticsFile(const std::string& outFile)
+{
+    return outFile.substr(0, outFile.size() - 5) + "_pt_gap_fill.csv";
+}
+
+#ifdef HEPFIT_BAT_HAS_PT_GAP_FILL
+static_assert(BCEngineMCMC::kGapFillEvaluation == 6., "the MPI workers answer code 6 with the log-likelihood alone");
+#endif
+
 }
 
 MonteCarlo::MonteCarlo(
@@ -296,6 +305,11 @@ void MonteCarlo::Run(const int rank) {
                     pars.assign(recvbuff + 1, recvbuff + buffsize);
                     double ll = MCEngine.LogEval(pars);
                     MPI_Gather(&ll, 1, MPI_DOUBLE, sendbuff[0], 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
+                } else if (recvbuff[0] == 6.) { // PT gap filling: the log-likelihood alone, for a point
+                    // inside a gap of a flat_intervals prior; rank 0 adds the prior of the hot target.
+                    pars.assign(recvbuff + 1, recvbuff + buffsize);
+                    double ll = MCEngine.LogLikelihood(pars);
+                    MPI_Gather(&ll, 1, MPI_DOUBLE, sendbuff[0], 1, MPI_DOUBLE, 0, MPI_COMM_WORLD);
                 } else if (recvbuff[0] == 4.) { // compute LogLikelihood + LogAPrioriProbability
                     pars.assign(recvbuff + 1, recvbuff + buffsize);
                     double fh = MCEngine.Function_h(pars);
@@ -524,6 +538,7 @@ void MonteCarlo::Run(const int rank) {
                this ROOT prefix (a run with jumps rewrites them at its first checkpoint
                and at the end of every phase). Nothing is removed if validation fails. */
             std::remove(intervalJumpStatisticsFile(OutFile).c_str());
+            std::remove(gapFillStatisticsFile(OutFile).c_str());
             if (writechains) {
                 MCEngine.WriteMarkovChain(OutFile, "RECREATE", true, false); /*Run: true, PreRun: false*/
                 MCEngine.AddChains();
@@ -1076,6 +1091,10 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (pt.intervalJump)
         throw std::runtime_error("IntervalJump requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
+#ifndef HEPFIT_BAT_HAS_PT_GAP_FILL
+    if (!pt.gapFillWeights.empty())
+        throw std::runtime_error("PTGapFillWeights requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
     // Both modes return before sampling, so a jump request would be silently ignored.
     // (--loadRun and ReadPreRunData still run a main run, which makes jumps.)
     if (pt.intervalJump && (RunMinuitOnly || ComputeHessianOnly))
@@ -1111,6 +1130,17 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
 #ifdef HEPFIT_BAT_HAS_PT_STREAMING
         if (ptDiagnostics)
             MCEngine.SetPTDiagnosticsOutput(OutFile.substr(0, OutFile.size() - 5) + "_", 1000, 100);
+#endif
+#ifdef HEPFIT_BAT_HAS_PT_GAP_FILL
+        // Hot replicas may sample inside the gaps of flat_intervals priors; the cold chains
+        // keep the true prior. BAT checks the parameters here.
+        try {
+            MCEngine.SetPTGapFill(pt.gapFillWeights, pt.gapFillParameters);
+        } catch (const std::invalid_argument& e) {
+            throw std::runtime_error(std::string("PTGapFill: ") + e.what());
+        }
+        if (!pt.gapFillWeights.empty())
+            MCEngine.SetPTGapFillOutput(gapFillStatisticsFile(OutFile));
 #endif
         MCEngine.setNChains(MCEngine.GetNChains());
         writechains = true; // Cold samples are required for production diagnostics.

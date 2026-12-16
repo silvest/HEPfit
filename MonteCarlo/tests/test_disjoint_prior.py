@@ -24,6 +24,7 @@ def main():
     parser.add_argument('--mpiexec', required=True)
     parser.add_argument('--mpi-flags', default='')
     parser.add_argument('--expect-interval-jumps', action='store_true')
+    parser.add_argument('--expect-gap-fill', action='store_true')
     args = parser.parse_args()
     analysis = str(Path(args.analysis).resolve())
     flags = [flag for flag in args.mpi_flags.split(';') if flag]
@@ -122,6 +123,8 @@ PrintTrianglePlot false
 
         if args.expect_interval_jumps:
             check_interval_jumps(analysis, command, work, settings)
+        if args.expect_gap_fill:
+            check_gap_fill(analysis, command, work, settings)
 
         (work / 'model.conf').write_text(model_config())
         result = run(command, work)
@@ -211,6 +214,53 @@ def check_interval_jumps(analysis, command, work, settings):
     (work / 'mc.conf').write_text('IntervalJumpMaxBlock 2\n' + settings)
     result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
     assert 'require IntervalJump true' in result.stdout, result.stdout
+    (work / 'mc.conf').write_text(previous)
+
+
+def check_gap_fill(analysis, command, work, settings):
+    """PTGapFillWeights lets hot replicas sample inside the mtop gap; the cold chains never do."""
+    previous = (work / 'mc.conf').read_text()  # restored for the caller's next run
+    model = model_config(mtop_prior='flat_intervals 161 163.5 165 167')  # unequal widths are fine
+    (work / 'model.conf').write_text(model)
+    pt = 'ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
+    fill = 'PTGapFillWeights 0:0.5:1\nPTGapFillParameters mtop\n'
+    name = work / 'MCout_pt_gap_fill.csv'  # one name per ROOT prefix, with or without PT diagnostics
+    for diagnostics in ('', 'PTDiagnostics false\n'):
+        (work / 'mc.conf').write_text(pt + diagnostics + fill + settings)
+        run(command, work)  # three ranks: the workers evaluate gap points (code 6)
+        with open(name, newline='') as handle:
+            rows = list(csv.DictReader(handle))
+        assert {row['phase'] for row in rows} == {'prerun', 'production'}, rows
+        production = {int(row['temperature_index']): row for row in rows if row['phase'] == 'production'}
+        assert sorted(production) == [0, 1, 2], rows
+        assert [float(production[t]['weight']) for t in range(3)] == [0., 0.5, 1.], rows
+        assert int(production[0]['sweeps_in_gap']) == 0, production[0]
+        # Nearly flat in mtop at T = 4, so about a quarter of the hot sweeps lie in the gap.
+        assert float(production[2]['fraction_in_gap']) > 0.05, production[2]
+        with uproot.open(work / 'MCout.root') as output:
+            samples = output['StandardModel_mcmc'].arrays(library='np')
+        check_samples(samples['mtop'])  # cold chains: inside the intervals, both visited
+        np.testing.assert_allclose(samples['LogPrior'], -np.log(4.5))
+
+    # A successful rerun without gap filling removes the previous run's statistics.
+    (work / 'mc.conf').write_text(pt + settings)
+    run(command, work)
+    assert not name.exists(), list(work.iterdir())
+
+    for mc, message in ((fill + settings, 'PTGapFillWeights requires ParallelTempering true'),
+                        (pt + 'PTGapFillWeights 0:1\n' + settings,
+                         'PTGapFillWeights needs one weight per PTTemperatures entry'),
+                        (pt + 'PTGapFillWeights 0:0.5:1\nPTGapFillParameters top\n' + settings,
+                         "PTGapFill: Gap filling: no parameter named 'top'")):
+        (work / 'mc.conf').write_text(mc)
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert message in result.stdout, result.stdout
+    (work / 'model.conf').write_text(model_config())  # mtop Gaussian: nothing to fill
+    (work / 'mc.conf').write_text(pt + fill + settings)
+    result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+    assert "PTGapFill: Gap filling: parameter 'mtop' is not a parameter with a disjoint flat prior" in result.stdout, \
+        result.stdout
+    (work / 'model.conf').write_text(model)
     (work / 'mc.conf').write_text(previous)
 
 

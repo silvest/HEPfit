@@ -48,6 +48,8 @@ Start with `Analysis/MonteCarlo_PT.conf`. The new options are:
 | `IntervalJumpProbability 0.1` | Jump attempts per sweep and replica, in (0,1). |
 | `IntervalJumpMaxBlock 1` | A jump moves 1..n eligible parameters at once (size drawn uniformly); positive integer. |
 | `IntervalJumpMap mirror` | `mirror` (c -> -c for +-[a,b]) or `translate` (same position within the interval). |
+| `PTGapFillWeights 0:0.05:0.3:1` | Hot replicas may sample inside the gaps of `flat_intervals` priors, with this relative density per temperature (see below); default off. |
+| `PTGapFillParameters cHu cqq1_uu` | Parameters to fill; default every eligible one. Requires `PTGapFillWeights`. |
 
 With PT, `NChains` is the number of independent ladders and must be at least two.
 For example, four ladders with six temperatures have 24 replicas and four cold
@@ -380,7 +382,11 @@ observable analysis, and termination on invalid PT configuration. Configure
 `HEPfit_disjoint_prior` samples `flat_intervals` parameters; with a BAT that
 has interval jumps it also runs `IntervalJump true` with and without PT, checks
 the statistics CSV and that both intervals are visited, and that unequal widths
-and stray `IntervalJump*` options are rejected at configuration.
+and stray `IntervalJump*` options are rejected at configuration. With a BAT that
+has gap filling it runs `PTGapFillWeights` with and without PT diagnostics on
+three MPI ranks (workers evaluate gap points), checks that the cold chains never
+enter the gap while the hottest replicas do, the statistics CSV and its removal
+by a rerun without gap filling, and the configuration errors.
 
 With both new BAT APIs present, a second MPI integration test covers staged
 warmup with legacy/smooth scales and coordinate/joint proposals, for ordinary and
@@ -588,6 +594,61 @@ has been validated: a rerun with the same `--job_tag` and jumps off never leaves
 an earlier run's statistics next to the new ROOT file, and a rerun rejected by
 the configuration leaves the previous fit untouched. (BAT clears the same file
 by itself for a PT run with diagnostics and jumps off.)
+
+## Optional gap filling in hot replicas for `flat_intervals` priors
+
+Tempering flattens only the likelihood: the gaps between `flat_intervals` stay
+empty at every temperature. Local moves step over a gap in the gap-free
+coordinate, and interval jumps map a point to another interval, but both move a
+coefficient from one sign to the other with the rest of the state fixed. When
+the only good route between two modes is through the gap (a coefficient going
+through zero lets other parameters, such as couplings it multiplies, rearrange),
+no replica can take it. Rebuild HEPfit against a `bat_MPI` that reports `BAT PT
+gap filling for disjoint flat priors: 1` and add, with `ParallelTempering true`:
+
+```text
+PTTemperatures 1:3:10:30
+PTGapFillWeights 0:0.05:0.3:1
+PTGapFillParameters cHu cqq1_uu   # optional: default every eligible parameter
+```
+
+At temperature index t a filled parameter has, inside each gap between two of its
+intervals, `w_t` times its density on the intervals: the replicas sample
+L^(1/T_t) p(fold(x)) w_t^n(x), with n(x) the filled coordinates inside a gap and
+fold(x) the point with each of them moved to the nearest interval edge. `w0` must
+be 0, so the cold chains sample the true posterior and never enter a gap; the
+weights lie in [0,1], do not decrease and include a positive one; there is one
+per `PTTemperatures` entry and it stays with its index when `PTAdaptTemperatures`
+moves the temperatures. Eligible parameters are free and have two or more
+intervals within their range (unequal widths are fine); an unknown, fixed or
+ineligible name stops the run when it is configured (`PTGapFill: ...`).
+
+Hot replicas propose filled parameters in the parameter itself, so they walk
+into and through the gaps; cold replicas keep the gap-free coordinate. Points
+inside a gap are sent to the MPI workers with code 6, answered by
+`MonteCarloEngine::LogLikelihood` alone; rank 0 adds the prior. An exchange
+between indices a and b includes the factor (w_a/w_b)^(n(x_b) - n(x_a)), so a
+state with n coordinates in gaps moves down from weight w_hi to w_lo with
+probability about (w_lo/w_hi)^n and never reaches T = 1 before it leaves the
+gaps. Every temperature samples a valid target and T = 1 the posterior, so the
+weights change only how states travel. Hence:
+
+- fill only the parameters whose sectors stay disjoint across ladders (from
+  `*_pt_interval_jumps.csv`, those with no accepted flips at any temperature);
+  at w = 1 about a third of each filled sign-gap coordinate sits in its gap, and
+  with many of them exchanges stall;
+- keep the weights small just above T = 1 and grow them to 1 at the hot end.
+
+Prerun reseeding and interval jumps work with gap filling. A saved proposal may
+hold hot positions inside gaps; loaded into a run that does not fill that gap at
+that slot, they start from the nearest interval edge. Occupancy per phase and
+temperature index goes to `<root-prefix>_pt_gap_fill.csv`, rewritten every 1000
+sweeps and at the end of each phase: `phase, sweeps, temperature_index,
+temperature, weight, replica_sweeps, sweeps_in_gap, fraction_in_gap,
+mean_gap_coordinates`, summed over ladders; `sweeps_in_gap` is always 0 at index
+0. The log reports the fraction per index at the end of each phase. A run deletes
+this file when it creates its ROOT file, as for interval jumps. In the PT
+diagnostics, `log_prior` of a hot state includes the n log w term.
 
 ## Optional temperature-ladder optimization
 
