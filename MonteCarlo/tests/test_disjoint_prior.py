@@ -242,10 +242,15 @@ def check_gap_fill(analysis, command, work, settings):
         check_samples(samples['mtop'])  # cold chains: inside the intervals, both visited
         np.testing.assert_allclose(samples['LogPrior'], -np.log(4.5))
 
-    # A successful rerun without gap filling removes the previous run's statistics.
-    (work / 'mc.conf').write_text(pt + settings)
-    run(command, work)
-    assert not name.exists(), list(work.iterdir())
+    # A successful rerun without gap filling removes the previous run's statistics. HEPfit
+    # does that itself: test it without PT diagnostics, whose prefix makes BAT clear the
+    # file too, and without PT (a stale file stands in for the statistics there).
+    for rerun in (pt + 'PTDiagnostics false\n', ''):
+        if not name.exists():
+            name.write_text('stale\n')
+        (work / 'mc.conf').write_text(rerun + settings)
+        run(command, work)
+        assert not name.exists(), (rerun, list(work.iterdir()))
 
     for mc, message in ((fill + settings, 'PTGapFillWeights requires ParallelTempering true'),
                         (pt + 'PTGapFillWeights 0:1\n' + settings,

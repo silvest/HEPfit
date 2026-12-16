@@ -634,9 +634,13 @@ gaps. Every temperature samples a valid target and T = 1 the posterior, so the
 weights change only how states travel. Hence:
 
 - fill only the parameters whose sectors stay disjoint across ladders (from
-  `*_pt_interval_jumps.csv`, those with no accepted flips at any temperature);
-  at w = 1 about a third of each filled sign-gap coordinate sits in its gap, and
-  with many of them exchanges stall;
+  `*_pt_interval_jumps.csv`, those with no accepted flips at any temperature):
+  with many filled coordinates, hot states nearly always have some in a gap and
+  exchanges stall. Where the tempered likelihood is nearly flat, a coordinate
+  with a flat prior filled at weight w lies in its gaps a fraction wG/(wG + W) of
+  the time, with G the total width of its gaps and W that of its intervals: a
+  third at w = 1 for `-1.5 -0.5 0.5 1.5`, 0.82 for a gap of 1.8 in a span of
+  2.2. An informative likelihood can change this substantially;
 - keep the weights small just above T = 1 and grow them to 1 at the hot end.
 
 Prerun reseeding and interval jumps work with gap filling. A saved proposal may
