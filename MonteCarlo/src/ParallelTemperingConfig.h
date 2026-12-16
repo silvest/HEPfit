@@ -25,6 +25,21 @@
 /// Eligible parameters have two or more intervals within their limits, all of equal width,
 /// so the proposal is symmetric; unequal widths are rejected when the run is configured.
 /// The other keys require IntervalJump true.
+///
+/// Gap filling in hot replicas (requires ParallelTempering true): tempering flattens only
+/// the likelihood, so the gaps of flat_intervals priors stay empty at every temperature.
+///   PTGapFillWeights w0:w1:...      one weight per PTTemperatures entry: at temperature index t
+///                                   a filled parameter has, inside the gaps between its
+///                                   intervals, w_t times its density on the intervals. w0 must
+///                                   be 0 (the cold chains keep the true prior), the weights must
+///                                   lie in [0,1], not decrease, and include a positive one.
+///   PTGapFillParameters n1 n2 ...   the parameters to fill (default: every free parameter whose
+///                                   flat_intervals prior has two or more intervals in its range;
+///                                   unequal widths are allowed). Requires PTGapFillWeights.
+/// Hot replicas then cross between intervals through the gaps with ordinary local moves; a
+/// state inside a gap moves to a colder temperature with the weight ratio as extra factor, and
+/// never reaches T = 1. Gap points are evaluated by the MPI workers with code 6 (likelihood
+/// alone). Statistics go to <ROOT prefix>_pt_gap_fill.csv.
 struct HEPfitPTConfig {
     bool enabled = false;
     bool diagnostics = true;
@@ -40,6 +55,27 @@ struct HEPfitPTConfig {
     bool intervalJump = false, hasIntervalJumpOptions = false, intervalJumpTranslate = false;
     double intervalJumpProbability = 0.1;
     unsigned intervalJumpMaxBlock = 1;
+    std::vector<double> gapFillWeights;         // empty: gap filling off
+    std::vector<std::string> gapFillParameters; // empty: every eligible parameter
+
+    /// Values of a list option, separated by blanks, commas or colons.
+    static std::vector<double> ParseNumbers(const std::string& key, std::string line)
+    {
+        for (char& c : line) if (c == ',' || c == ':') c = ' ';
+        std::istringstream values(line);
+        std::vector<double> numbers;
+        std::string value;
+        while (values >> value) {
+            std::size_t used = 0;
+            double number;
+            try { number = std::stod(value, &used); }
+            catch (const std::exception&) { throw std::runtime_error("Invalid " + key + " value: " + value); }
+            if (used != value.size() || !std::isfinite(number))
+                throw std::runtime_error("Invalid " + key + " value: " + value);
+            numbers.push_back(number);
+        }
+        return numbers;
+    }
 
     /// Return false for a normal HEPfit option, true for a consumed PT option.
     bool ParseLine(std::string line)
@@ -53,22 +89,19 @@ struct HEPfitPTConfig {
                 key != "PTAdaptInterval" && key != "PTAdaptRounds" && key != "PTAdaptDamping" &&
                 key != "PTReseed" && key != "PTReseedThreshold" && key != "PTReseedMinSwaps" &&
                 key != "IntervalJump" && key != "IntervalJumpProbability" && key != "IntervalJumpMaxBlock" &&
-                key != "IntervalJumpMap") return false;
+                key != "IntervalJumpMap" && key != "PTGapFillWeights" && key != "PTGapFillParameters") return false;
         if (key == "PTTemperatures") {
             std::getline(input, line);
-            for (char& c : line) if (c == ',' || c == ':') c = ' ';
-            std::istringstream values(line);
-            temperatures.clear();
-            while (values >> value) {
-                std::size_t used = 0;
-                double temperature;
-                try { temperature = std::stod(value, &used); }
-                catch (const std::exception&) { throw std::runtime_error("Invalid PTTemperatures value: " + value); }
-                if (used != value.size() || !std::isfinite(temperature))
-                    throw std::runtime_error("Invalid PTTemperatures value: " + value);
-                temperatures.push_back(temperature);
-            }
+            temperatures = ParseNumbers(key, line);
             if (temperatures.empty()) throw std::runtime_error("PTTemperatures needs a temperature ladder.");
+        } else if (key == "PTGapFillWeights") {
+            std::getline(input, line);
+            gapFillWeights = ParseNumbers(key, line);
+            if (gapFillWeights.empty()) throw std::runtime_error("PTGapFillWeights needs one weight per temperature.");
+        } else if (key == "PTGapFillParameters") {
+            gapFillParameters.clear();
+            while (input >> value) gapFillParameters.push_back(value);
+            if (gapFillParameters.empty()) throw std::runtime_error("PTGapFillParameters needs parameter names.");
         } else {
             if (!(input >> value) || (input >> extra))
                 throw std::runtime_error(key + " requires exactly one value.");
@@ -138,6 +171,10 @@ struct HEPfitPTConfig {
             throw std::runtime_error("PTReseed requires ParallelTempering true.");
         if (hasIntervalJumpOptions && !intervalJump)
             throw std::runtime_error("IntervalJumpProbability/IntervalJumpMaxBlock/IntervalJumpMap require IntervalJump true.");
+        if (!gapFillParameters.empty() && gapFillWeights.empty())
+            throw std::runtime_error("PTGapFillParameters requires PTGapFillWeights.");
+        if (!gapFillWeights.empty() && !enabled)
+            throw std::runtime_error("PTGapFillWeights requires ParallelTempering true.");
         if (!enabled) {
             if (!temperatures.empty() || hasSwapInterval)
                 throw std::runtime_error("PTTemperatures/PTSwapInterval require ParallelTempering true.");
@@ -148,6 +185,22 @@ struct HEPfitPTConfig {
         for (std::size_t i = 0; i < temperatures.size(); ++i)
             if (!std::isfinite(temperatures[i]) || (i && temperatures[i] <= temperatures[i-1]))
                 throw std::runtime_error("PTTemperatures must be finite and strictly increasing from 1.");
+        if (!gapFillWeights.empty()) {
+            if (gapFillWeights.size() != temperatures.size())
+                throw std::runtime_error("PTGapFillWeights needs one weight per PTTemperatures entry.");
+            if (gapFillWeights.front() != 0.)
+                throw std::runtime_error("PTGapFillWeights must start with 0: the cold chains keep the true prior.");
+            bool positive = false;
+            for (std::size_t i = 0; i < gapFillWeights.size(); ++i) {
+                if (gapFillWeights[i] < 0. || gapFillWeights[i] > 1.)
+                    throw std::runtime_error("PTGapFillWeights must lie in [0,1].");
+                if (i && gapFillWeights[i] < gapFillWeights[i-1])
+                    throw std::runtime_error("PTGapFillWeights must not decrease along the ladder.");
+                positive |= gapFillWeights[i] > 0.;
+            }
+            if (!positive)
+                throw std::runtime_error("PTGapFillWeights needs a positive weight; remove it to disable gap filling.");
+        }
     }
 
     void ValidateAdaptation(bool staged, bool fixedProposal, unsigned settling, unsigned budget,

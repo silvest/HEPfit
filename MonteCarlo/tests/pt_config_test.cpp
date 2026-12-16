@@ -1,6 +1,8 @@
 #include "ParallelTemperingConfig.h"
 #include <iostream>
 #include <initializer_list>
+#include <string>
+#include <vector>
 
 static void check(bool condition) { if (!condition) throw std::runtime_error("PT config assertion failed"); }
 static void reject(std::initializer_list<const char*> lines)
@@ -118,5 +120,29 @@ int main()
                      "IntervalJumpMaxBlock 0", "IntervalJumpMaxBlock -1", "IntervalJumpMaxBlock 1.5",
                      "IntervalJumpMaxBlock 99999999999", "IntervalJumpMap reflect", "IntervalJumpMap"})
         reject({"IntervalJump true", bad});
+    // Gap filling: off by default, PT only, one weight per temperature, w0 = 0, in [0,1],
+    // non-decreasing, one positive; the parameter list requires weights.
+    check(plain.gapFillWeights.empty() && plain.gapFillParameters.empty());
+    HEPfitPTConfig fill;
+    for (auto line : {"ParallelTempering true", "PTTemperatures 1:3:10:30",
+                      "PTGapFillWeights 0:0.05, 0.3 1 # hot only", "PTGapFillParameters cHu  cqq1_uu # stuck"})
+        check(fill.ParseLine(line));
+    fill.ValidateAdaptation(true, true, 5, 200, 150, 20, true); // any prerun, fixed proposals too
+    check(fill.gapFillWeights == std::vector<double>({0., 0.05, 0.3, 1.})
+          && fill.gapFillParameters == std::vector<std::string>({"cHu", "cqq1_uu"}));
+    HEPfitPTConfig fillAll;
+    for (auto line : {"ParallelTempering true", "PTTemperatures 1:2:4", "PTGapFillWeights 0 0 1"})
+        check(fillAll.ParseLine(line));
+    fillAll.Validate();
+    check(fillAll.gapFillParameters.empty());
+    const char* pt3[] = {"ParallelTempering true", "PTTemperatures 1:2:4"};
+    for (auto bad : {"PTGapFillWeights 0 1", "PTGapFillWeights 0 0.5 1 1", "PTGapFillWeights 0.1 0.5 1",
+                     "PTGapFillWeights 0 -0.1 1", "PTGapFillWeights 0 0.5 1.5", "PTGapFillWeights 0 1 0.5",
+                     "PTGapFillWeights 0 0 0", "PTGapFillWeights 0 nan 1", "PTGapFillWeights 0 0.5x 1",
+                     "PTGapFillWeights", "PTGapFillParameters"})
+        reject({pt3[0], pt3[1], bad});
+    reject({pt3[0], pt3[1], "PTGapFillParameters cHu"});
+    reject({"PTGapFillWeights 0 1"});
+    reject({"ParallelTempering false", "PTGapFillWeights 0 1"});
     std::cout << "PT configuration validation passed\n";
 }
