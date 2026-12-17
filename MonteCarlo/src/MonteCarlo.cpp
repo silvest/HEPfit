@@ -18,7 +18,10 @@
 #ifdef _MPI
 #include <mpi.h>
 #endif
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <locale>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -103,6 +106,7 @@ MonteCarlo::MonteCarlo(
     HessianSoftThreshold = HESSIAN_SOFTTHRESHOLD;
     HessianSoftTarget = 0.;
     HessianSoftPasses = 2;
+    HessianPoints = "";
     CalculateNormalization = "false";
     NIterationNormalizationMC = 0;
     PrintAllMarginalized = false;
@@ -400,6 +404,24 @@ void MonteCarlo::Run(const int rank) {
                 BCLog::OpenLog(("HessianComputationResults" + JobTag + ".txt").c_str(), BCLog::debug, BCLog::debug);
                 RedirectHandle_t * rHandle = NULL;
                 gSystem->RedirectOutput(("HessianComputationResults" + JobTag + ".txt").c_str(), "a", rHandle);
+                if (!HessianPoints.empty()) {
+                    try {
+                        RunHessianPoints();
+                    } catch (...) {
+                        gSystem->RedirectOutput(0);
+#ifdef _MPI
+                        terminateMPIWorkers(buffsize);
+#endif
+                        throw;
+                    }
+                    gSystem->RedirectOutput(0);
+                    BCLog::OutSummary(("Hessians written to HessianPointsResults" + JobTag + ".txt").c_str());
+                    BCLog::CloseLog();
+#ifdef _MPI
+                    terminateMPIWorkers(buffsize);
+#endif
+                    return;
+                }
                 std::vector<double> point;
                 unsigned int Npars = MCEngine.GetNParameters();
                 for (unsigned int i = 0; i < Npars; i++)
@@ -888,6 +910,11 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
             if (beg->compare("true") == 0 || beg->compare("false") == 0) CrossCheckHessian = (beg->compare("true") == 0);
             else
                 throw std::runtime_error("\nERROR: CrossCheckHessian in the MonteCarlo configuration file: " + MCMCConf + " can only be 'true' or 'false'.\n");
+        } else if (beg->compare("HessianPoints") == 0) {
+            ++beg;
+            if (beg == tok.end() || beg->empty())
+                throw std::runtime_error("\nERROR: HessianPoints in the MonteCarlo configuration file: " + MCMCConf + " needs a file name.\n");
+            HessianPoints = *beg;
         } else if (beg->compare("ComputeHessianOnly") == 0) {
             ++beg;
             if (beg->compare("true") == 0 || beg->compare("false") == 0) ComputeHessianOnly = (beg->compare("true") == 0);
@@ -1099,6 +1126,8 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     // (--loadRun and ReadPreRunData still run a main run, which makes jumps.)
     if (pt.intervalJump && (RunMinuitOnly || ComputeHessianOnly))
         throw std::runtime_error("IntervalJump cannot be combined with RunMinuitOnly or ComputeHessianOnly: neither mode samples.");
+    if (!HessianPoints.empty() && (!ComputeHessianOnly || RunMinuitOnly))
+        throw std::runtime_error("HessianPoints requires ComputeHessianOnly true (and RunMinuitOnly false).");
     parallelTempering = pt.enabled;
     ptDiagnostics = pt.diagnostics;
     if (parallelTempering) {
@@ -1249,6 +1278,162 @@ void MonteCarlo::ReadPreRunData(std::string file)
     }
     MCEngine.SetInitialPositions(mode_all);
     MCEngine.SetInitialScaleFactors(scale_all);
+}
+
+namespace {
+std::string quoteHessianLabel(const std::string& value)
+{
+    std::string result = "\"";
+    for (char c : value) { if (c == '"') result += '"'; result += c; }
+    return result + '"';
+}
+
+std::vector<std::string> splitCSVLine(const std::string& line)
+{
+    std::vector<std::string> fields;
+    std::string field;
+    std::istringstream in(line);
+    while (std::getline(in, field, ',')) {
+        const size_t first = field.find_first_not_of(" \t\r"), last = field.find_last_not_of(" \t\r");
+        fields.push_back(first == std::string::npos ? std::string() : field.substr(first, last - first + 1));
+    }
+    if (!line.empty() && line.back() == ',') fields.push_back("");
+    return fields;
+}
+}
+
+void MonteCarlo::RunHessianPoints()
+{
+    const unsigned int Npars = MCEngine.GetNParameters();
+    std::ifstream in(HessianPoints.c_str());
+    if (!in)
+        throw std::runtime_error("HessianPoints: cannot open " + HessianPoints);
+    const std::string where = "HessianPoints " + HessianPoints + ": ";
+    std::string line;
+    if (!std::getline(in, line))
+        throw std::runtime_error(where + "empty file");
+    const std::vector<std::string> header = splitCSVLine(line);
+    if (header.empty() || header[0] != "label")
+        throw std::runtime_error(where + "the header must start with 'label'");
+    // Column of every parameter.
+    std::vector<int> column(Npars, -1);
+    for (unsigned int c = 1; c < header.size(); c++) {
+        unsigned int i = 0;
+        while (i < Npars && MCEngine.GetParameter(i).GetName() != header[c]) i++;
+        if (i == Npars)
+            throw std::runtime_error(where + "unknown or fixed parameter " + header[c]);
+        if (column[i] >= 0)
+            throw std::runtime_error(where + "parameter " + header[c] + " appears twice");
+        column[i] = c;
+    }
+    for (unsigned int i = 0; i < Npars; i++)
+        if (column[i] < 0)
+            throw std::runtime_error(where + "no column for parameter " + MCEngine.GetParameter(i).GetName());
+
+    std::vector<std::string> labels;
+    std::vector<std::vector<double> > points;
+    while (std::getline(in, line)) {
+        if (line.find_first_not_of(" \t\r") == std::string::npos) continue;
+        const std::vector<std::string> fields = splitCSVLine(line);
+        if (fields.size() != header.size())
+            throw std::runtime_error(where + "line " + std::to_string(points.size() + 2) + " has " + std::to_string(fields.size())
+                                     + " fields, the header " + std::to_string(header.size()));
+        const std::string& label = fields[0];
+        if (label.empty() || std::find(labels.begin(), labels.end(), label) != labels.end())
+            throw std::runtime_error(where + "point labels must be nonempty and distinct: " + label);
+        std::vector<double> point(Npars);
+        for (unsigned int i = 0; i < Npars; i++) {
+            const std::string& text = fields[column[i]];
+            std::istringstream value(text);
+            value.imbue(std::locale::classic());
+            if (!(value >> point[i]) || !(value >> std::ws).eof() || !std::isfinite(point[i]))
+                throw std::runtime_error(where + "bad value '" + text + "' of " + MCEngine.GetParameter(i).GetName() + " at point " + label);
+            if (!(MCEngine.getDistanceToPriorBoundary(i, point[i]) > 0.))
+                throw std::runtime_error(where + "point " + label + ": " + MCEngine.GetParameter(i).GetName()
+                                         + " lies on or outside the boundary of its range, or inside a gap of its prior");
+        }
+        labels.push_back(label);
+        points.push_back(point);
+    }
+    if (points.empty())
+        throw std::runtime_error(where + "no points");
+
+    const std::string output = "HessianPointsResults" + JobTag + ".txt";
+    std::vector<gslpp::matrix<double> > hessians;
+    std::vector<std::vector<double> > gradients, steps;
+    std::vector<std::vector<int> > statuses;
+    std::vector<double> values;
+    auto write = [&]() {
+        const std::string tmp = output + ".tmp";
+        {
+            std::ofstream out(tmp.c_str(), std::ios::trunc);
+            if (!out) throw std::runtime_error("HessianPoints: cannot open " + tmp);
+            out.imbue(std::locale::classic());
+            out << std::setprecision(17);
+            out << "HEPFIT_HESSIANS 1\nPARAMETERS " << Npars << "\n";
+            for (unsigned int i = 0; i < Npars; i++) {
+                const BCParameter& par = MCEngine.GetParameter(i);
+                const ModelParameter& input = MCEngine.getVariedParameter(i);
+                out << quoteHessianLabel(par.GetName()) << ' ' << par.GetLowerLimit() << ' ' << par.GetUpperLimit();
+                if (!input.getFlatIntervals().empty()) {
+                    out << " INTERVALS " << input.getFlatIntervals().size();
+                    for (const auto& interval : input.getFlatIntervals()) out << ' ' << interval.first << ' ' << interval.second;
+                } else if (input.geterrf() != 0. && input.geterrg() == 0.)
+                    out << " FLAT";
+                else
+                    out << " OTHER";
+                out << '\n';
+            }
+            out << "POINTS " << hessians.size() << '\n';
+            auto row = [&](const std::vector<double>& v) {
+                for (unsigned int i = 0; i < v.size(); i++) out << (i ? " " : "") << v[i];
+                out << '\n';
+            };
+            for (unsigned int k = 0; k < hessians.size(); k++) {
+                out << "POINT " << quoteHessianLabel(labels[k]) << ' ' << values[k] << '\n';
+                row(points[k]);
+                row(gradients[k]);
+                row(steps[k]);
+                for (unsigned int i = 0; i < Npars; i++) out << (i ? " " : "") << statuses[k][i];
+                out << '\n';
+                for (unsigned int i = 0; i < Npars; i++) {
+                    for (unsigned int j = 0; j < Npars; j++) out << (j ? " " : "") << hessians[k](i, j);
+                    out << '\n';
+                }
+            }
+            out << "END\n";
+            out.flush();
+            if (!out) throw std::runtime_error("HessianPoints: cannot write " + tmp);
+        }
+        if (std::rename(tmp.c_str(), output.c_str()) != 0)
+            throw std::runtime_error("HessianPoints: cannot replace " + output);
+    };
+
+    std::cout << "Computing the Hessian at " << points.size() << " points from " << HessianPoints << std::endl;
+    if (RefineHessianSoftDirections && !AdaptiveHessianStep)
+        BCLog::OutWarning("MonteCarlo::RunHessianPoints(): RefineHessianSoftDirections with AdaptiveHessianStep false: the refinement keeps the stiff block of the first pass, whose fixed steps are biased wherever the posterior is not quadratic over them.");
+    for (unsigned int k = 0; k < points.size(); k++) {
+        std::cout << std::endl << "Point " << k + 1 << " of " << points.size() << ": " << labels[k] << std::endl;
+        gslpp::matrix<double> Hessian(-MCEngine.computeHessian(points[k], HessianRelativeStep, AdaptiveHessianStep, HessianTarget));
+        const std::vector<double> gradient = MCEngine.getHessianGradient();
+        const double value = MCEngine.getHessianCentreValue();
+        const std::vector<double> step = MCEngine.getDerivativeSteps();
+        const std::vector<int> status = MCEngine.getDerivativeStepStatus();
+        if (RefineHessianSoftDirections)
+            for (unsigned int pass = 0; pass < HessianSoftPasses; pass++)
+                Hessian = MCEngine.refineHessianSoftDirections(points[k], Hessian, HessianSoftThreshold, HessianSoftTarget,
+                        pass == 0 ? 0. : MCEngine.getHessianNoise());
+        unsigned int nflat = 0, nfail = 0;
+        for (int st : status) { nflat += st == 2; nfail += st == 3; }
+        std::cout << "  log posterior " << value << "; " << nflat << " parameters flat over their range, "
+                  << nfail << " unusable" << std::endl;
+        hessians.push_back(Hessian);
+        gradients.push_back(gradient);
+        steps.push_back(step);
+        statuses.push_back(status);
+        values.push_back(value);
+        write();
+    }
 }
 
 void MonteCarlo::RunParallelMinuit()

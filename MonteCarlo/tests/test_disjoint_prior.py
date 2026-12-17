@@ -121,6 +121,7 @@ PrintTrianglePlot false
         log = (work / 'MinuitMinimizationResults.txt').read_text()
         assert 'cannot cross the gaps of disjoint flat priors' in log, log
 
+        check_hessian_points(analysis, command, work, settings)
         if args.expect_interval_jumps:
             check_interval_jumps(analysis, command, work, settings)
         if args.expect_gap_fill:
@@ -129,6 +130,92 @@ PrintTrianglePlot false
         (work / 'model.conf').write_text(model_config())
         result = run(command, work)
         assert warning not in result.stdout, result.stdout
+
+
+def read_hessians(path):
+    """Parse HessianPointsResults.txt: parameters (name, lower, upper, kind, intervals) and points."""
+    lines = iter(path.read_text().splitlines())
+    assert next(lines) == 'HEPFIT_HESSIANS 1'
+    count = int(next(lines).split()[1])
+    parameters = []
+    for _ in range(count):
+        line = next(lines)
+        name, rest = line[1:].split('" ', 1)
+        fields = rest.split()
+        intervals = [float(v) for v in fields[4:]] if fields[2] == 'INTERVALS' else []
+        if intervals:
+            assert int(fields[3]) * 2 == len(intervals), line
+        parameters.append((name, float(fields[0]), float(fields[1]), fields[2], intervals))
+    header = next(lines).split()
+    assert header[0] == 'POINTS'
+    points = []
+    for _ in range(int(header[1])):
+        line = next(lines)
+        assert line.startswith('POINT "'), line
+        label, value = line[len('POINT "'):].rsplit('" ', 1)
+        rows = [np.array([float(v) for v in next(lines).split()]) for _ in range(3)]
+        status = [int(v) for v in next(lines).split()]
+        hessian = np.array([[float(v) for v in next(lines).split()] for _ in range(count)])
+        points.append(dict(label=label, logpost=float(value), x=rows[0], gradient=rows[1], step=rows[2],
+                           status=status, hessian=hessian))
+    assert next(lines) == 'END'
+    return parameters, points
+
+
+def check_hessian_points(analysis, command, work, settings):
+    """HessianPoints computes the Hessian, gradient and log posterior at listed points."""
+    previous_model, previous = (work / 'model.conf').read_text(), (work / 'mc.conf').read_text()
+    model = model_config(mtop_prior='flat_intervals 161 163.5 165 167')
+    model = model.replace('ModelParameter mHl 125.09 0 0', 'ModelParameter mHl 125.09 0.5 0')
+    model = model.replace('ModelParameter AlsMz 0.1185 0 0', 'ModelParameter AlsMz 0.1185 0 0.002')
+    assert 'mHl 125.09 0.5 0' in model and 'AlsMz 0.1185 0 0.002' in model, model
+    (work / 'model.conf').write_text(model)
+    # Columns in any order; b differs from a by 0.1 in mHl only.
+    (work / 'points.csv').write_text('label,mHl,AlsMz,mtop\na,125.09,0.1185,162\nb,125.19,0.1185,162\n'
+                                     'right,125.0,0.1180,166\n')
+    hessian_settings = 'ComputeHessianOnly true\nHessianPoints points.csv\n' + settings
+    (work / 'mc.conf').write_text(hessian_settings)
+    run(command, work)
+    parameters, points = read_hessians(work / 'HessianPointsResults.txt')
+    kinds = {name: (kind, intervals) for name, _, _, kind, intervals in parameters}
+    assert kinds == {'mtop': ('INTERVALS', [161, 163.5, 165, 167]), 'mHl': ('OTHER', []), 'AlsMz': ('FLAT', [])}, kinds
+    names = [p[0] for p in parameters]
+    assert [p['label'] for p in points] == ['a', 'b', 'right'], points
+    expected = {'a': dict(mHl=125.09, AlsMz=0.1185, mtop=162), 'b': dict(mHl=125.19, AlsMz=0.1185, mtop=162),
+                'right': dict(mHl=125.0, AlsMz=0.1180, mtop=166)}
+    for point in points:
+        np.testing.assert_allclose(point['x'], [expected[point['label']][n] for n in names])
+        assert np.isfinite(point['logpost']) and np.all(np.isfinite(point['gradient'])), point
+        assert np.all(np.isfinite(point['hessian'])) and np.allclose(point['hessian'], point['hessian'].T), point
+        assert np.all(point['step'] > 0) and set(point['status']) <= {1, 2}, point
+        # The step along mtop keeps the stencil inside the interval of the point.
+        i = names.index('mtop')
+        x = point['x'][i]
+        low, high = (161, 163.5) if x < 164 else (165, 167)
+        assert low <= x - 2 * point['step'][i] and x + 2 * point['step'][i] <= high, point
+    # The log posterior at b agrees with the quadratic expansion around a, whose
+    # Gaussian prior on mHl alone has curvature 1 / 0.5^2.
+    a, b = points[0], points[1]
+    dx = b['x'] - a['x']
+    taylor = a['logpost'] + a['gradient'] @ dx - 0.5 * dx @ a['hessian'] @ dx
+    assert abs(b['logpost'] - taylor) < 1e-4, (b['logpost'], taylor)
+    j = names.index('mHl')
+    assert a['hessian'][j, j] > 0.5 * 4., a['hessian']
+
+    for csv_text, message in (('label,mHl,AlsMz,mtop\ngap,125.09,0.1185,164\n', 'inside a gap of its prior'),
+                              ('label,mHl,mtop\na,125.09,162\n', 'no column for parameter AlsMz'),
+                              ('label,mHl,AlsMz,mtop,top\na,125.09,0.1185,162,1\n', 'unknown or fixed parameter top'),
+                              ('label,mHl,AlsMz,mtop\na,125.09,0.1185\n', 'has 3 fields, the header 4'),
+                              ('label,mHl,AlsMz,mtop\na,125.09,0.1185,162\na,125.1,0.1185,162\n',
+                               'point labels must be nonempty and distinct')):
+        (work / 'points.csv').write_text(csv_text)
+        result = run(command, work, expect_success=False)
+        assert message in result.stdout, (message, result.stdout[-3000:])
+    (work / 'mc.conf').write_text('HessianPoints points.csv\n' + settings)
+    result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+    assert 'HessianPoints requires ComputeHessianOnly' in result.stdout, result.stdout
+    (work / 'model.conf').write_text(previous_model)
+    (work / 'mc.conf').write_text(previous)
 
 
 def jump_rows(path):

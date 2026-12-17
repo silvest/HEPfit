@@ -504,6 +504,42 @@ public:
     }
 
     /**
+     * @brief The gradient of Function_h() at the point of the last call to
+     * computeHessian(), by central differences with its steps (no extra evaluations).
+     * @return the gradient; an element is 0 where the model could not be evaluated
+     */
+    const std::vector<double>& getHessianGradient() const
+    {
+        return hessianGradient;
+    }
+
+    /**
+     * @brief Function_h() at the point of the last call to computeHessian().
+     */
+    double getHessianCentreValue() const
+    {
+        return hessianCentreValue;
+    }
+
+    /**
+     * @brief The input parameter behind BAT parameter @p i.
+     */
+    const ModelParameter& getVariedParameter(unsigned int i) const
+    {
+        return *variedParameters.at(i);
+    }
+
+    /**
+     * @brief The distance from @p x to the nearest end of the interval of the prior of
+     * parameter @p i that contains it (its range, or one of its flat intervals); 0 on a
+     * boundary, outside the range or inside a gap.
+     */
+    double getDistanceToPriorBoundary(unsigned int i, double x) const
+    {
+        return distanceToPriorBoundary(i, x);
+    }
+
+    /**
      * @brief A get method for the outcome of the last step calibration.
      * @return for each parameter: 1 if a step was accepted, 2 if the posterior does
      * not change anywhere inside the range of the parameter, 3 if the model could
@@ -785,6 +821,8 @@ private:
     int rank; ///< Rank of the process for a MPI run. Value is 0 for a serial run.
     std::vector<double> derivativeSteps; ///< The finite-difference step of each parameter in the last call to computeHessian().
     std::vector<int> derivativeStepStatus; ///< The outcome of the last step calibration, per parameter.
+    std::vector<double> hessianGradient; ///< The gradient of Function_h() at the point of the last call to computeHessian().
+    double hessianCentreValue = 0.; ///< Function_h() at the point of the last call to computeHessian().
     double hessianNoise; ///< The noise of Function_h() used by the last call to refineHessianSoftDirections().
     std::shared_ptr<TMinuitMinimizer> parallelMinimizer; ///< The minimizer of the last findModeParallel(), separate from that of BAT.
     std::shared_ptr<ROOT::Math::IMultiGradFunction> parallelFunction; ///< The function minimized by the last findModeParallel(), with its gradient.

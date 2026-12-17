@@ -2460,7 +2460,11 @@ gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>
 
     double worstDiscrepancy = 0.;
     std::string worstParameter;
+    hessianCentreValue = f.at(0);
+    hessianGradient.assign(Npars, 0.);
     for (unsigned int i = 0; i < Npars; i++) {
+        double d1 = (f.at(4 * i + 1) - f.at(4 * i + 2)) / 2. / step[i];
+        if (std::isfinite(d1)) hessianGradient[i] = d1;
         double d2 = (f.at(4 * i + 1) - 2. * f.at(0) + f.at(4 * i + 2)) / step[i] / step[i];
         double d2double = (f.at(4 * i + 3) - 2. * f.at(0) + f.at(4 * i + 4)) / 4. / step[i] / step[i];
         if (!std::isfinite(d2)) {

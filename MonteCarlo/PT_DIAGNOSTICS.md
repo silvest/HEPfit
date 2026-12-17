@@ -719,3 +719,34 @@ and configure staged warmup with positive settling. For caches saved without
 ladder optimization, each configured temperature must match the cache. The MPI integration test
 `HEPfit_temperature_adaptation` exercises both proposal types, diagnostic grids,
 cache restoration, cold-only production output and invalid configurations.
+
+## Hessians at chosen points
+
+`ComputeHessianOnly` computes the Hessian of the log posterior at one point. With
+
+```text
+ComputeHessianOnly       true
+HessianPoints            points.csv
+```
+
+it computes the gradient and the Hessian at every point of a CSV file instead, for
+example at the best sample of each mode of an earlier run, with the same options
+(`HessianTarget`, `RefineHessianSoftDirections`, ...) at every point. The file has a
+header line `label,<every free parameter>`, naming each parameter once in any
+order, and one line per point, with nonempty, distinct labels. Every value must
+lie strictly inside its range and, for `flat_intervals`, inside one of the
+intervals. The results, rewritten after each point, go to
+`HessianPointsResults<JobTag>.txt` (format `HEPFIT_HESSIANS 1`, described at
+`MonteCarlo::RunHessianPoints()`): per parameter its limits and prior kind
+(`FLAT`, `INTERVALS` with the intervals, or `OTHER`), and per point the log
+posterior, the point, the gradient, the finite-difference steps and their status,
+and minus the Hessian. Together they give the quadratic expansion of the log
+posterior around each point: comparing it with the samples of a mode shows how
+far the mode is from a Gaussian, and the eigenvectors show its constrained and
+its unbounded directions. Flat priors add nothing to the Hessian; their limits
+are in the file.
+
+`HEPfit_disjoint_prior` computes the Hessians at three points, two in one `mtop`
+interval and one in the other, and checks that the finite-difference steps stay
+inside the interval of each point, that the expansion around the first point
+predicts the log posterior at the second, and the configuration errors.
