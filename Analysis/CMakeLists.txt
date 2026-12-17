@@ -94,3 +94,17 @@ endif()
 
 INSTALL(TARGETS analysis DESTINATION bin COMPONENT executable)
 
+# Model tests (cmake -DHEPFIT_BUILD_MODEL_TESTS=ON, then make and ctest): built and linked like analysis.
+if(HEPFIT_BUILD_MODEL_TESTS)
+  add_executable(HEPfitSetParameterTest ../NewPhysics/tests/setparameter_test.cpp)
+  foreach(_prop LINK_LIBRARIES COMPILE_DEFINITIONS COMPILE_FLAGS LINK_FLAGS LINK_DEPENDS BUILD_RPATH)
+    get_target_property(_value analysis ${_prop})
+    if(_value)
+      set_property(TARGET HEPfitSetParameterTest PROPERTY ${_prop} "${_value}")
+    endif()
+  endforeach()
+  if(TARGET rgesolver_headers)
+    add_dependencies(HEPfitSetParameterTest rgesolver_headers)
+  endif()
+  add_test(NAME HEPfit_setParameter COMMAND HEPfitSetParameterTest)
+endif()
