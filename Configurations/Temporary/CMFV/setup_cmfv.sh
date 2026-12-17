@@ -19,6 +19,10 @@
 #                 is sampled (flat, measurement +- 50 sigma) and BBs1 is derived from it; BBs1 is fixed as a
 #                 parameter and its lattice prior is put on the derived value (Observable BBs1); the Jacobian is in
 #                 the model. Same posterior, without the Ftt - f_Bs^2 B_Bs degeneracy in the sampled coordinates.
+#   --dmd-param   Delta M_d parametrization (flag CMFV_DMdParametrization): the theory value of Delta M_d, CMFV_DMdTh,
+#                 is sampled (flat, measurement +- 50 sigma) and BBsoBBd is derived from it; BBsoBBd is fixed as a
+#                 parameter and its lattice prior is put on the derived value (Observable BBsoBBd); the Jacobian is in
+#                 the model. Same posterior, without the B_Bs/B_Bd - CKM degeneracy of Delta M_d in the sampled coordinates.
 #   --range NAME LO:HI  flat prior of the shift NAME (Ftt, CMFV_dX, ...) restricted to [LO, HI], applied last
 #                 (repeatable): one sign region of the free fit per run, e.g.
 #                 --range CMFV_dX -6:-2 --range CMFV_dY -3:-0.95 --range CMFV_dC7 -0.6:0.5
@@ -29,12 +33,13 @@ set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
 [ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
-ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0; RANGES=()
+ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0; DMDP=0; RANGES=()
 while [ $# -gt 0 ]; do
   a=$1
   case $a in
     --epsprime) EPSP=1 ;;
     --dms-param) DMSP=1 ;;
+    --dmd-param) DMDP=1 ;;
     --range) [[ $3 =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--range NAME LO:HI"; exit 1; }; RANGES+=("$2 $3"); shift 2 ;;
     --dE) DE=$2; shift; [[ $DE =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--dE LO:HI"; exit 1; } ;;
     --zdom) ZDOM=1 ;;
@@ -95,6 +100,16 @@ if [ $DMSP = 1 ]; then
   grep -E '^Observable\s+BBs1\s' UTfit.conf | grep -qw MCMC || { echo "--dms-param: failed to put the BBs1 prior on the derived value"; exit 1; }
   echo "ModelFlag       CMFV_DMsParametrization true" >> CMFV.conf
   echo "ModelParameter  CMFV_DMsTh  $M  0.  $(awk -v e=$EM 'BEGIN{print 50 * e}')" >> CMFV.conf
+fi
+if [ $DMDP = 1 ]; then
+  read B EB <<< "$(awk '$1=="ModelParameter" && $2=="BBsoBBd" {print $3, $4}' UTfit.conf)"
+  read M EM <<< "$(awk '$1=="Observable" && $2=="Dmd" {for (i=1; i<=NF; i++) if ($i=="weight") print $(i+1), $(i+2)}' UTfit.conf)"
+  [ -n "$B" ] && [ -n "$EB" ] && [ -n "$M" ] && [ -n "$EM" ] || { echo "--dmd-param: BBsoBBd or Dmd not found in UTfit.conf"; exit 1; }
+  sed -i -E "s/^(ModelParameter\s+BBsoBBd\s+)\S+\s+\S+\s+\S+/\1$B   0.   0./" UTfit.conf
+  sed -i -E "s/^(Observable\s+BBsoBBd\s+BBsoBBd\s+.*)noMCMC\s+noweight.*/\1MCMC weight $B  $EB  0./" UTfit.conf
+  grep -E '^Observable\s+BBsoBBd\s' UTfit.conf | grep -qw MCMC || { echo "--dmd-param: failed to put the BBsoBBd prior on the derived value"; exit 1; }
+  echo "ModelFlag       CMFV_DMdParametrization true" >> CMFV.conf
+  echo "ModelParameter  CMFV_DMdTh  $M  0.  $(awk -v e=$EM 'BEGIN{print 50 * e}')" >> CMFV.conf
 fi
 if [ $SM = 1 ]; then
   for p in Ftt CMFV_dX CMFV_dY CMFV_dZ CMFV_dC7; do setflat $p 0 0; done

@@ -178,6 +178,21 @@ void QCD::setBBs1Derived(double bbs1)
         BParameterMap.at("BBd").setBpars(0, bbs1 / BParameterMap.at("BBd").getBBsoBBd());
 }
 
+void QCD::setBBd1Derived(double bbd1)
+{
+    if (FlagCsi)
+        throw std::runtime_error("QCD::setBBd1Derived(): requires BBs1 and BBsoBBd as inputs (ModelFlag FlagCsi false)");
+    if (!computeBd)
+        throw std::runtime_error("QCD::setBBd1Derived(): the B_d bag parameters are not in use");
+    BParameterMap.at("BBd").setBpars(0, bbd1);
+    BParameterMap.at("BBd").setBBsoBBd(BParameterMap.at("BBs").getBpars()(0) / bbd1);
+}
+
+double QCD::getBBsoBBdCurrent() const
+{
+    return BParameterMap.at("BBd").getBBsoBBd();
+}
+
 bool QCD::PostUpdate()
 {
     if (computeFBd)
