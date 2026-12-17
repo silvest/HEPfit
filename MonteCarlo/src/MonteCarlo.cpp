@@ -566,25 +566,6 @@ void MonteCarlo::Run(const int rank) {
   
             MCEngine.CreateHistogramMaps();
             
-            /* Open root file for storing data. The configuration is validated and the
-               MCMC run starts here: drop the jump statistics left by an earlier run with
-               this ROOT prefix (a run with jumps rewrites them at its first checkpoint
-               and at the end of every phase). Nothing is removed if validation fails. */
-            std::remove(intervalJumpStatisticsFile(OutFile).c_str());
-            std::remove(gapFillStatisticsFile(OutFile).c_str());
-            std::remove(modeJumpStatisticsFile(OutFile).c_str());
-            std::remove(modeOccupancyFile(OutFile).c_str());
-            if (writechains) {
-                MCEngine.WriteMarkovChain(OutFile, "RECREATE", true, false); /*Run: true, PreRun: false*/
-                MCEngine.AddChains();
-            } else {
-                MCEngine.WriteMarkovChain(OutFile, "RECREATE", false, false);
-                MCEngine.InitializeMarkovChainTree();
-                MCEngine.WriteMarkovChainRun(false);
-                MCEngine.WriteMarkovChainPreRun(false);
-                if (MCEngine.getchainedObsSize() > 0 || MCEngine.getWriteLogLikelihoodChain() || MCEngine.getWriteParametersChain()) MCEngine.AddChains();
-            }
-            
             std::time_t ti = std::time(NULL);
 #if __GNUC__ >= 5 || defined __clang__
             std::cout << "\nMCMC run started at " << std::put_time(std::localtime(&ti), "%c %Z") << " (" << ti << "s since the Epoch)" << "\n" << std::endl;
@@ -598,7 +579,7 @@ void MonteCarlo::Run(const int rank) {
             // run the MCMC and marginalize w.r.t. to all parameters
             MCEngine.BCIntegrate::SetNbins(NBINSMODELPARS);
             MCEngine.SetMarginalizationMethod(BCIntegrate::kMargMetropolis);
-            if (FileIn != "")
+            if (!FileIn.empty())
                 MCEngine.LoadMCMC(FileIn);
             MCEngine.warnAboutFlatIntervalGaps();
             MCEngine.MarginalizeAll();
@@ -1143,8 +1124,9 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (!pt.proposalTransforms.empty())
         throw std::runtime_error("ProposalTransform requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
-    // Both modes return before sampling, so a jump request would be silently ignored.
-    // (--loadRun and ReadPreRunData still run a main run, which makes jumps.)
+    // Both modes return before sampling, so neither kind of move would be used.
+    if (!pt.proposalTransforms.empty() && (RunMinuitOnly || ComputeHessianOnly))
+        throw std::runtime_error("ProposalTransform cannot be combined with RunMinuitOnly or ComputeHessianOnly: neither mode samples.");
     if (pt.intervalJump && (RunMinuitOnly || ComputeHessianOnly))
         throw std::runtime_error("IntervalJump cannot be combined with RunMinuitOnly or ComputeHessianOnly: neither mode samples.");
     if (!pt.modeJumpLibrary.empty() && (RunMinuitOnly || ComputeHessianOnly))
@@ -1302,6 +1284,19 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         throw std::runtime_error("\nERROR: MaximumEfficiency (default 0.5) must be greater than MaximumEfficiency (default 0.15) in the MonteCarlo configuration file: " + MCMCConf + ".\n");
      if (CalculateNormalization.compare("MC") == 0 && NIterationNormalizationMC <= 0) 
         throw std::runtime_error(("\nMonteCarlo ERROR: CalculateNormalization cannot be set to MC without setting NIterationNormalizationMC > 0 in " + MCMCConf + " .\n").c_str());
+
+    // LoadProposal is checked by BAT during warmup. Defer replacing the previous
+    // fit and removing disabled diagnostics until BAT opens the production tree.
+    if (!RunMinuitOnly && !ComputeHessianOnly) {
+        std::vector<std::string> stale;
+        if (!pt.intervalJump) stale.push_back(intervalJumpStatisticsFile(OutFile));
+        if (pt.gapFillWeights.empty()) stale.push_back(gapFillStatisticsFile(OutFile));
+        if (pt.modeJumpLibrary.empty()) {
+            stale.push_back(modeJumpStatisticsFile(OutFile));
+            stale.push_back(modeOccupancyFile(OutFile));
+        }
+        MCEngine.PrepareOutput(OutFile, writechains, stale);
+    }
 }
 
 void MonteCarlo::ReadPreRunData(std::string file)
@@ -1327,14 +1322,12 @@ void MonteCarlo::ReadPreRunData(std::string file)
     } while (!IsEOF);
     if (mode.size() != MCEngine.GetNParameters())
         throw std::runtime_error("\nMonteCarlo::ReadPreRunData ERROR: wrong data size.\n");
-    std::vector<double> mode_all;
-    std::vector<double> scale_all;
-    for (unsigned int i = 0; i < MCEngine.GetNChains(); i++){
-        mode_all.insert(mode_all.end(), mode.begin(), mode.end());
-        scale_all.insert(scale_all.end(), scale.begin(), scale.end());
-    }
-    MCEngine.SetInitialPositions(mode_all);
-    MCEngine.SetInitialScaleFactors(scale_all);
+    // BAT broadcasts one parameter vector to every chain. A joint proposal
+    // uses a single scale, repeated on each row of the legacy file.
+    MCEngine.SetInitialPositions(mode);
+    if (MCEngine.GetProposeMultivariate() && !getFactorizedPreRun(MCEngine, 0))
+        scale.resize(1);
+    MCEngine.SetInitialScaleFactors(scale);
 }
 
 namespace {
