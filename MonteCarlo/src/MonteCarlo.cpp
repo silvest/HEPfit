@@ -1095,6 +1095,10 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (!pt.gapFillWeights.empty())
         throw std::runtime_error("PTGapFillWeights requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
+#ifndef HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS
+    if (!pt.proposalTransforms.empty())
+        throw std::runtime_error("ProposalTransform requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
     // Both modes return before sampling, so a jump request would be silently ignored.
     // (--loadRun and ReadPreRunData still run a main run, which makes jumps.)
     if (pt.intervalJump && (RunMinuitOnly || ComputeHessianOnly))
@@ -1171,6 +1175,27 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     }
     if (pt.intervalJump)
         MCEngine.SetIntervalJumpOutput(intervalJumpStatisticsFile(OutFile));
+#endif
+#ifdef HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS
+    // Local moves of these parameters step in log x or logit x, with the Jacobian in the
+    // acceptance. Checked here against the varied parameters, and again by BAT at its
+    // initialization (limits, priors).
+    for (const auto& t : pt.proposalTransforms) {
+        const unsigned index = MCEngine.GetParameters().Index(t.first);
+        if (index >= MCEngine.GetNParameters())
+            throw std::runtime_error("ProposalTransform: " + t.first + " is not a varied model parameter.");
+        const BCParameter& par = MCEngine.GetParameter(index);
+        const auto model = std::find_if(ModPars.begin(), ModPars.end(),
+                                        [&](const ModelParameter& p) { return p.getname() == t.first; });
+        if (model != ModPars.end() && !model->getFlatIntervals().empty())
+            throw std::runtime_error("ProposalTransform: " + t.first + " has a flat_intervals prior, whose "
+                                     "proposals step in its gap-free coordinate.");
+        if (!t.second && par.GetLowerLimit() < 0.)
+            throw std::runtime_error("ProposalTransform: log needs a lower limit >= 0, and " + t.first +
+                                     " starts at " + std::to_string(par.GetLowerLimit()) + ".");
+        MCEngine.SetProposalTransform(t.first, t.second ? BCEngineMCMC::kProposalLogit : BCEngineMCMC::kProposalLog);
+        std::cout << "Proposals of " << t.first << " step in " << (t.second ? "logit(" : "log(") << t.first << ").\n";
+    }
 #endif
 #ifdef HEPFIT_BAT_HAS_PROPOSAL_CACHE
     // Configure after final chain/temperature/proposal settings, before BAT initializes.
