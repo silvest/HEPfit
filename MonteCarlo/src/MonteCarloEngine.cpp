@@ -2462,9 +2462,15 @@ unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point
         const double scale = std::max({1., std::abs(centre), std::abs(up), std::abs(down)});
         roundoff[i] = 64. * eps * scale;
         const double change = (up - centre) + (down - centre);
+        // An unresolved second difference d bounds the curvature by d / dx^2,
+        // which changes the log posterior by d (range / dx)^2 across the prior.
+        // Below 0.01 the axis is flat (status 2). Near a bound dx is tiny, the
+        // bound says nothing and the axis stays unresolved (status 3).
+        const double range = GetParameter(i).GetRangeWidth();
+        const auto flatOnRange = [&](double d) { return d * (range / dx) * (range / dx) < 1.e-2; };
         if (std::abs(change) <= roundoff[i]) {
-            if (up == centre && down == centre && up2 == centre && down2 == centre &&
-                dx > std::sqrt(eps) * GetParameter(i).GetRangeWidth())
+            if ((up == centre && down == centre && up2 == centre && down2 == centre &&
+                 dx > std::sqrt(eps) * range) || flatOnRange(roundoff[i]))
                 derivativeStepStatus[i] = 2;
             continue;
         }
@@ -2472,8 +2478,11 @@ unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point
         // For small signals, require the doubled step to confirm the curvature.
         const double wide = ((up2 - centre) + (down2 - centre)) / 4.;
         if (std::abs(change) < std::sqrt(eps) * scale &&
-            (!std::isfinite(wide) || std::abs(change - wide) > 0.05 * std::max(std::abs(change), std::abs(wide))))
+            (!std::isfinite(wide) || std::abs(change - wide) > 0.05 * std::max(std::abs(change), std::abs(wide)))) {
+            if (flatOnRange(std::fmax(std::abs(change), std::abs(wide)))) derivativeStepStatus[i] = 2;
             continue;
+        }
+        derivativeStepStatus[i] = 1;
         curvature[i] = change / dx / dx;
         previousCurvature[i] = (4. * curvature[i] - wide / dx / dx) / 3.;
         slope[i] = (up - down) / (2. * dx);
@@ -2482,10 +2491,20 @@ unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point
         active.push_back(i);
     }
 
-    // A curvature-calibrated step can span a turning point. Compare two
-    // successive Richardson extrapolations of the slope. A failed 2h probe
-    // simply costs another halving. Never shrink the mixed-derivative steps
-    // just to resolve a first derivative.
+    // A curvature-calibrated step can span a turning point, so the gradient
+    // uses successively halved steps, never the mixed-derivative ones. Two
+    // successive Richardson extrapolations first approach each other, then
+    // drift apart once model noise dominates the difference quotient. Keep the
+    // closest pair. Accept its later estimate if their difference is small
+    // against the gradient or against sqrt|H_ii|, the slope one standard
+    // deviation away: it then moves a Newton step by less than 1e-3 sigma.
+    // Otherwise the gradient is NaN, while the resolved curvature keeps status 1.
+    const std::vector<double> diagonal(curvature);
+    std::vector<double> best(n, std::numeric_limits<double>::quiet_NaN());
+    std::vector<double> closest(n, std::numeric_limits<double>::infinity());
+    const auto acceptable = [&](unsigned i) {
+        return closest[i] <= 1.e-4 * std::abs(best[i]) + 1.e-3 * std::sqrt(std::abs(diagonal[i]));
+    };
     for (unsigned round = 0; !active.empty() && round < HESSIAN_MAXITER; ++round) {
         for (unsigned i : active) h[i] *= 0.5;
         const auto f = sample(active, h);
@@ -2510,19 +2529,38 @@ unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point
                 curvature[i] = c;
             }
             const double gradient = (4. * fine - slope[i]) / 3.;
-            const double tolerance = 1.e-6 * std::abs(gradient) + roundoff[i] / dx;
-            if (std::isfinite(gradient) && std::isfinite(previous[i]) &&
-                std::abs(gradient - previous[i]) <= tolerance) {
-                hessianGradient[i] = gradient;
-                derivativeStepStatus[i] = 1;
-            } else {
-                previous[i] = gradient;
-                slope[i] = fine;
-                retry.push_back(i);
+            const double difference = std::abs(gradient - previous[i]);
+            previous[i] = gradient;
+            slope[i] = fine;
+            if (!std::isfinite(gradient)) continue;
+            // A failed 2h probe simply costs another halving.
+            if (!std::isfinite(difference)) { retry.push_back(i); continue; }
+            if (difference < closest[i]) {
+                closest[i] = difference;
+                best[i] = gradient;
             }
+            if (difference <= 1.e-6 * std::abs(gradient) + roundoff[i] / dx) continue; // at the roundoff floor
+            if (acceptable(i) && difference > 2. * closest[i]) continue; // noise from here on
+            retry.push_back(i);
         }
         active.swap(retry);
     }
+
+    std::ostringstream unresolved;
+    unsigned nunresolved = 0;
+    for (unsigned i = 0; i < n; ++i) {
+        if (derivativeStepStatus[i] != 1) continue;
+        if (std::isfinite(best[i]) && acceptable(i))
+            hessianGradient[i] = best[i];
+        else {
+            hessianGradient[i] = std::numeric_limits<double>::quiet_NaN();
+            unresolved << " " << GetParameter(i).GetName();
+            ++nunresolved;
+        }
+    }
+    if (nunresolved > 0)
+        BCLog::OutWarning(("MonteCarloEngine::computeHessian(): the gradient did not settle for "
+                           + std::to_string(nunresolved) + " parameters and is NaN:" + unresolved.str()).c_str());
     return evaluations;
 }
 

@@ -223,8 +223,9 @@ private:
      *   POINTS m            then m blocks:
      *   POINT "label" logpost   (Function_h, log likelihood + log prior, at the point)
      *   the n values of the point, the n elements of the gradient of Function_h, the n
-     *   finite-difference steps, the n step statuses (1 accepted, 2 flat on the stencil,
-     *   3 unusable), and n lines with the rows of minus the Hessian of Function_h
+     *   finite-difference steps, the n step statuses (1 accepted, 2 flat across the range,
+     *   3 unusable; a gradient element that did not settle is nan), and n lines with
+     *   the rows of minus the Hessian of Function_h
      *   END
      */
     void RunHessianPoints();

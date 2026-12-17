@@ -1472,10 +1472,11 @@ void MonteCarlo::RunHessianPoints()
             values.push_back(MCEngine.getHessianCentreValue());
             steps.push_back(MCEngine.getDerivativeSteps());
             statuses.push_back(MCEngine.getDerivativeStepStatus());
-            unsigned int nflat = 0, nfail = 0;
+            unsigned int nflat = 0, nfail = 0, nnan = 0;
             for (int st : statuses.back()) { nflat += st == 2; nfail += st == 3; }
+            for (double g : gradients.back()) nnan += !std::isfinite(g);
             std::cout << "  log posterior " << values.back() << "; " << nflat << " parameters flat on the stencil, "
-                      << nfail << " unusable" << std::endl;
+                      << nfail << " unusable, " << nnan << " unresolved gradients" << std::endl;
             if (CrossCheckHessian) CompareHessianWithLegacy(points[k], Hessian);
             if (RefineHessianSoftDirections && nfail)
                 BCLog::OutWarning("Skipping soft-direction refinement because some derivatives are unusable.");

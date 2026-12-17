@@ -303,6 +303,16 @@ def check_hessian_derivatives(analysis, work, hessian_settings):
     np.testing.assert_allclose(nonlinear['gradient'], [0.2], atol=1e-5)
     np.testing.assert_allclose(nonlinear['hessian'], [[0.6]], atol=1e-5)
 
+    # A second difference of a few ulps, below the roundoff floor, still allows
+    # only a negligible curvature across the prior range: flat (status 2), not
+    # unusable. The samples are not bit-identical.
+    weak = fixed.replace('ModelParameter delR0l 0 0 0', 'ModelParameter delR0l 0 0 2')
+    (work / 'model.conf').write_text(weak + 'Observable weak delR0l weak -3 3 MCMC weight 0 5.8e6 0\n')
+    (work / 'points.csv').write_text('label,delR0l\nweak,0.1\n')
+    run(command, work)
+    flat, = read_hessians(output)[1]
+    assert flat['status'] == [2] and flat['gradient'][0] == 0 and flat['hessian'][0, 0] == 0, flat
+
 
 def jump_rows(path):
     with open(path, newline='') as handle:

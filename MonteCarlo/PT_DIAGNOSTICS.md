@@ -747,13 +747,18 @@ steps, status per parameter and **minus** the Hessian. Together these give the
 quadratic expansion of the log posterior around the point. Flat priors contribute
 no curvature inside their intervals.
 
-Gradients use successively smaller symmetric steps. Adaptive Hessian steps
+Gradients use successively smaller symmetric steps until successive estimates
+stop approaching each other, which happens once model noise dominates. The
+closest pair must agree to 1e-4 of the gradient or to 1e-3 of the square root of
+the curvature; otherwise the gradient element is `nan`. Adaptive Hessian steps
 shrink if the model fails at either offset. HEPfit also uses the gradient
 samples to extrapolate adaptive diagonal entries when successive estimates
 agree. Check the status of each parameter before using the expansion.
 
-- `1` means the derivative checks passed.
-- `2` means the log posterior was constant on the sampled axis.
+- `1` means the curvature was resolved. Its gradient element may still be `nan`.
+- `2` means the second difference was below roundoff or model noise. The
+  curvature it allows would change the log posterior by less than 0.01 across
+  the prior range. The diagonal and gradient elements are zero.
 - `3` means a derivative could not be resolved, for example near a prior
   boundary. Discard the affected gradient component and Hessian row and column.
   Zero placeholders there give no information about curvature. HEPfit skips
@@ -770,4 +775,5 @@ interval and one in the other, and checks that the finite-difference steps stay
 inside the interval of each point, that the expansion around the first point
 predicts the log posterior at the second, and that malformed files are rejected.
 It also tests derivative accuracy near bounds, hard likelihood cuts, nonlinear
-gradients, quoted labels and per-point legacy comparisons.
+gradients, flat directions below roundoff, quoted labels and per-point legacy
+comparisons.

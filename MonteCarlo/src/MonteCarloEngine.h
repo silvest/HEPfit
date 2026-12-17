@@ -510,7 +510,8 @@ public:
      * @brief The gradient of Function_h() at the point of the last call to
      * computeHessian(). With checkExpansion, successive central differences
      * are extrapolated at decreasing steps independently of the Hessian.
-     * @return the gradient. Entries with status 3 are unusable.
+     * @return the gradient. Entries with status 3 are unusable. With status 1,
+     * a component that does not settle above the model noise is NaN.
      */
     const std::vector<double>& getHessianGradient() const
     {
@@ -545,8 +546,9 @@ public:
 
     /**
      * @brief Outcome of the last step calibration and any final stencil checks.
-     * @return per parameter, 1 for accepted, 2 for no detectable change on
-     * the stencil, 3 for failed evaluations or unresolved derivatives.
+     * @return per parameter, 1 for a resolved curvature, 2 for no curvature that
+     * would change the log posterior by 0.01 across the prior range, 3 for failed
+     * evaluations or an unresolved curvature.
      */
     const std::vector<int>& getDerivativeStepStatus() const
     {
