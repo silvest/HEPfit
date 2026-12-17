@@ -2338,7 +2338,7 @@ std::vector<double> MonteCarloEngine::calibrateDerivativeSteps(const std::vector
                 /* nothing resolved yet: grow, unless the whole range has been used */
                 if (step[i] >= maxstep[i]) {
                     step[i] = maxstep[i];
-                    derivativeStepStatus[i] = 2; // flat over the range of the parameter
+                    derivativeStepStatus[i] = 2; // no curvature resolved on this stencil
                 } else
                     step[i] = std::min(step[i] * 4., maxstep[i]);
                 continue;
@@ -2376,31 +2376,158 @@ std::vector<double> MonteCarloEngine::calibrateDerivativeSteps(const std::vector
 
     {
         std::ostringstream line;
-        line << "  calibration complete: " << naccept << " accepted, " << nflat << " flat, "
-             << nfail << " unusable (" << nevaluations << " evaluations, "
+        line << "  calibration complete: " << naccept << " candidate steps, " << nflat << " unresolved, "
+             << nfail << " failed (" << nevaluations << " evaluations, "
              << duration(std::difftime(std::time(NULL), tstart)) << ")";
         progress(line.str());
     }
 
     if (nflat > 0) {
         std::ostringstream message;
-        message << "MonteCarloEngine::calibrateDerivativeSteps(): the log posterior does not change "
-                << "anywhere inside the range of " << nflat << " parameters, whose curvature is therefore zero:"
+        message << "MonteCarloEngine::calibrateDerivativeSteps(): no second difference resolved "
+                << "at the largest symmetric step for " << nflat << " parameters:"
                 << flatnames.str();
         BCLog::OutWarning(message.str().c_str());
     }
     if (nfail > 0) {
         std::ostringstream message;
-        message << "MonteCarloEngine::calibrateDerivativeSteps(): the model could not be evaluated at any step "
-                << "along " << nfail << " parameters, whose derivatives are unusable:" << failnames.str();
+        message << "MonteCarloEngine::calibrateDerivativeSteps(): the last trial step failed "
+                << "for " << nfail << " parameters:" << failnames.str();
         BCLog::OutWarning(message.str().c_str());
     }
 
     return step;
 }
 
+// values starts with the centre, then +h, -h, +2h, -2h for each axis.
+// Evaluate a whole round together so the MPI workers share the extra work.
+unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point, bool adaptive,
+        std::vector<double>& step, std::vector<double>& values, std::vector<double>& extrapolated)
+{
+    const double centre = values.at(0);
+    if (!std::isfinite(centre))
+        throw std::runtime_error("MonteCarloEngine::computeHessian(): the model cannot be evaluated at the point itself.");
+
+    const unsigned n = point.size();
+    unsigned evaluations = 0;
+    auto sample = [&](const std::vector<unsigned>& axes, const std::vector<double>& h) {
+        std::vector<std::vector<double> > points;
+        for (unsigned i : axes) {
+            points.push_back(point);
+            points.back()[i] += h[i];
+            points.push_back(point);
+            points.back()[i] -= h[i];
+        }
+        evaluations += points.size();
+        return computeFunction_h(points);
+    };
+
+    // Calibration may have exhausted its budget just after increasing h. Check
+    // the actual stencil, shrinking failed adaptive steps before the mixed rows.
+    for (unsigned round = 0; adaptive && round < HESSIAN_MAXITER; ++round) {
+        std::vector<unsigned> retry;
+        for (unsigned i = 0; i < n; ++i) {
+            const unsigned b = 4 * i + 1;
+            if (std::isfinite(values[b]) && std::isfinite(values[b + 1])) continue;
+            step[i] *= 0.5;
+            retry.push_back(i);
+        }
+        if (retry.empty()) break;
+        const auto f = sample(retry, step);
+        for (unsigned k = 0; k < retry.size(); ++k) {
+            const unsigned b = 4 * retry[k] + 1;
+            values[b + 2] = values[b];
+            values[b + 3] = values[b + 1];
+            values[b] = f[2 * k];
+            values[b + 1] = f[2 * k + 1];
+        }
+    }
+
+    const double eps = std::numeric_limits<double>::epsilon();
+    std::vector<double> h(step), slope(n), previous(n), roundoff(n);
+    std::vector<double> curvature(n), previousCurvature(n);
+    extrapolated.assign(n, std::numeric_limits<double>::quiet_NaN());
+    std::vector<unsigned> active;
+    for (unsigned i = 0; i < n; ++i) {
+        const unsigned b = 4 * i + 1;
+        const double x = point[i], dx = h[i];
+        const double up = values[b], down = values[b + 1];
+        const double up2 = values[b + 2], down2 = values[b + 3];
+        // Success requires distinct representable offsets and a second
+        // difference above the roundoff floor. At a bound even a Gaussian
+        // can give four identical samples, or a spurious huge curvature.
+        derivativeStepStatus[i] = 3;
+        if (!(dx > 0.) || !std::isfinite(dx) || !std::isfinite(up) || !std::isfinite(down) ||
+            !(x - 2*dx < x - dx && x - dx < x && x < x + dx && x + dx < x + 2*dx)) continue;
+        const double scale = std::max({1., std::abs(centre), std::abs(up), std::abs(down)});
+        roundoff[i] = 64. * eps * scale;
+        const double change = (up - centre) + (down - centre);
+        if (std::abs(change) <= roundoff[i]) {
+            if (up == centre && down == centre && up2 == centre && down2 == centre &&
+                dx > std::sqrt(eps) * GetParameter(i).GetRangeWidth())
+                derivativeStepStatus[i] = 2;
+            continue;
+        }
+        // Model evaluations can be noisier than floating-point subtraction.
+        // For small signals, require the doubled step to confirm the curvature.
+        const double wide = ((up2 - centre) + (down2 - centre)) / 4.;
+        if (std::abs(change) < std::sqrt(eps) * scale &&
+            (!std::isfinite(wide) || std::abs(change - wide) > 0.05 * std::max(std::abs(change), std::abs(wide))))
+            continue;
+        curvature[i] = change / dx / dx;
+        previousCurvature[i] = (4. * curvature[i] - wide / dx / dx) / 3.;
+        slope[i] = (up - down) / (2. * dx);
+        const double coarse = (up2 - down2) / (4. * dx);
+        previous[i] = (4. * slope[i] - coarse) / 3.;
+        active.push_back(i);
+    }
+
+    // A curvature-calibrated step can span a turning point. Compare two
+    // successive Richardson extrapolations of the slope. A failed 2h probe
+    // simply costs another halving. Never shrink the mixed-derivative steps
+    // just to resolve a first derivative.
+    for (unsigned round = 0; !active.empty() && round < HESSIAN_MAXITER; ++round) {
+        for (unsigned i : active) h[i] *= 0.5;
+        const auto f = sample(active, h);
+        std::vector<unsigned> retry;
+        for (unsigned k = 0; k < active.size(); ++k) {
+            const unsigned i = active[k];
+            const double dx = h[i], x = point[i];
+            if (!(x - dx < x && x < x + dx)) continue;
+            const double fine = (f[2 * k] - f[2 * k + 1]) / (2. * dx);
+            if (!std::isfinite(fine)) continue;
+            // Reuse these probes to cancel the leading h^2 bias of adaptive
+            // diagonals only if two successive extrapolations agree. Keep the
+            // widest such estimate to avoid amplifying model noise.
+            if (adaptive && !std::isfinite(extrapolated[i])) {
+                const double change = (f[2 * k] - centre) + (f[2 * k + 1] - centre);
+                const double c = change / dx / dx;
+                const double estimate = (4. * c - curvature[i]) / 3.;
+                if (std::abs(change) > roundoff[i] && std::isfinite(estimate) &&
+                    std::abs(estimate - previousCurvature[i]) <= 1.e-3 * std::abs(estimate))
+                    extrapolated[i] = previousCurvature[i];
+                previousCurvature[i] = estimate;
+                curvature[i] = c;
+            }
+            const double gradient = (4. * fine - slope[i]) / 3.;
+            const double tolerance = 1.e-6 * std::abs(gradient) + roundoff[i] / dx;
+            if (std::isfinite(gradient) && std::isfinite(previous[i]) &&
+                std::abs(gradient - previous[i]) <= tolerance) {
+                hessianGradient[i] = gradient;
+                derivativeStepStatus[i] = 1;
+            } else {
+                previous[i] = gradient;
+                slope[i] = fine;
+                retry.push_back(i);
+            }
+        }
+        active.swap(retry);
+    }
+    return evaluations;
+}
+
 gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>& point, double relStep, bool adaptive,
-        double target) {
+        double target, bool checkExpansion) {
 
     unsigned int Npars = GetNParameters();
     if (point.size() != Npars) {
@@ -2427,7 +2554,6 @@ gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>
             step[i] = getDerivativeStep(i, point, relStep);
         derivativeStepStatus.assign(Npars, 1);
     }
-    derivativeSteps = step;
 
     /* the stencil begins here: the calibration is a one-off, and folding it into
        the rate would make the first estimates of the time left far too pessimistic */
@@ -2450,6 +2576,15 @@ gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>
             points.push_back(p);
         }
     std::vector<double> f(computeFunction_h(points));
+    hessianCentreValue = f.at(0);
+    hessianGradient.assign(Npars, 0.);
+    std::vector<double> extrapolated;
+    if (checkExpansion) {
+        const unsigned extra = checkHessianAxes(point, adaptive, step, f, extrapolated);
+        ntotal += extra;
+        ndone += extra;
+    }
+    derivativeSteps = step;
     ndone += points.size();
     {
         std::ostringstream line;
@@ -2460,11 +2595,12 @@ gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>
 
     double worstDiscrepancy = 0.;
     std::string worstParameter;
-    hessianCentreValue = f.at(0);
-    hessianGradient.assign(Npars, 0.);
     for (unsigned int i = 0; i < Npars; i++) {
-        double d1 = (f.at(4 * i + 1) - f.at(4 * i + 2)) / 2. / step[i];
-        if (std::isfinite(d1)) hessianGradient[i] = d1;
+        if (checkExpansion && derivativeStepStatus[i] != 1) continue;
+        if (!checkExpansion) {
+            double d1 = (f.at(4 * i + 1) - f.at(4 * i + 2)) / 2. / step[i];
+            if (std::isfinite(d1)) hessianGradient[i] = d1;
+        }
         double d2 = (f.at(4 * i + 1) - 2. * f.at(0) + f.at(4 * i + 2)) / step[i] / step[i];
         double d2double = (f.at(4 * i + 3) - 2. * f.at(0) + f.at(4 * i + 4)) / 4. / step[i] / step[i];
         if (!std::isfinite(d2)) {
@@ -2478,6 +2614,7 @@ gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>
                 worstParameter = GetParameter(i).GetName();
             }
         }
+        if (checkExpansion && std::isfinite(extrapolated[i])) d2 = extrapolated[i];
         Hessian.assign(i, i, d2);
     }
 
@@ -2512,6 +2649,8 @@ gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>
             progress(line.str());
         }
         for (unsigned int j = i + 1; j < Npars; j++) {
+            if (checkExpansion && (derivativeStepStatus[i] == 3 || derivativeStepStatus[j] == 3))
+                continue;
             unsigned int b = 4 * (j - i - 1);
             double d2 = (fr.at(b) - fr.at(b + 1) - fr.at(b + 2) + fr.at(b + 3)) / 4. / step[i] / step[j];
             if (!std::isfinite(d2)) {
@@ -2522,6 +2661,15 @@ gslpp::matrix<double> MonteCarloEngine::computeHessian(const std::vector<double>
             }
             Hessian.assign(i, j, d2);
             Hessian.assign(j, i, d2);
+        }
+    }
+
+    if (checkExpansion) {
+        for (unsigned i = 0; i < Npars; ++i) {
+            if (badpar[i]) derivativeStepStatus[i] = 3;
+            if (derivativeStepStatus[i] == 3)
+                BCLog::OutWarning(("Unusable derivative stencil for " + GetParameter(i).GetName()
+                                   + " (status 3).").c_str());
         }
     }
 

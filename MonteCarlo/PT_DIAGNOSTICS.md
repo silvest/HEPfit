@@ -733,20 +733,41 @@ it computes the gradient and the Hessian at every point of a CSV file instead, f
 example at the best sample of each mode of an earlier run, with the same options
 (`HessianTarget`, `RefineHessianSoftDirections`, ...) at every point. The file has a
 header line `label,<every free parameter>`, naming each parameter once in any
-order, and one line per point, with nonempty, distinct labels. Every value must
-lie strictly inside its range and, for `flat_intervals`, inside one of the
-intervals. The results, rewritten after each point, go to
-`HessianPointsResults<JobTag>.txt` (format `HEPFIT_HESSIANS 1`, described at
-`MonteCarlo::RunHessianPoints()`): per parameter its limits and prior kind
-(`FLAT`, `INTERVALS` with the intervals, or `OTHER`), and per point the log
-posterior, the point, the gradient, the finite-difference steps and their status,
-and minus the Hessian. Together they give the quadratic expansion of the log
-posterior around each point: comparing it with the samples of a mode shows how
-far the mode is from a Gaussian, and the eigenvectors show its constrained and
-its unbounded directions. Flat priors add nothing to the Hessian; their limits
-are in the file.
+order, and one physical line per point. Double quotes protect commas in labels
+such as `"mode, A"`. Double a quote inside a quoted field to include it literally.
+Labels must be nonempty and distinct after decoding. Quote file names that contain
+spaces. Every value must lie strictly inside its range and, for `flat_intervals`,
+inside one of the intervals.
+
+After each point, HEPfit updates `HessianPointsResults<JobTag>.txt` (format
+`HEPFIT_HESSIANS 1`, described at `MonteCarlo::RunHessianPoints()`). It records
+the limits and prior kind of each parameter (`FLAT`, `INTERVALS` with the intervals,
+or `OTHER`). Each point includes the log posterior, coordinates, gradient, Hessian
+steps, status per parameter and **minus** the Hessian. Together these give the
+quadratic expansion of the log posterior around the point. Flat priors contribute
+no curvature inside their intervals.
+
+Gradients use successively smaller symmetric steps. Adaptive Hessian steps
+shrink if the model fails at either offset. HEPfit also uses the gradient
+samples to extrapolate adaptive diagonal entries when successive estimates
+agree. Check the status of each parameter before using the expansion.
+
+- `1` means the derivative checks passed.
+- `2` means the log posterior was constant on the sampled axis.
+- `3` means a derivative could not be resolved, for example near a prior
+  boundary. Discard the affected gradient component and Hessian row and column.
+  Zero placeholders there give no information about curvature. HEPfit skips
+  soft-direction refinement for this point.
+
+If the model fails at the point itself, the run stops and the file retains
+the completed points. With `CrossCheckHessian true`, the log
+`HessianComputationResults<JobTag>.txt` compares the first pass at each point
+with the legacy stencil before refinement. The legacy stencil must also fit
+inside the prior interval.
 
 `HEPfit_disjoint_prior` computes the Hessians at three points, two in one `mtop`
 interval and one in the other, and checks that the finite-difference steps stay
 inside the interval of each point, that the expansion around the first point
-predicts the log posterior at the second, and the configuration errors.
+predicts the log posterior at the second, and that malformed files are rejected.
+It also tests derivative accuracy near bounds, hard likelihood cuts, nonlinear
+gradients, quoted labels and per-point legacy comparisons.

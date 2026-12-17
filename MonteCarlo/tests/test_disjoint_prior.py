@@ -140,8 +140,7 @@ def read_hessians(path):
     parameters = []
     for _ in range(count):
         line = next(lines)
-        name, rest = line[1:].split('" ', 1)
-        fields = rest.split()
+        name, *fields = next(csv.reader([line], delimiter=' ', strict=True))
         intervals = [float(v) for v in fields[4:]] if fields[2] == 'INTERVALS' else []
         if intervals:
             assert int(fields[3]) * 2 == len(intervals), line
@@ -152,7 +151,7 @@ def read_hessians(path):
     for _ in range(int(header[1])):
         line = next(lines)
         assert line.startswith('POINT "'), line
-        label, value = line[len('POINT "'):].rsplit('" ', 1)
+        _, label, value = next(csv.reader([line], delimiter=' ', strict=True))
         rows = [np.array([float(v) for v in next(lines).split()]) for _ in range(3)]
         status = [int(v) for v in next(lines).split()]
         hessian = np.array([[float(v) for v in next(lines).split()] for _ in range(count)])
@@ -171,18 +170,29 @@ def check_hessian_points(analysis, command, work, settings):
     assert 'mHl 125.09 0.5 0' in model and 'AlsMz 0.1185 0 0.002' in model, model
     (work / 'model.conf').write_text(model)
     # Columns in any order; b differs from a by 0.1 in mHl only.
-    (work / 'points.csv').write_text('label,mHl,AlsMz,mtop\na,125.09,0.1185,162\nb,125.19,0.1185,162\n'
-                                     'right,125.0,0.1180,166\n')
-    hessian_settings = 'ComputeHessianOnly true\nHessianPoints points.csv\n' + settings
-    (work / 'mc.conf').write_text(hessian_settings)
-    run(command, work)
+    (work / 'chosen points.csv').write_text('"label","mHl","AlsMz","mtop"\na,"125.09",0.1185,162\n'
+                                             'b,125.19,0.1185,162\n"right, ""second""",125.0,0.1180,166\n')
+    (work / 'mc.conf').write_text('ComputeHessianOnly true\nHessianPoints "chosen points.csv" # all columns\n'
+                                  'CrossCheckHessian true\n' + settings)
+    result = run(command, work)
+    assert 'Hessians written to HessianPointsResults.txt' in result.stdout, result.stdout
     parameters, points = read_hessians(work / 'HessianPointsResults.txt')
     kinds = {name: (kind, intervals) for name, _, _, kind, intervals in parameters}
     assert kinds == {'mtop': ('INTERVALS', [161, 163.5, 165, 167]), 'mHl': ('OTHER', []), 'AlsMz': ('FLAT', [])}, kinds
     names = [p[0] for p in parameters]
-    assert [p['label'] for p in points] == ['a', 'b', 'right'], points
+    labels = ['a', 'b', 'right, "second"']
+    assert [p['label'] for p in points] == labels, points
+    # Redirected progress and BAT messages share the log. Each comparison belongs
+    # to its own point, including the first one.
+    log = (work / 'HessianComputationResults.txt').read_text()
+    header, *sections = log.split('\nPoint ')
+    assert 'Computing the Hessian at 3 points from chosen points.csv' in header and len(sections) == 3, log
+    for i, (label, section) in enumerate(zip(labels, sections), 1):
+        assert section.startswith(f'{i} of 3: {label}\n'), section
+        assert section.count('Cross-check against the legacy stencil') == 1, section
+        assert section.count('Largest relative difference:') == 1, section
     expected = {'a': dict(mHl=125.09, AlsMz=0.1185, mtop=162), 'b': dict(mHl=125.19, AlsMz=0.1185, mtop=162),
-                'right': dict(mHl=125.0, AlsMz=0.1180, mtop=166)}
+                'right, "second"': dict(mHl=125.0, AlsMz=0.1180, mtop=166)}
     for point in points:
         np.testing.assert_allclose(point['x'], [expected[point['label']][n] for n in names])
         assert np.isfinite(point['logpost']) and np.all(np.isfinite(point['gradient'])), point
@@ -202,11 +212,16 @@ def check_hessian_points(analysis, command, work, settings):
     j = names.index('mHl')
     assert a['hessian'][j, j] > 0.5 * 4., a['hessian']
 
+    hessian_settings = 'ComputeHessianOnly true\nHessianPoints points.csv\n' + settings
+    (work / 'mc.conf').write_text(hessian_settings)
     for csv_text, message in (('label,mHl,AlsMz,mtop\ngap,125.09,0.1185,164\n', 'inside a gap of its prior'),
                               ('label,mHl,mtop\na,125.09,162\n', 'no column for parameter AlsMz'),
                               ('label,mHl,AlsMz,mtop,top\na,125.09,0.1185,162,1\n', 'unknown or fixed parameter top'),
                               ('label,mHl,AlsMz,mtop\na,125.09,0.1185\n', 'has 3 fields, the header 4'),
-                              ('label,mHl,AlsMz,mtop\na,125.09,0.1185,162\na,125.1,0.1185,162\n',
+                              ('label,mHl,AlsMz,mtop\n"unclosed,125.09,0.1185,162\n', 'invalid CSV quoting'),
+                              ('label,mHl,AlsMz,mtop\n"",125.09,0.1185,162\n',
+                               'point labels must be nonempty and distinct'),
+                              ('label,mHl,AlsMz,mtop\na,125.09,0.1185,162\n"a",125.1,0.1185,162\n',
                                'point labels must be nonempty and distinct')):
         (work / 'points.csv').write_text(csv_text)
         result = run(command, work, expect_success=False)
@@ -214,8 +229,79 @@ def check_hessian_points(analysis, command, work, settings):
     (work / 'mc.conf').write_text('HessianPoints points.csv\n' + settings)
     result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
     assert 'HessianPoints requires ComputeHessianOnly' in result.stdout, result.stdout
+    check_hessian_derivatives(analysis, work, hessian_settings)
     (work / 'model.conf').write_text(previous_model)
     (work / 'mc.conf').write_text(previous)
+
+
+def check_hessian_derivatives(analysis, work, hessian_settings):
+    """Compare the reported gradient and negative Hessian with analytic one-dimensional examples."""
+    command = [analysis, 'model.conf', 'mc.conf']
+    output = work / 'HessianPointsResults.txt'
+    (work / 'mc.conf').write_text(hessian_settings)
+
+    def check_gaussian(point, mean):
+        assert point['status'] == [1] and np.isfinite(point['logpost']), point
+        np.testing.assert_allclose(point['gradient'], mean - point['x'], rtol=1e-4)
+        np.testing.assert_allclose(point['hessian'], [[1.]], rtol=1e-4)
+
+    # Mw is independent of delSin2th_l. Its unit Gaussian prior has curvature
+    # one even where a symmetric stencil is too narrow to resolve that curvature.
+    fixed = model_config(mtop_prior='0 0')
+    (work / 'model.conf').write_text(fixed.replace('ModelParameter delSin2th_l 0 0 0',
+                                                   'ModelParameter delSin2th_l 0 1 0'))
+    (work / 'points.csv').write_text('label,delSin2th_l\ncontrol,1\nnear,4.99999999\ncloser,4.9999999999\n')
+    run(command, work)
+    control, near, closer = read_hessians(output)[1]
+    check_gaussian(control, 0)
+    for point in (near, closer):
+        if point['status'] != [3]:
+            check_gaussian(point, 0)
+
+    # Noise in the Mw prediction can exceed simple floating-point roundoff.
+    # A resolved point further inside the range gives a reference curvature.
+    (work / 'model.conf').write_text(model_config(mtop_prior='0 2.0'))
+    (work / 'points.csv').write_text('label,mtop\nreference,164.999\nnear,164.999999\ncloser,164.999999999\n')
+    run(command, work)
+    reference, near, closer = read_hessians(output)[1]
+    assert reference['status'] == [1] and reference['hessian'][0, 0] > 0, reference
+    for point in (near, closer):
+        if point['status'] != [3]:
+            assert point['status'] == [1], point
+            np.testing.assert_allclose(point['hessian'], reference['hessian'], rtol=0.05)
+
+    # The adaptive step can grow past the hard likelihood cut. A smaller
+    # symmetric step inside the cut must recover the Gaussian derivatives.
+    mw = 'Observable Mw Mw Mw 79 82 MCMC weight 80.36 0.04 0'
+    mass = model_config(mtop_prior='0 2.0').replace(mw, 'Observable mass mtop mass 155 175 MCMC weight 163 1 0')
+    (work / 'model.conf').write_text(mass + 'Observable cut mtop cut 155 175 MCMC weight 163 0 0.5\n')
+    (work / 'points.csv').write_text('label,mtop\nadaptive,163.01\n')
+    run(command, work)
+    adaptive, = read_hessians(output)[1]
+    check_gaussian(adaptive, 163)
+
+    # Fixed steps fit at the first point and cross the cut at the second.
+    # The third centre has zero likelihood. Retain the completed points.
+    (work / 'mc.conf').write_text(hessian_settings + 'AdaptiveHessianStep false\n')
+    (work / 'points.csv').write_text('label,mtop\nfixed,163.01\ncross,163.499\noutside,163.75\n')
+    result = run(command, work, expect_success=False)
+    assert 'the model cannot be evaluated at the point itself' in result.stdout, result.stdout
+    valid, cross = read_hessians(output)[1]
+    assert valid['label'] == 'fixed', valid
+    check_gaussian(valid, 163)
+    assert cross['label'] == 'cross' and cross['status'] == [3], cross
+
+    # For -0.5 * (x^2 - 0.45)^2, the derivative at 0.5 is +0.2. A two-point
+    # gradient with the wide step chosen for the curvature can have the wrong sign.
+    square = fixed.replace('ModelParameter delMw 0 0 0', 'ModelParameter delMw 0 0 2')
+    (work / 'model.conf').write_text(square.replace(mw, 'Observable sq delMw*delMw sq -1 5 MCMC weight 0.45 1 0'))
+    (work / 'mc.conf').write_text(hessian_settings)
+    (work / 'points.csv').write_text('label,delMw\nsquare,0.5\n')
+    run(command, work)
+    nonlinear, = read_hessians(output)[1]
+    assert nonlinear['status'] == [1], nonlinear
+    np.testing.assert_allclose(nonlinear['gradient'], [0.2], atol=1e-5)
+    np.testing.assert_allclose(nonlinear['hessian'], [[0.6]], atol=1e-5)
 
 
 def jump_rows(path):

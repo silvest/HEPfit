@@ -15,6 +15,7 @@
 #include <TSystem.h>
 #include <BAT/BCAux.h>
 #include <BAT/BCLog.h>
+#include <boost/io/ios_state.hpp>
 #ifdef _MPI
 #include <mpi.h>
 #endif
@@ -340,6 +341,7 @@ void MonteCarlo::Run(const int rank) {
         } else {
             if (!RunMinuitOnly && !ComputeHessianOnly) std::cout << std::endl << "\nRunning in MonteCarlo mode...\n" << std::endl;
             else if (RunMinuitOnly) std::cout << std::endl << "\nRunning Minuit Minimizer..." << std::endl;
+            else if (!HessianPoints.empty()) std::cout << "\nComputing Hessians at points from " << HessianPoints << std::endl;
             else std::cout << std::endl << "\nComputing the Hessian for central values of the input parameters..." << std::endl;
             std::cout << std::endl;
             if (ModPars.size() > 0) std::cout << ModPars.size() - unknownParameters.size() << " parameters defined." << std::endl;
@@ -401,27 +403,31 @@ void MonteCarlo::Run(const int rank) {
                 return;
             }
             else if (ComputeHessianOnly) {
-                BCLog::OpenLog(("HessianComputationResults" + JobTag + ".txt").c_str(), BCLog::debug, BCLog::debug);
-                RedirectHandle_t * rHandle = NULL;
-                gSystem->RedirectOutput(("HessianComputationResults" + JobTag + ".txt").c_str(), "a", rHandle);
+                const std::string logName = "HessianComputationResults" + JobTag + ".txt";
                 if (!HessianPoints.empty()) {
                     try {
+                        // BAT's screen messages and the engine's progress both use cout.
+                        // Give them one writer and restore cout even when a point fails.
+                        std::ofstream log(logName);
+                        if (!log) throw std::runtime_error("HessianPoints: cannot open " + logName);
+                        boost::io::ios_rdbuf_saver redirect(std::cout, log.rdbuf());
                         RunHessianPoints();
+                        if (!std::cout.flush()) throw std::runtime_error("HessianPoints: cannot write " + logName);
                     } catch (...) {
-                        gSystem->RedirectOutput(0);
 #ifdef _MPI
                         terminateMPIWorkers(buffsize);
 #endif
                         throw;
                     }
-                    gSystem->RedirectOutput(0);
                     BCLog::OutSummary(("Hessians written to HessianPointsResults" + JobTag + ".txt").c_str());
-                    BCLog::CloseLog();
 #ifdef _MPI
                     terminateMPIWorkers(buffsize);
 #endif
                     return;
                 }
+                BCLog::OpenLog(logName.c_str(), BCLog::debug, BCLog::debug);
+                RedirectHandle_t * rHandle = NULL;
+                gSystem->RedirectOutput(logName.c_str(), "a", rHandle);
                 std::vector<double> point;
                 unsigned int Npars = MCEngine.GetNParameters();
                 for (unsigned int i = 0; i < Npars; i++)
@@ -479,44 +485,7 @@ void MonteCarlo::Run(const int rank) {
                     for (unsigned int j = i; j < Npars; j++)
                         std::cout << "NormHessian(" << MCEngine.GetParameter(i).GetName() << "," << MCEngine.GetParameter(j).GetName() << ") = " << Hessian(i, j)/n[i]/n[j] << std::endl;
 
-                if (CrossCheckHessian) {
-                    /* The same matrix from the legacy nested stencil, 36 N^2 serial
-                       evaluations of the model, for comparison. */
-                    std::cout << std::endl;
-                    std::cout << " ---------------------------------------------------------- " << std::endl;
-                    std::cout << " Cross-check against the legacy stencil" << std::endl;
-                    std::cout << " (direct stencil at a relative step of " << HessianRelativeStep << ")" << std::endl;
-                    std::cout << std::endl;
-                    gslpp::matrix<double> Legacy(-MCEngine.computeHessianLegacy(point));
-                    double worst = 0.;
-                    unsigned int wi = 0, wj = 0, nelem = 0, n1 = 0, n10 = 0, nsign = 0;
-                    for (unsigned int i = 0; i < Npars; i++)
-                        for (unsigned int j = i; j < Npars; j++) {
-                            double scale = std::max(fabs(FirstPass(i, j)), fabs(Legacy(i, j)));
-                            if (scale == 0.) continue;
-                            nelem++;
-                            double reldiff = fabs(FirstPass(i, j) - Legacy(i, j)) / scale;
-                            if (reldiff > 1.e-2) n1++;
-                            if (reldiff > 1.e-1) n10++;
-                            if (FirstPass(i, j) * Legacy(i, j) < 0.) nsign++;
-                            if (reldiff > worst) {
-                                worst = reldiff;
-                                wi = i;
-                                wj = j;
-                            }
-                        }
-                    std::cout << nelem << " elements compared: " << n1 << " differ by more than 1%, "
-                            << n10 << " by more than 10%, " << nsign << " have opposite signs." << std::endl;
-                    std::cout << "Largest relative difference: " << worst << " on ("
-                            << MCEngine.GetParameter(wi).GetName() << "," << MCEngine.GetParameter(wj).GetName() << ")" << std::endl;
-                    std::cout << "  direct stencil: " << FirstPass(wi, wj) << std::endl;
-                    std::cout << "  legacy stencil: " << Legacy(wi, wj) << std::endl;
-                    std::cout << std::endl;
-                    std::cout << "Diagonal, direct vs legacy:" << std::endl;
-                    for (unsigned int i = 0; i < Npars; i++)
-                        std::cout << "  " << MCEngine.GetParameter(i).GetName() << ": "
-                                << FirstPass(i, i) << "  vs  " << Legacy(i, i) << std::endl;
-                }
+                if (CrossCheckHessian) CompareHessianWithLegacy(point, FirstPass);
                 
                 std::cout << std::endl; 
                 std::cout << " ---------------------------------------------------------- "<< std::endl;
@@ -911,10 +880,12 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
             else
                 throw std::runtime_error("\nERROR: CrossCheckHessian in the MonteCarlo configuration file: " + MCMCConf + " can only be 'true' or 'false'.\n");
         } else if (beg->compare("HessianPoints") == 0) {
-            ++beg;
-            if (beg == tok.end() || beg->empty())
-                throw std::runtime_error("\nERROR: HessianPoints in the MonteCarlo configuration file: " + MCMCConf + " needs a file name.\n");
-            HessianPoints = *beg;
+            std::istringstream input(line);
+            std::string key;
+            input >> key >> std::ws;
+            if (input.peek() == '#' || !(input >> std::quoted(HessianPoints)) || HessianPoints.empty()
+                    || (!(input >> std::ws).eof() && input.peek() != '#'))
+                throw std::runtime_error("HessianPoints requires exactly one file name (quote paths containing spaces).");
         } else if (beg->compare("ComputeHessianOnly") == 0) {
             ++beg;
             if (beg->compare("true") == 0 || beg->compare("false") == 0) ComputeHessianOnly = (beg->compare("true") == 0);
@@ -1280,6 +1251,50 @@ void MonteCarlo::ReadPreRunData(std::string file)
     MCEngine.SetInitialScaleFactors(scale_all);
 }
 
+void MonteCarlo::CompareHessianWithLegacy(const std::vector<double>& point, const gslpp::matrix<double>& FirstPass)
+{
+    const unsigned int Npars = MCEngine.GetNParameters();
+    /* The same matrix from the legacy nested stencil, 36 N^2 serial
+       evaluations of the model, for comparison. */
+    std::cout << std::endl;
+    std::cout << " ---------------------------------------------------------- " << std::endl;
+    std::cout << " Cross-check against the legacy stencil" << std::endl;
+    std::cout << " (direct stencil at a relative step of " << HessianRelativeStep << ")" << std::endl;
+    std::cout << std::endl;
+    gslpp::matrix<double> Legacy(-MCEngine.computeHessianLegacy(point));
+    double worst = 0.;
+    unsigned int wi = 0, wj = 0, nelem = 0, n1 = 0, n10 = 0, nsign = 0;
+    for (unsigned int i = 0; i < Npars; i++)
+        for (unsigned int j = i; j < Npars; j++) {
+            if (!HessianPoints.empty() && !std::isfinite(Legacy(i, j)))
+                throw std::runtime_error("CrossCheckHessian: nonfinite legacy stencil for "
+                                         + MCEngine.GetParameter(i).GetName() + ", " + MCEngine.GetParameter(j).GetName());
+            double scale = std::max(fabs(FirstPass(i, j)), fabs(Legacy(i, j)));
+            if (scale == 0.) continue;
+            nelem++;
+            double reldiff = fabs(FirstPass(i, j) - Legacy(i, j)) / scale;
+            if (reldiff > 1.e-2) n1++;
+            if (reldiff > 1.e-1) n10++;
+            if (FirstPass(i, j) * Legacy(i, j) < 0.) nsign++;
+            if (reldiff > worst) {
+                worst = reldiff;
+                wi = i;
+                wj = j;
+            }
+        }
+    std::cout << nelem << " elements compared: " << n1 << " differ by more than 1%, "
+            << n10 << " by more than 10%, " << nsign << " have opposite signs." << std::endl;
+    std::cout << "Largest relative difference: " << worst << " on ("
+            << MCEngine.GetParameter(wi).GetName() << "," << MCEngine.GetParameter(wj).GetName() << ")" << std::endl;
+    std::cout << "  direct stencil: " << FirstPass(wi, wj) << std::endl;
+    std::cout << "  legacy stencil: " << Legacy(wi, wj) << std::endl;
+    std::cout << std::endl;
+    std::cout << "Diagonal, direct vs legacy:" << std::endl;
+    for (unsigned int i = 0; i < Npars; i++)
+        std::cout << "  " << MCEngine.GetParameter(i).GetName() << ": "
+                << FirstPass(i, i) << "  vs  " << Legacy(i, i) << std::endl;
+}
+
 namespace {
 std::string quoteHessianLabel(const std::string& value)
 {
@@ -1288,16 +1303,44 @@ std::string quoteHessianLabel(const std::string& value)
     return result + '"';
 }
 
-std::vector<std::string> splitCSVLine(const std::string& line)
+// One physical line per point. Strip padding outside quoted fields and
+// decode CSV's doubled quotes before checking names and label uniqueness.
+std::vector<std::string> splitCSVLine(const std::string& line, const std::string& where, unsigned int number)
 {
+    const auto invalid = [&]() {
+        return std::runtime_error(where + "invalid CSV quoting on line " + std::to_string(number));
+    };
     std::vector<std::string> fields;
-    std::string field;
-    std::istringstream in(line);
-    while (std::getline(in, field, ',')) {
-        const size_t first = field.find_first_not_of(" \t\r"), last = field.find_last_not_of(" \t\r");
-        fields.push_back(first == std::string::npos ? std::string() : field.substr(first, last - first + 1));
+    const size_t end = !line.empty() && line.back() == '\r' ? line.size() - 1 : line.size();
+    if (line.find('\r') < end) throw invalid();
+    size_t pos = 0;
+    for (;;) {
+        while (pos < end && (line[pos] == ' ' || line[pos] == '\t')) ++pos;
+        std::string field;
+        if (pos < end && line[pos] == '"') {
+            ++pos;
+            for (;;) {
+                if (pos == end) throw invalid();
+                const char ch = line[pos++];
+                if (ch == '"') {
+                    if (pos == end || line[pos] != '"') break;
+                    ++pos;
+                }
+                field += ch;
+            }
+            while (pos < end && (line[pos] == ' ' || line[pos] == '\t')) ++pos;
+            if (pos < end && line[pos] != ',') throw invalid();
+        } else {
+            while (pos < end && line[pos] != ',') {
+                if (line[pos] == '"') throw invalid();
+                field += line[pos++];
+            }
+            while (!field.empty() && (field.back() == ' ' || field.back() == '\t')) field.pop_back();
+        }
+        fields.push_back(field);
+        if (pos == end) break;
+        ++pos;
     }
-    if (!line.empty() && line.back() == ',') fields.push_back("");
     return fields;
 }
 }
@@ -1312,7 +1355,8 @@ void MonteCarlo::RunHessianPoints()
     std::string line;
     if (!std::getline(in, line))
         throw std::runtime_error(where + "empty file");
-    const std::vector<std::string> header = splitCSVLine(line);
+    unsigned int lineNumber = 1;
+    const std::vector<std::string> header = splitCSVLine(line, where, lineNumber);
     if (header.empty() || header[0] != "label")
         throw std::runtime_error(where + "the header must start with 'label'");
     // Column of every parameter.
@@ -1333,13 +1377,14 @@ void MonteCarlo::RunHessianPoints()
     std::vector<std::string> labels;
     std::vector<std::vector<double> > points;
     while (std::getline(in, line)) {
+        ++lineNumber;
         if (line.find_first_not_of(" \t\r") == std::string::npos) continue;
-        const std::vector<std::string> fields = splitCSVLine(line);
+        const std::vector<std::string> fields = splitCSVLine(line, where, lineNumber);
         if (fields.size() != header.size())
-            throw std::runtime_error(where + "line " + std::to_string(points.size() + 2) + " has " + std::to_string(fields.size())
+            throw std::runtime_error(where + "line " + std::to_string(lineNumber) + " has " + std::to_string(fields.size())
                                      + " fields, the header " + std::to_string(header.size()));
         const std::string& label = fields[0];
-        if (label.empty() || std::find(labels.begin(), labels.end(), label) != labels.end())
+        if (label.find_first_not_of(" \t") == std::string::npos || std::find(labels.begin(), labels.end(), label) != labels.end())
             throw std::runtime_error(where + "point labels must be nonempty and distinct: " + label);
         std::vector<double> point(Npars);
         for (unsigned int i = 0; i < Npars; i++) {
@@ -1348,13 +1393,19 @@ void MonteCarlo::RunHessianPoints()
             value.imbue(std::locale::classic());
             if (!(value >> point[i]) || !(value >> std::ws).eof() || !std::isfinite(point[i]))
                 throw std::runtime_error(where + "bad value '" + text + "' of " + MCEngine.GetParameter(i).GetName() + " at point " + label);
-            if (!(MCEngine.getDistanceToPriorBoundary(i, point[i]) > 0.))
+            const double room = MCEngine.getDistanceToPriorBoundary(i, point[i]);
+            if (!(room > 0.))
                 throw std::runtime_error(where + "point " + label + ": " + MCEngine.GetParameter(i).GetName()
                                          + " lies on or outside the boundary of its range, or inside a gap of its prior");
+            // The legacy stencil nests two derivatives, each reaching three steps.
+            if (CrossCheckHessian && room < 6. * (MCEngine.GetParameter(i).GetRangeWidth() / NSTEPS))
+                throw std::runtime_error(where + "point " + label + ": CrossCheckHessian would step outside the prior of "
+                                         + MCEngine.GetParameter(i).GetName());
         }
         labels.push_back(label);
         points.push_back(point);
     }
+    if (in.bad()) throw std::runtime_error(where + "error reading points");
     if (points.empty())
         throw std::runtime_error(where + "no points");
 
@@ -1414,24 +1465,34 @@ void MonteCarlo::RunHessianPoints()
         BCLog::OutWarning("MonteCarlo::RunHessianPoints(): RefineHessianSoftDirections with AdaptiveHessianStep false: the refinement keeps the stiff block of the first pass, whose fixed steps are biased wherever the posterior is not quadratic over them.");
     for (unsigned int k = 0; k < points.size(); k++) {
         std::cout << std::endl << "Point " << k + 1 << " of " << points.size() << ": " << labels[k] << std::endl;
-        gslpp::matrix<double> Hessian(-MCEngine.computeHessian(points[k], HessianRelativeStep, AdaptiveHessianStep, HessianTarget));
-        const std::vector<double> gradient = MCEngine.getHessianGradient();
-        const double value = MCEngine.getHessianCentreValue();
-        const std::vector<double> step = MCEngine.getDerivativeSteps();
-        const std::vector<int> status = MCEngine.getDerivativeStepStatus();
-        if (RefineHessianSoftDirections)
-            for (unsigned int pass = 0; pass < HessianSoftPasses; pass++)
-                Hessian = MCEngine.refineHessianSoftDirections(points[k], Hessian, HessianSoftThreshold, HessianSoftTarget,
-                        pass == 0 ? 0. : MCEngine.getHessianNoise());
-        unsigned int nflat = 0, nfail = 0;
-        for (int st : status) { nflat += st == 2; nfail += st == 3; }
-        std::cout << "  log posterior " << value << "; " << nflat << " parameters flat over their range, "
-                  << nfail << " unusable" << std::endl;
-        hessians.push_back(Hessian);
-        gradients.push_back(gradient);
-        steps.push_back(step);
-        statuses.push_back(status);
-        values.push_back(value);
+        try {
+            gslpp::matrix<double> Hessian(-MCEngine.computeHessian(points[k], HessianRelativeStep, AdaptiveHessianStep,
+                                                                  HessianTarget, true));
+            gradients.push_back(MCEngine.getHessianGradient());
+            values.push_back(MCEngine.getHessianCentreValue());
+            steps.push_back(MCEngine.getDerivativeSteps());
+            statuses.push_back(MCEngine.getDerivativeStepStatus());
+            unsigned int nflat = 0, nfail = 0;
+            for (int st : statuses.back()) { nflat += st == 2; nfail += st == 3; }
+            std::cout << "  log posterior " << values.back() << "; " << nflat << " parameters flat on the stencil, "
+                      << nfail << " unusable" << std::endl;
+            if (CrossCheckHessian) CompareHessianWithLegacy(points[k], Hessian);
+            if (RefineHessianSoftDirections && nfail)
+                BCLog::OutWarning("Skipping soft-direction refinement because some derivatives are unusable.");
+            else if (RefineHessianSoftDirections) {
+                for (unsigned int pass = 0; pass < HessianSoftPasses; pass++) {
+                    Hessian = MCEngine.refineHessianSoftDirections(points[k], Hessian, HessianSoftThreshold, HessianSoftTarget,
+                            pass == 0 ? 0. : MCEngine.getHessianNoise());
+                    for (unsigned int i = 0; i < Npars; ++i)
+                        for (unsigned int j = 0; j < Npars; ++j)
+                            if (!std::isfinite(Hessian(i, j)))
+                                throw std::runtime_error("nonfinite Hessian after soft-direction refinement");
+                }
+            }
+            hessians.push_back(Hessian);
+        } catch (const std::exception& e) {
+            throw std::runtime_error(where + "point " + labels[k] + ": " + e.what());
+        }
         write();
     }
 }
