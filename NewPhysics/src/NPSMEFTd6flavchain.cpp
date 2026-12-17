@@ -6,6 +6,7 @@
  */
 
 #include "NPSMEFTd6flavchain.h"
+#include <unordered_map>
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
@@ -188,40 +189,32 @@ NPSMEFTd6flavchain::NPSMEFTd6flavchain()
 
 void NPSMEFTd6flavchain::setParameter(const std::string name, const double& value)
 {
-    if (name.compare("MVLQ") == 0) {
-        MVLQ = value;
-    } else if (name.compare("lamu1") == 0)
-        lamu1 = value;
-    else if (name.compare("lamu2") == 0)
-        lamu2 = value;
-    else if (name.compare("lamd1") == 0)
-        lamd1 = value;
-    else if (name.compare("lamd2") == 0)
-        lamd2 = value;
-    else if (name.compare("lamd3") == 0)
-        lamd3 = value;
-    else if (name.compare("eps") == 0)
-        eps = value;
-    else if (name.compare("x1u") == 0)
-        xu1 = value;
-    else if (name.compare("x2u") == 0)
-        xu2 = value;
-    else if (name.compare("x1d") == 0)
-        xd1 = value;
-    else if (name.compare("x2d") == 0)
-        xd2 = value;
-    else if (name.compare("x3d") == 0)
-        xd3 = value;
-    else if (name.compare("x4d") == 0)
-        xd4 = value;
-    else if (name.compare("x5d") == 0)
-        xd5 = value;
-    else if (name.compare("x6d") == 0)
-        xd6 = value;
-    else if (name.compare("phi") == 0)
-        phi = value;
-    else if (name.compare("Ytop") == 0)
-        Ytop = value;
+    /* setParameter() hash table: parameters stored in a plain member are looked up in a hash table. The
+       chain of string comparisons used before cost one comparison per parameter of this class
+       for every parameter of the base classes passed to Update(). Other cases follow the lookup. */
+    static const std::unordered_map<std::string, double NPSMEFTd6flavchain::*> members = {
+        {"MVLQ", &NPSMEFTd6flavchain::MVLQ},
+        {"lamu1", &NPSMEFTd6flavchain::lamu1},
+        {"lamu2", &NPSMEFTd6flavchain::lamu2},
+        {"lamd1", &NPSMEFTd6flavchain::lamd1},
+        {"lamd2", &NPSMEFTd6flavchain::lamd2},
+        {"lamd3", &NPSMEFTd6flavchain::lamd3},
+        {"eps", &NPSMEFTd6flavchain::eps},
+        {"x1u", &NPSMEFTd6flavchain::xu1},
+        {"x2u", &NPSMEFTd6flavchain::xu2},
+        {"x1d", &NPSMEFTd6flavchain::xd1},
+        {"x2d", &NPSMEFTd6flavchain::xd2},
+        {"x3d", &NPSMEFTd6flavchain::xd3},
+        {"x4d", &NPSMEFTd6flavchain::xd4},
+        {"x5d", &NPSMEFTd6flavchain::xd5},
+        {"x6d", &NPSMEFTd6flavchain::xd6},
+        {"phi", &NPSMEFTd6flavchain::phi},
+        {"Ytop", &NPSMEFTd6flavchain::Ytop},
+    };
+
+    const std::unordered_map<std::string, double NPSMEFTd6flavchain::*>::const_iterator it = members.find(name);
+    if (it != members.end())
+        this->*(it->second) = value;
     else
         NPSMEFTd6General::setParameter(name, value);
 }

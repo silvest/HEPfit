@@ -8,6 +8,7 @@
 
 
 #include "NPSMEFTd6MFV.h"
+#include <unordered_map>
 
 
 std::string NPSMEFTd6MFV::NPSMEFTd6MFVVars[NNPSMEFTd6MFVVars] = {
@@ -237,396 +238,212 @@ NPSMEFTd6MFV::NPSMEFTd6MFV(): NPSMEFTd6General() {
 
 }
 
-void NPSMEFTd6MFV::setParameter(const std::string name, const double& value) {
-	if (name.compare("CG_LNP") == 0) {
-		CG_LNP = value;
-	} else if (name.compare("CW_LNP") == 0) {
-		CW_LNP = value;
-	} else if (name.compare("CHG_LNP") == 0) {
-		CHG_LNP = value;
-	} else if (name.compare("CHW_LNP") == 0) {
-		CHW_LNP = value;
-	} else if (name.compare("CHB_LNP") == 0) {
-		CHB_LNP = value;
-	} else if (name.compare("CHWB_LNP") == 0) {
-		CHWB_LNP = value;
-	} else if (name.compare("CHD_LNP") == 0) {
-		CHD_LNP = value;
-	} else if (name.compare("CHbox_LNP") == 0) {
-		CHbox_LNP = value;
-	} else if (name.compare("CH_LNP") == 0) {
-		CH_LNP = value;
-	} else if (name.compare("CuH_0_LNP") == 0) {
-		CuH_0_LNP = value;
-	} else if (name.compare("CuH_u_LNP") == 0) {
-		CuH_u_LNP = value;
-	} else if (name.compare("CuH_d_LNP") == 0) {
-		CuH_d_LNP = value;
-	} else if (name.compare("CuG_0_LNP") == 0) {
-		CuG_0_LNP = value;
-	} else if (name.compare("CuG_u_LNP") == 0) {
-		CuG_u_LNP = value;
-	} else if (name.compare("CuG_d_LNP") == 0) {
-		CuG_d_LNP = value;
-	} else if (name.compare("CuW_0_LNP") == 0) {
-		CuW_0_LNP = value;
-	} else if (name.compare("CuW_u_LNP") == 0) {
-		CuW_u_LNP = value;
-	} else if (name.compare("CuW_d_LNP") == 0) {
-		CuW_d_LNP = value;
-	} else if (name.compare("CuB_0_LNP") == 0) {
-		CuB_0_LNP = value;
-	} else if (name.compare("CuB_u_LNP") == 0) {
-		CuB_u_LNP = value;
-	} else if (name.compare("CuB_d_LNP") == 0) {
-		CuB_d_LNP = value;
-	} else if (name.compare("CdH_0_LNP") == 0) {
-		CdH_0_LNP = value;
-	} else if (name.compare("CdH_u_LNP") == 0) {
-		CdH_u_LNP = value;
-	} else if (name.compare("CdH_d_LNP") == 0) {
-		CdH_d_LNP = value;
-	} else if (name.compare("CdG_0_LNP") == 0) {
-		CdG_0_LNP = value;
-	} else if (name.compare("CdG_u_LNP") == 0) {
-		CdG_u_LNP = value;
-	} else if (name.compare("CdG_d_LNP") == 0) {
-		CdG_d_LNP = value;
-	} else if (name.compare("CdW_0_LNP") == 0) {
-		CdW_0_LNP = value;
-	} else if (name.compare("CdW_u_LNP") == 0) {
-		CdW_u_LNP = value;
-	} else if (name.compare("CdW_d_LNP") == 0) {
-		CdW_d_LNP = value;
-	} else if (name.compare("CdB_0_LNP") == 0) {
-		CdB_0_LNP = value;
-	} else if (name.compare("CdB_u_LNP") == 0) {
-		CdB_u_LNP = value;
-	} else if (name.compare("CdB_d_LNP") == 0) {
-		CdB_d_LNP = value;
-	} else if (name.compare("CeH_0_LNP") == 0) {
-		CeH_0_LNP = value;
-	} else if (name.compare("CeW_0_LNP") == 0) {
-		CeW_0_LNP = value;
-	} else if (name.compare("CeB_0_LNP") == 0) {
-		CeB_0_LNP = value;
-	} else if (name.compare("CHq1_0_LNP") == 0) {
-		CHq1_0_LNP = value;
-	} else if (name.compare("CHq1_u_LNP") == 0) {
-		CHq1_u_LNP = value;
-	} else if (name.compare("CHq1_d_LNP") == 0) {
-		CHq1_d_LNP = value;
-	} else if (name.compare("CHq3_0_LNP") == 0) {
-		CHq3_0_LNP = value;
-	} else if (name.compare("CHq3_u_LNP") == 0) {
-		CHq3_u_LNP = value;
-	} else if (name.compare("CHq3_d_LNP") == 0) {
-		CHq3_d_LNP = value;
-	} else if (name.compare("CHu_0_LNP") == 0) {
-		CHu_0_LNP = value;
-	} else if (name.compare("CHu_u_LNP") == 0) {
-		CHu_u_LNP = value;
-	} else if (name.compare("CHd_0_LNP") == 0) {
-		CHd_0_LNP = value;
-	} else if (name.compare("CHd_d_LNP") == 0) {
-		CHd_d_LNP = value;
-	} else if (name.compare("CHud_ud_LNP") == 0) {
-		CHud_ud_LNP = value;
-	} else if (name.compare("CHl1_0_LNP") == 0) {
-		CHl1_0_LNP = value;
-	} else if (name.compare("CHl1_l_LNP") == 0) {
-		CHl1_l_LNP = value;
-	} else if (name.compare("CHl3_0_LNP") == 0) {
-		CHl3_0_LNP = value;
-	} else if (name.compare("CHl3_l_LNP") == 0) {
-		CHl3_l_LNP = value;
-	} else if (name.compare("CHe_0_LNP") == 0) {
-		CHe_0_LNP = value;
-	} else if (name.compare("CHe_e_LNP") == 0) {
-		CHe_e_LNP = value;
-	} else if (name.compare("Cll_00_LNP") == 0) {
-		Cll_00_LNP = value;
-	} else if (name.compare("Cll_l0_LNP") == 0) {
-		Cll_l0_LNP = value;
-	} else if (name.compare("Cllp_00_LNP") == 0) {
-		Cllp_00_LNP = value;
-	} else if (name.compare("Cllp_l0_LNP") == 0) {
-		Cllp_l0_LNP = value;
-	} else if (name.compare("Cee_00_LNP") == 0) {
-		Cee_00_LNP = value;
-	} else if (name.compare("Cee_e0_LNP") == 0) {
-		Cee_e0_LNP = value;
-	} else if (name.compare("Cle_00_LNP") == 0) {
-		Cle_00_LNP = value;
-	} else if (name.compare("Cle_l0_LNP") == 0) {
-		Cle_l0_LNP = value;
-	} else if (name.compare("Cle_0e_LNP") == 0) {
-		Cle_0e_LNP = value;
-	} else if (name.compare("Cle_y_LNP") == 0) {
-		Cle_y_LNP = value;
-	} else if (name.compare("Clq1_00_LNP") == 0) {
-		Clq1_00_LNP = value;
-	} else if (name.compare("Clq1_l0_LNP") == 0) {
-		Clq1_l0_LNP = value;
-	} else if (name.compare("Clq1_0u_LNP") == 0) {
-		Clq1_0u_LNP = value;
-	} else if (name.compare("Clq1_0d_LNP") == 0) {
-		Clq1_0d_LNP = value;
-	} else if (name.compare("Clq3_00_LNP") == 0) {
-		Clq3_00_LNP = value;
-	} else if (name.compare("Clq3_l0_LNP") == 0) {
-		Clq3_l0_LNP = value;
-	} else if (name.compare("Clq3_0u_LNP") == 0) {
-		Clq3_0u_LNP = value;
-	} else if (name.compare("Clq3_0d_LNP") == 0) {
-		Clq3_0d_LNP = value;
-	} else if (name.compare("Cqe_00_LNP") == 0) {
-		Cqe_00_LNP = value;
-	} else if (name.compare("Cqe_u0_LNP") == 0) {
-		Cqe_u0_LNP = value;
-	} else if (name.compare("Cqe_d0_LNP") == 0) {
-		Cqe_d0_LNP = value;
-	} else if (name.compare("Cqe_0e_LNP") == 0) {
-		Cqe_0e_LNP = value;
-	} else if (name.compare("Clu_00_LNP") == 0) {
-		Clu_00_LNP = value;
-	} else if (name.compare("Clu_l0_LNP") == 0) {
-		Clu_l0_LNP = value;
-	} else if (name.compare("Clu_0u_LNP") == 0) {
-		Clu_0u_LNP = value;
-	} else if (name.compare("Cld_00_LNP") == 0) {
-		Cld_00_LNP = value;
-	} else if (name.compare("Cld_l0_LNP") == 0) {
-		Cld_l0_LNP = value;
-	} else if (name.compare("Cld_0d_LNP") == 0) {
-		Cld_0d_LNP = value;
-	} else if (name.compare("Ceu_00_LNP") == 0) {
-		Ceu_00_LNP = value;
-	} else if (name.compare("Ceu_e0_LNP") == 0) {
-		Ceu_e0_LNP = value;
-	} else if (name.compare("Ceu_0u_LNP") == 0) {
-		Ceu_0u_LNP = value;
-	} else if (name.compare("Ced_00_LNP") == 0) {
-		Ced_00_LNP = value;
-	} else if (name.compare("Ced_e0_LNP") == 0) {
-		Ced_e0_LNP = value;
-	} else if (name.compare("Ced_0d_LNP") == 0) {
-		Ced_0d_LNP = value;
-	} else if (name.compare("Cqq1_00_LNP") == 0) {
-		Cqq1_00_LNP = value;
-	} else if (name.compare("Cqq1_u0_LNP") == 0) {
-		Cqq1_u0_LNP = value;
-	} else if (name.compare("Cqq1_d0_LNP") == 0) {
-		Cqq1_d0_LNP = value;
-	} else if (name.compare("Cqq1_uu_LNP") == 0) {
-		Cqq1_uu_LNP = value;
-	} else if (name.compare("Cqq1_dd_LNP") == 0) {
-		Cqq1_dd_LNP = value;
-	} else if (name.compare("Cqq1_ud_LNP") == 0) {
-		Cqq1_ud_LNP = value;
-	} else if (name.compare("Cqq1p_00_LNP") == 0) {
-		Cqq1p_00_LNP = value;
-	} else if (name.compare("Cqq1p_u0_LNP") == 0) {
-		Cqq1p_u0_LNP = value;
-	} else if (name.compare("Cqq1p_d0_LNP") == 0) {
-		Cqq1p_d0_LNP = value;
-	} else if (name.compare("Cqq1p_uu_LNP") == 0) {
-		Cqq1p_uu_LNP = value;
-	} else if (name.compare("Cqq1p_dd_LNP") == 0) {
-		Cqq1p_dd_LNP = value;
-	} else if (name.compare("Cqq1p_ud_LNP") == 0) {
-		Cqq1p_ud_LNP = value;
-	} else if (name.compare("Cqq3_00_LNP") == 0) {
-		Cqq3_00_LNP = value;
-	} else if (name.compare("Cqq3_u0_LNP") == 0) {
-		Cqq3_u0_LNP = value;
-	} else if (name.compare("Cqq3_d0_LNP") == 0) {
-		Cqq3_d0_LNP = value;
-	} else if (name.compare("Cqq3_uu_LNP") == 0) {
-		Cqq3_uu_LNP = value;
-	} else if (name.compare("Cqq3_dd_LNP") == 0) {
-		Cqq3_dd_LNP = value;
-	} else if (name.compare("Cqq3_ud_LNP") == 0) {
-		Cqq3_ud_LNP = value;
-	} else if (name.compare("Cqq3p_00_LNP") == 0) {
-		Cqq3p_00_LNP = value;
-	} else if (name.compare("Cqq3p_u0_LNP") == 0) {
-		Cqq3p_u0_LNP = value;
-	} else if (name.compare("Cqq3p_d0_LNP") == 0) {
-		Cqq3p_d0_LNP = value;
-	} else if (name.compare("Cqq3p_uu_LNP") == 0) {
-		Cqq3p_uu_LNP = value;
-	} else if (name.compare("Cqq3p_dd_LNP") == 0) {
-		Cqq3p_dd_LNP = value;
-	} else if (name.compare("Cqq3p_ud_LNP") == 0) {
-		Cqq3p_ud_LNP = value;
-	} else if (name.compare("Cuu_00_LNP") == 0) {
-		Cuu_00_LNP = value;
-	} else if (name.compare("Cuu_u0_LNP") == 0) {
-		Cuu_u0_LNP = value;
-	} else if (name.compare("Cuu_uu_LNP") == 0) {
-		Cuu_uu_LNP = value;
-	} else if (name.compare("Cuup_00_LNP") == 0) {
-		Cuup_00_LNP = value;
-	} else if (name.compare("Cuup_u0_LNP") == 0) {
-		Cuup_u0_LNP = value;
-	} else if (name.compare("Cuup_uu_LNP") == 0) {
-		Cuup_uu_LNP = value;
-	} else if (name.compare("Cdd_00_LNP") == 0) {
-		Cdd_00_LNP = value;
-	} else if (name.compare("Cdd_d0_LNP") == 0) {
-		Cdd_d0_LNP = value;
-	} else if (name.compare("Cdd_dd_LNP") == 0) {
-		Cdd_dd_LNP = value;
-	} else if (name.compare("Cddp_00_LNP") == 0) {
-		Cddp_00_LNP = value;
-	} else if (name.compare("Cddp_d0_LNP") == 0) {
-		Cddp_d0_LNP = value;
-	} else if (name.compare("Cddp_dd_LNP") == 0) {
-		Cddp_dd_LNP = value;
-	} else if (name.compare("Cud1_00_LNP") == 0) {
-		Cud1_00_LNP = value;
-	} else if (name.compare("Cud1_u0_LNP") == 0) {
-		Cud1_u0_LNP = value;
-	} else if (name.compare("Cud1_0d_LNP") == 0) {
-		Cud1_0d_LNP = value;
-	} else if (name.compare("Cud1_ud_LNP") == 0) {
-		Cud1_ud_LNP = value;
-	} else if (name.compare("Cud1p_ud_LNP") == 0) {
-		Cud1p_ud_LNP = value;
-	} else if (name.compare("Cud8_00_LNP") == 0) {
-		Cud8_00_LNP = value;
-	} else if (name.compare("Cud8_u0_LNP") == 0) {
-		Cud8_u0_LNP = value;
-	} else if (name.compare("Cud8_0d_LNP") == 0) {
-		Cud8_0d_LNP = value;
-	} else if (name.compare("Cud8_ud_LNP") == 0) {
-		Cud8_ud_LNP = value;
-	} else if (name.compare("Cud8p_ud_LNP") == 0) {
-		Cud8p_ud_LNP = value;
-	} else if (name.compare("Cqu1_00_LNP") == 0) {
-		Cqu1_00_LNP = value;
-	} else if (name.compare("Cqu1_u0_LNP") == 0) {
-		Cqu1_u0_LNP = value;
-	} else if (name.compare("Cqu1_d0_LNP") == 0) {
-		Cqu1_d0_LNP = value;
-	} else if (name.compare("Cqu1_0u_LNP") == 0) {
-		Cqu1_0u_LNP = value;
-	} else if (name.compare("Cqu1_uu_LNP") == 0) {
-		Cqu1_uu_LNP = value;
-	} else if (name.compare("Cqu1_du_LNP") == 0) {
-		Cqu1_du_LNP = value;
-	} else if (name.compare("Cqu1_y_LNP") == 0) {
-		Cqu1_y_LNP = value;
-	} else if (name.compare("Cqu1_uy_LNP") == 0) {
-		Cqu1_uy_LNP = value;
-	} else if (name.compare("Cqu1_dy_LNP") == 0) {
-		Cqu1_dy_LNP = value;
-	} else if (name.compare("Cqu8_00_LNP") == 0) {
-		Cqu8_00_LNP = value;
-	} else if (name.compare("Cqu8_u0_LNP") == 0) {
-		Cqu8_u0_LNP = value;
-	} else if (name.compare("Cqu8_d0_LNP") == 0) {
-		Cqu8_d0_LNP = value;
-	} else if (name.compare("Cqu8_0u_LNP") == 0) {
-		Cqu8_0u_LNP = value;
-	} else if (name.compare("Cqu8_uu_LNP") == 0) {
-		Cqu8_uu_LNP = value;
-	} else if (name.compare("Cqu8_du_LNP") == 0) {
-		Cqu8_du_LNP = value;
-	} else if (name.compare("Cqu8_y_LNP") == 0) {
-		Cqu8_y_LNP = value;
-	} else if (name.compare("Cqu8_uy_LNP") == 0) {
-		Cqu8_uy_LNP = value;
-	} else if (name.compare("Cqu8_dy_LNP") == 0) {
-		Cqu8_dy_LNP = value;
-	} else if (name.compare("Cqd1_00_LNP") == 0) {
-		Cqd1_00_LNP = value;
-	} else if (name.compare("Cqd1_u0_LNP") == 0) {
-		Cqd1_u0_LNP = value;
-	} else if (name.compare("Cqd1_d0_LNP") == 0) {
-		Cqd1_d0_LNP = value;
-	} else if (name.compare("Cqd1_0d_LNP") == 0) {
-		Cqd1_0d_LNP = value;
-	} else if (name.compare("Cqd1_ud_LNP") == 0) {
-		Cqd1_ud_LNP = value;
-	} else if (name.compare("Cqd1_dd_LNP") == 0) {
-		Cqd1_dd_LNP = value;
-	} else if (name.compare("Cqd1_y_LNP") == 0) {
-		Cqd1_y_LNP = value;
-	} else if (name.compare("Cqd1_uy_LNP") == 0) {
-		Cqd1_uy_LNP = value;
-	} else if (name.compare("Cqd1_dy_LNP") == 0) {
-		Cqd1_dy_LNP = value;
-	} else if (name.compare("Cqd8_00_LNP") == 0) {
-		Cqd8_00_LNP = value;
-	} else if (name.compare("Cqd8_u0_LNP") == 0) {
-		Cqd8_u0_LNP = value;
-	} else if (name.compare("Cqd8_d0_LNP") == 0) {
-		Cqd8_d0_LNP = value;
-	} else if (name.compare("Cqd8_0d_LNP") == 0) {
-		Cqd8_0d_LNP = value;
-	} else if (name.compare("Cqd8_ud_LNP") == 0) {
-		Cqd8_ud_LNP = value;
-	} else if (name.compare("Cqd8_dd_LNP") == 0) {
-		Cqd8_dd_LNP = value;
-	} else if (name.compare("Cqd8_y_LNP") == 0) {
-		Cqd8_y_LNP = value;
-	} else if (name.compare("Cqd8_uy_LNP") == 0) {
-		Cqd8_uy_LNP = value;
-	} else if (name.compare("Cqd8_dy_LNP") == 0) {
-		Cqd8_dy_LNP = value;
-	} else if (name.compare("Cledq_00_LNP") == 0) {
-		Cledq_00_LNP = value;
-	} else if (name.compare("Clequ1_00_LNP") == 0) {
-		Clequ1_00_LNP = value;
-	} else if (name.compare("Clequ3_00_LNP") == 0) {
-		Clequ3_00_LNP = value;
-	} else if (name.compare("Cquqd1_00_LNP") == 0) {
-		Cquqd1_00_LNP = value;
-	} else if (name.compare("Cquqd1_u0_LNP") == 0) {
-		Cquqd1_u0_LNP = value;
-	} else if (name.compare("Cquqd1_d0_LNP") == 0) {
-		Cquqd1_d0_LNP = value;
-	} else if (name.compare("Cquqd1_0u_LNP") == 0) {
-		Cquqd1_0u_LNP = value;
-	} else if (name.compare("Cquqd1_0d_LNP") == 0) {
-		Cquqd1_0d_LNP = value;
-	} else if (name.compare("Cquqd1p_00_LNP") == 0) {
-		Cquqd1p_00_LNP = value;
-	} else if (name.compare("Cquqd1p_u0_LNP") == 0) {
-		Cquqd1p_u0_LNP = value;
-	} else if (name.compare("Cquqd1p_d0_LNP") == 0) {
-		Cquqd1p_d0_LNP = value;
-	} else if (name.compare("Cquqd1p_0u_LNP") == 0) {
-		Cquqd1p_0u_LNP = value;
-	} else if (name.compare("Cquqd1p_0d_LNP") == 0) {
-		Cquqd1p_0d_LNP = value;
-	} else if (name.compare("Cquqd8_00_LNP") == 0) {
-		Cquqd8_00_LNP = value;
-	} else if (name.compare("Cquqd8_u0_LNP") == 0) {
-		Cquqd8_u0_LNP = value;
-	} else if (name.compare("Cquqd8_d0_LNP") == 0) {
-		Cquqd8_d0_LNP = value;
-	} else if (name.compare("Cquqd8_0u_LNP") == 0) {
-		Cquqd8_0u_LNP = value;
-	} else if (name.compare("Cquqd8_0d_LNP") == 0) {
-		Cquqd8_0d_LNP = value;
-	} else if (name.compare("Cquqd8p_00_LNP") == 0) {
-		Cquqd8p_00_LNP = value;
-	} else if (name.compare("Cquqd8p_u0_LNP") == 0) {
-		Cquqd8p_u0_LNP = value;
-	} else if (name.compare("Cquqd8p_d0_LNP") == 0) {
-		Cquqd8p_d0_LNP = value;
-	} else if (name.compare("Cquqd8p_0u_LNP") == 0) {
-		Cquqd8p_0u_LNP = value;
-	} else if (name.compare("Cquqd8p_0d_LNP") == 0) {
-		Cquqd8p_0d_LNP = value;
-	}  else if (name.compare("Lambda_NP") == 0) {
-        Lambda_NP = value;
-    } else {
+void NPSMEFTd6MFV::setParameter(const std::string name, const double& value)
+{
+    /* setParameter() hash table: parameters stored in a plain member are looked up in a hash table. The
+       chain of string comparisons used before cost one comparison per parameter of this class
+       for every parameter of the base classes passed to Update(). Other cases follow the lookup. */
+    static const std::unordered_map<std::string, double NPSMEFTd6MFV::*> members = {
+        {"CG_LNP", &NPSMEFTd6MFV::CG_LNP},
+        {"CW_LNP", &NPSMEFTd6MFV::CW_LNP},
+        {"CHG_LNP", &NPSMEFTd6MFV::CHG_LNP},
+        {"CHW_LNP", &NPSMEFTd6MFV::CHW_LNP},
+        {"CHB_LNP", &NPSMEFTd6MFV::CHB_LNP},
+        {"CHWB_LNP", &NPSMEFTd6MFV::CHWB_LNP},
+        {"CHD_LNP", &NPSMEFTd6MFV::CHD_LNP},
+        {"CHbox_LNP", &NPSMEFTd6MFV::CHbox_LNP},
+        {"CH_LNP", &NPSMEFTd6MFV::CH_LNP},
+        {"CuH_0_LNP", &NPSMEFTd6MFV::CuH_0_LNP},
+        {"CuH_u_LNP", &NPSMEFTd6MFV::CuH_u_LNP},
+        {"CuH_d_LNP", &NPSMEFTd6MFV::CuH_d_LNP},
+        {"CuG_0_LNP", &NPSMEFTd6MFV::CuG_0_LNP},
+        {"CuG_u_LNP", &NPSMEFTd6MFV::CuG_u_LNP},
+        {"CuG_d_LNP", &NPSMEFTd6MFV::CuG_d_LNP},
+        {"CuW_0_LNP", &NPSMEFTd6MFV::CuW_0_LNP},
+        {"CuW_u_LNP", &NPSMEFTd6MFV::CuW_u_LNP},
+        {"CuW_d_LNP", &NPSMEFTd6MFV::CuW_d_LNP},
+        {"CuB_0_LNP", &NPSMEFTd6MFV::CuB_0_LNP},
+        {"CuB_u_LNP", &NPSMEFTd6MFV::CuB_u_LNP},
+        {"CuB_d_LNP", &NPSMEFTd6MFV::CuB_d_LNP},
+        {"CdH_0_LNP", &NPSMEFTd6MFV::CdH_0_LNP},
+        {"CdH_u_LNP", &NPSMEFTd6MFV::CdH_u_LNP},
+        {"CdH_d_LNP", &NPSMEFTd6MFV::CdH_d_LNP},
+        {"CdG_0_LNP", &NPSMEFTd6MFV::CdG_0_LNP},
+        {"CdG_u_LNP", &NPSMEFTd6MFV::CdG_u_LNP},
+        {"CdG_d_LNP", &NPSMEFTd6MFV::CdG_d_LNP},
+        {"CdW_0_LNP", &NPSMEFTd6MFV::CdW_0_LNP},
+        {"CdW_u_LNP", &NPSMEFTd6MFV::CdW_u_LNP},
+        {"CdW_d_LNP", &NPSMEFTd6MFV::CdW_d_LNP},
+        {"CdB_0_LNP", &NPSMEFTd6MFV::CdB_0_LNP},
+        {"CdB_u_LNP", &NPSMEFTd6MFV::CdB_u_LNP},
+        {"CdB_d_LNP", &NPSMEFTd6MFV::CdB_d_LNP},
+        {"CeH_0_LNP", &NPSMEFTd6MFV::CeH_0_LNP},
+        {"CeW_0_LNP", &NPSMEFTd6MFV::CeW_0_LNP},
+        {"CeB_0_LNP", &NPSMEFTd6MFV::CeB_0_LNP},
+        {"CHq1_0_LNP", &NPSMEFTd6MFV::CHq1_0_LNP},
+        {"CHq1_u_LNP", &NPSMEFTd6MFV::CHq1_u_LNP},
+        {"CHq1_d_LNP", &NPSMEFTd6MFV::CHq1_d_LNP},
+        {"CHq3_0_LNP", &NPSMEFTd6MFV::CHq3_0_LNP},
+        {"CHq3_u_LNP", &NPSMEFTd6MFV::CHq3_u_LNP},
+        {"CHq3_d_LNP", &NPSMEFTd6MFV::CHq3_d_LNP},
+        {"CHu_0_LNP", &NPSMEFTd6MFV::CHu_0_LNP},
+        {"CHu_u_LNP", &NPSMEFTd6MFV::CHu_u_LNP},
+        {"CHd_0_LNP", &NPSMEFTd6MFV::CHd_0_LNP},
+        {"CHd_d_LNP", &NPSMEFTd6MFV::CHd_d_LNP},
+        {"CHud_ud_LNP", &NPSMEFTd6MFV::CHud_ud_LNP},
+        {"CHl1_0_LNP", &NPSMEFTd6MFV::CHl1_0_LNP},
+        {"CHl1_l_LNP", &NPSMEFTd6MFV::CHl1_l_LNP},
+        {"CHl3_0_LNP", &NPSMEFTd6MFV::CHl3_0_LNP},
+        {"CHl3_l_LNP", &NPSMEFTd6MFV::CHl3_l_LNP},
+        {"CHe_0_LNP", &NPSMEFTd6MFV::CHe_0_LNP},
+        {"CHe_e_LNP", &NPSMEFTd6MFV::CHe_e_LNP},
+        {"Cll_00_LNP", &NPSMEFTd6MFV::Cll_00_LNP},
+        {"Cll_l0_LNP", &NPSMEFTd6MFV::Cll_l0_LNP},
+        {"Cllp_00_LNP", &NPSMEFTd6MFV::Cllp_00_LNP},
+        {"Cllp_l0_LNP", &NPSMEFTd6MFV::Cllp_l0_LNP},
+        {"Cee_00_LNP", &NPSMEFTd6MFV::Cee_00_LNP},
+        {"Cee_e0_LNP", &NPSMEFTd6MFV::Cee_e0_LNP},
+        {"Cle_00_LNP", &NPSMEFTd6MFV::Cle_00_LNP},
+        {"Cle_l0_LNP", &NPSMEFTd6MFV::Cle_l0_LNP},
+        {"Cle_0e_LNP", &NPSMEFTd6MFV::Cle_0e_LNP},
+        {"Cle_y_LNP", &NPSMEFTd6MFV::Cle_y_LNP},
+        {"Clq1_00_LNP", &NPSMEFTd6MFV::Clq1_00_LNP},
+        {"Clq1_l0_LNP", &NPSMEFTd6MFV::Clq1_l0_LNP},
+        {"Clq1_0u_LNP", &NPSMEFTd6MFV::Clq1_0u_LNP},
+        {"Clq1_0d_LNP", &NPSMEFTd6MFV::Clq1_0d_LNP},
+        {"Clq3_00_LNP", &NPSMEFTd6MFV::Clq3_00_LNP},
+        {"Clq3_l0_LNP", &NPSMEFTd6MFV::Clq3_l0_LNP},
+        {"Clq3_0u_LNP", &NPSMEFTd6MFV::Clq3_0u_LNP},
+        {"Clq3_0d_LNP", &NPSMEFTd6MFV::Clq3_0d_LNP},
+        {"Cqe_00_LNP", &NPSMEFTd6MFV::Cqe_00_LNP},
+        {"Cqe_u0_LNP", &NPSMEFTd6MFV::Cqe_u0_LNP},
+        {"Cqe_d0_LNP", &NPSMEFTd6MFV::Cqe_d0_LNP},
+        {"Cqe_0e_LNP", &NPSMEFTd6MFV::Cqe_0e_LNP},
+        {"Clu_00_LNP", &NPSMEFTd6MFV::Clu_00_LNP},
+        {"Clu_l0_LNP", &NPSMEFTd6MFV::Clu_l0_LNP},
+        {"Clu_0u_LNP", &NPSMEFTd6MFV::Clu_0u_LNP},
+        {"Cld_00_LNP", &NPSMEFTd6MFV::Cld_00_LNP},
+        {"Cld_l0_LNP", &NPSMEFTd6MFV::Cld_l0_LNP},
+        {"Cld_0d_LNP", &NPSMEFTd6MFV::Cld_0d_LNP},
+        {"Ceu_00_LNP", &NPSMEFTd6MFV::Ceu_00_LNP},
+        {"Ceu_e0_LNP", &NPSMEFTd6MFV::Ceu_e0_LNP},
+        {"Ceu_0u_LNP", &NPSMEFTd6MFV::Ceu_0u_LNP},
+        {"Ced_00_LNP", &NPSMEFTd6MFV::Ced_00_LNP},
+        {"Ced_e0_LNP", &NPSMEFTd6MFV::Ced_e0_LNP},
+        {"Ced_0d_LNP", &NPSMEFTd6MFV::Ced_0d_LNP},
+        {"Cqq1_00_LNP", &NPSMEFTd6MFV::Cqq1_00_LNP},
+        {"Cqq1_u0_LNP", &NPSMEFTd6MFV::Cqq1_u0_LNP},
+        {"Cqq1_d0_LNP", &NPSMEFTd6MFV::Cqq1_d0_LNP},
+        {"Cqq1_uu_LNP", &NPSMEFTd6MFV::Cqq1_uu_LNP},
+        {"Cqq1_dd_LNP", &NPSMEFTd6MFV::Cqq1_dd_LNP},
+        {"Cqq1_ud_LNP", &NPSMEFTd6MFV::Cqq1_ud_LNP},
+        {"Cqq1p_00_LNP", &NPSMEFTd6MFV::Cqq1p_00_LNP},
+        {"Cqq1p_u0_LNP", &NPSMEFTd6MFV::Cqq1p_u0_LNP},
+        {"Cqq1p_d0_LNP", &NPSMEFTd6MFV::Cqq1p_d0_LNP},
+        {"Cqq1p_uu_LNP", &NPSMEFTd6MFV::Cqq1p_uu_LNP},
+        {"Cqq1p_dd_LNP", &NPSMEFTd6MFV::Cqq1p_dd_LNP},
+        {"Cqq1p_ud_LNP", &NPSMEFTd6MFV::Cqq1p_ud_LNP},
+        {"Cqq3_00_LNP", &NPSMEFTd6MFV::Cqq3_00_LNP},
+        {"Cqq3_u0_LNP", &NPSMEFTd6MFV::Cqq3_u0_LNP},
+        {"Cqq3_d0_LNP", &NPSMEFTd6MFV::Cqq3_d0_LNP},
+        {"Cqq3_uu_LNP", &NPSMEFTd6MFV::Cqq3_uu_LNP},
+        {"Cqq3_dd_LNP", &NPSMEFTd6MFV::Cqq3_dd_LNP},
+        {"Cqq3_ud_LNP", &NPSMEFTd6MFV::Cqq3_ud_LNP},
+        {"Cqq3p_00_LNP", &NPSMEFTd6MFV::Cqq3p_00_LNP},
+        {"Cqq3p_u0_LNP", &NPSMEFTd6MFV::Cqq3p_u0_LNP},
+        {"Cqq3p_d0_LNP", &NPSMEFTd6MFV::Cqq3p_d0_LNP},
+        {"Cqq3p_uu_LNP", &NPSMEFTd6MFV::Cqq3p_uu_LNP},
+        {"Cqq3p_dd_LNP", &NPSMEFTd6MFV::Cqq3p_dd_LNP},
+        {"Cqq3p_ud_LNP", &NPSMEFTd6MFV::Cqq3p_ud_LNP},
+        {"Cuu_00_LNP", &NPSMEFTd6MFV::Cuu_00_LNP},
+        {"Cuu_u0_LNP", &NPSMEFTd6MFV::Cuu_u0_LNP},
+        {"Cuu_uu_LNP", &NPSMEFTd6MFV::Cuu_uu_LNP},
+        {"Cuup_00_LNP", &NPSMEFTd6MFV::Cuup_00_LNP},
+        {"Cuup_u0_LNP", &NPSMEFTd6MFV::Cuup_u0_LNP},
+        {"Cuup_uu_LNP", &NPSMEFTd6MFV::Cuup_uu_LNP},
+        {"Cdd_00_LNP", &NPSMEFTd6MFV::Cdd_00_LNP},
+        {"Cdd_d0_LNP", &NPSMEFTd6MFV::Cdd_d0_LNP},
+        {"Cdd_dd_LNP", &NPSMEFTd6MFV::Cdd_dd_LNP},
+        {"Cddp_00_LNP", &NPSMEFTd6MFV::Cddp_00_LNP},
+        {"Cddp_d0_LNP", &NPSMEFTd6MFV::Cddp_d0_LNP},
+        {"Cddp_dd_LNP", &NPSMEFTd6MFV::Cddp_dd_LNP},
+        {"Cud1_00_LNP", &NPSMEFTd6MFV::Cud1_00_LNP},
+        {"Cud1_u0_LNP", &NPSMEFTd6MFV::Cud1_u0_LNP},
+        {"Cud1_0d_LNP", &NPSMEFTd6MFV::Cud1_0d_LNP},
+        {"Cud1_ud_LNP", &NPSMEFTd6MFV::Cud1_ud_LNP},
+        {"Cud1p_ud_LNP", &NPSMEFTd6MFV::Cud1p_ud_LNP},
+        {"Cud8_00_LNP", &NPSMEFTd6MFV::Cud8_00_LNP},
+        {"Cud8_u0_LNP", &NPSMEFTd6MFV::Cud8_u0_LNP},
+        {"Cud8_0d_LNP", &NPSMEFTd6MFV::Cud8_0d_LNP},
+        {"Cud8_ud_LNP", &NPSMEFTd6MFV::Cud8_ud_LNP},
+        {"Cud8p_ud_LNP", &NPSMEFTd6MFV::Cud8p_ud_LNP},
+        {"Cqu1_00_LNP", &NPSMEFTd6MFV::Cqu1_00_LNP},
+        {"Cqu1_u0_LNP", &NPSMEFTd6MFV::Cqu1_u0_LNP},
+        {"Cqu1_d0_LNP", &NPSMEFTd6MFV::Cqu1_d0_LNP},
+        {"Cqu1_0u_LNP", &NPSMEFTd6MFV::Cqu1_0u_LNP},
+        {"Cqu1_uu_LNP", &NPSMEFTd6MFV::Cqu1_uu_LNP},
+        {"Cqu1_du_LNP", &NPSMEFTd6MFV::Cqu1_du_LNP},
+        {"Cqu1_y_LNP", &NPSMEFTd6MFV::Cqu1_y_LNP},
+        {"Cqu1_uy_LNP", &NPSMEFTd6MFV::Cqu1_uy_LNP},
+        {"Cqu1_dy_LNP", &NPSMEFTd6MFV::Cqu1_dy_LNP},
+        {"Cqu8_00_LNP", &NPSMEFTd6MFV::Cqu8_00_LNP},
+        {"Cqu8_u0_LNP", &NPSMEFTd6MFV::Cqu8_u0_LNP},
+        {"Cqu8_d0_LNP", &NPSMEFTd6MFV::Cqu8_d0_LNP},
+        {"Cqu8_0u_LNP", &NPSMEFTd6MFV::Cqu8_0u_LNP},
+        {"Cqu8_uu_LNP", &NPSMEFTd6MFV::Cqu8_uu_LNP},
+        {"Cqu8_du_LNP", &NPSMEFTd6MFV::Cqu8_du_LNP},
+        {"Cqu8_y_LNP", &NPSMEFTd6MFV::Cqu8_y_LNP},
+        {"Cqu8_uy_LNP", &NPSMEFTd6MFV::Cqu8_uy_LNP},
+        {"Cqu8_dy_LNP", &NPSMEFTd6MFV::Cqu8_dy_LNP},
+        {"Cqd1_00_LNP", &NPSMEFTd6MFV::Cqd1_00_LNP},
+        {"Cqd1_u0_LNP", &NPSMEFTd6MFV::Cqd1_u0_LNP},
+        {"Cqd1_d0_LNP", &NPSMEFTd6MFV::Cqd1_d0_LNP},
+        {"Cqd1_0d_LNP", &NPSMEFTd6MFV::Cqd1_0d_LNP},
+        {"Cqd1_ud_LNP", &NPSMEFTd6MFV::Cqd1_ud_LNP},
+        {"Cqd1_dd_LNP", &NPSMEFTd6MFV::Cqd1_dd_LNP},
+        {"Cqd1_y_LNP", &NPSMEFTd6MFV::Cqd1_y_LNP},
+        {"Cqd1_uy_LNP", &NPSMEFTd6MFV::Cqd1_uy_LNP},
+        {"Cqd1_dy_LNP", &NPSMEFTd6MFV::Cqd1_dy_LNP},
+        {"Cqd8_00_LNP", &NPSMEFTd6MFV::Cqd8_00_LNP},
+        {"Cqd8_u0_LNP", &NPSMEFTd6MFV::Cqd8_u0_LNP},
+        {"Cqd8_d0_LNP", &NPSMEFTd6MFV::Cqd8_d0_LNP},
+        {"Cqd8_0d_LNP", &NPSMEFTd6MFV::Cqd8_0d_LNP},
+        {"Cqd8_ud_LNP", &NPSMEFTd6MFV::Cqd8_ud_LNP},
+        {"Cqd8_dd_LNP", &NPSMEFTd6MFV::Cqd8_dd_LNP},
+        {"Cqd8_y_LNP", &NPSMEFTd6MFV::Cqd8_y_LNP},
+        {"Cqd8_uy_LNP", &NPSMEFTd6MFV::Cqd8_uy_LNP},
+        {"Cqd8_dy_LNP", &NPSMEFTd6MFV::Cqd8_dy_LNP},
+        {"Cledq_00_LNP", &NPSMEFTd6MFV::Cledq_00_LNP},
+        {"Clequ1_00_LNP", &NPSMEFTd6MFV::Clequ1_00_LNP},
+        {"Clequ3_00_LNP", &NPSMEFTd6MFV::Clequ3_00_LNP},
+        {"Cquqd1_00_LNP", &NPSMEFTd6MFV::Cquqd1_00_LNP},
+        {"Cquqd1_u0_LNP", &NPSMEFTd6MFV::Cquqd1_u0_LNP},
+        {"Cquqd1_d0_LNP", &NPSMEFTd6MFV::Cquqd1_d0_LNP},
+        {"Cquqd1_0u_LNP", &NPSMEFTd6MFV::Cquqd1_0u_LNP},
+        {"Cquqd1_0d_LNP", &NPSMEFTd6MFV::Cquqd1_0d_LNP},
+        {"Cquqd1p_00_LNP", &NPSMEFTd6MFV::Cquqd1p_00_LNP},
+        {"Cquqd1p_u0_LNP", &NPSMEFTd6MFV::Cquqd1p_u0_LNP},
+        {"Cquqd1p_d0_LNP", &NPSMEFTd6MFV::Cquqd1p_d0_LNP},
+        {"Cquqd1p_0u_LNP", &NPSMEFTd6MFV::Cquqd1p_0u_LNP},
+        {"Cquqd1p_0d_LNP", &NPSMEFTd6MFV::Cquqd1p_0d_LNP},
+        {"Cquqd8_00_LNP", &NPSMEFTd6MFV::Cquqd8_00_LNP},
+        {"Cquqd8_u0_LNP", &NPSMEFTd6MFV::Cquqd8_u0_LNP},
+        {"Cquqd8_d0_LNP", &NPSMEFTd6MFV::Cquqd8_d0_LNP},
+        {"Cquqd8_0u_LNP", &NPSMEFTd6MFV::Cquqd8_0u_LNP},
+        {"Cquqd8_0d_LNP", &NPSMEFTd6MFV::Cquqd8_0d_LNP},
+        {"Cquqd8p_00_LNP", &NPSMEFTd6MFV::Cquqd8p_00_LNP},
+        {"Cquqd8p_u0_LNP", &NPSMEFTd6MFV::Cquqd8p_u0_LNP},
+        {"Cquqd8p_d0_LNP", &NPSMEFTd6MFV::Cquqd8p_d0_LNP},
+        {"Cquqd8p_0u_LNP", &NPSMEFTd6MFV::Cquqd8p_0u_LNP},
+        {"Cquqd8p_0d_LNP", &NPSMEFTd6MFV::Cquqd8p_0d_LNP},
+        {"Lambda_NP", &NPSMEFTd6MFV::Lambda_NP},
+    };
+
+    const std::unordered_map<std::string, double NPSMEFTd6MFV::*>::const_iterator it = members.find(name);
+    if (it != members.end())
+        this->*(it->second) = value;
+    else
         NPSMEFTd6General::setParameter(name, value);
-	}
 }
 
 void NPSMEFTd6MFV::setNPSMEFTd6GeneralParameters() {

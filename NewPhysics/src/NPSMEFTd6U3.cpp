@@ -6,6 +6,7 @@
  */
 
 #include "NPSMEFTd6U3.h"
+#include <unordered_map>
 
 const std::string NPSMEFTd6U3::NPSMEFTd6U3Vars[NNPSMEFTd6U3Vars] = {
     "CG_LNP", "CW_LNP", "CHG_LNP", "CHW_LNP", "CHB_LNP",
@@ -79,179 +80,59 @@ NPSMEFTd6U3::NPSMEFTd6U3()
 
 void NPSMEFTd6U3::setParameter(const std::string name, const double& value)
 {
+    /* setParameter() hash table: parameters stored in a plain member are looked up in a hash table. The
+       chain of string comparisons used before cost one comparison per parameter of this class
+       for every parameter of the base classes passed to Update(). Other cases follow the lookup. */
+    static const std::unordered_map<std::string, double NPSMEFTd6U3::*> members = {
+        {"CG_LNP", &NPSMEFTd6U3::CG_LNP},
+        {"CW_LNP", &NPSMEFTd6U3::CW_LNP},
+        {"CHG_LNP", &NPSMEFTd6U3::CHG_LNP},
+        {"CHW_LNP", &NPSMEFTd6U3::CHW_LNP},
+        {"CHB_LNP", &NPSMEFTd6U3::CHB_LNP},
+        {"CHWB_LNP", &NPSMEFTd6U3::CHWB_LNP},
+        {"CHD_LNP", &NPSMEFTd6U3::CHD_LNP},
+        {"CHbox_LNP", &NPSMEFTd6U3::CHbox_LNP},
+        {"CH_LNP", &NPSMEFTd6U3::CH_LNP},
+        {"CHl1_LNP", &NPSMEFTd6U3::CHl1_LNP},
+        {"CHl3_LNP", &NPSMEFTd6U3::CHl3_LNP},
+        {"CHe_LNP", &NPSMEFTd6U3::CHe_LNP},
+        {"CHq1_LNP", &NPSMEFTd6U3::CHq1_LNP},
+        {"CHq3_LNP", &NPSMEFTd6U3::CHq3_LNP},
+        {"CHu_LNP", &NPSMEFTd6U3::CHu_LNP},
+        {"CHd_LNP", &NPSMEFTd6U3::CHd_LNP},
+        {"Cll_aabb_LNP", &NPSMEFTd6U3::Cll_aabb_LNP},
+        {"Cll_abba_LNP", &NPSMEFTd6U3::Cll_abba_LNP},
+        {"Clq1_LNP", &NPSMEFTd6U3::Clq1_LNP},
+        {"Clq3_LNP", &NPSMEFTd6U3::Clq3_LNP},
+        {"Cee_LNP", &NPSMEFTd6U3::Cee_LNP},
+        {"Ceu_LNP", &NPSMEFTd6U3::Ceu_LNP},
+        {"Ced_LNP", &NPSMEFTd6U3::Ced_LNP},
+        {"Cle_LNP", &NPSMEFTd6U3::Cle_LNP},
+        {"Clu_LNP", &NPSMEFTd6U3::Clu_LNP},
+        {"Cld_LNP", &NPSMEFTd6U3::Cld_LNP},
+        {"Cqe_LNP", &NPSMEFTd6U3::Cqe_LNP},
+        {"Cqq1_aabb_LNP", &NPSMEFTd6U3::Cqq1_aabb_LNP},
+        {"Cqq1_abba_LNP", &NPSMEFTd6U3::Cqq1_abba_LNP},
+        {"Cqq3_aabb_LNP", &NPSMEFTd6U3::Cqq3_aabb_LNP},
+        {"Cqq3_abba_LNP", &NPSMEFTd6U3::Cqq3_abba_LNP},
+        {"Cuu_aabb_LNP", &NPSMEFTd6U3::Cuu_aabb_LNP},
+        {"Cuu_abba_LNP", &NPSMEFTd6U3::Cuu_abba_LNP},
+        {"Cdd_aabb_LNP", &NPSMEFTd6U3::Cdd_aabb_LNP},
+        {"Cdd_abba_LNP", &NPSMEFTd6U3::Cdd_abba_LNP},
+        {"Cud1_LNP", &NPSMEFTd6U3::Cud1_LNP},
+        {"Cud8_LNP", &NPSMEFTd6U3::Cud8_LNP},
+        {"Cqu1_LNP", &NPSMEFTd6U3::Cqu1_LNP},
+        {"Cqu8_LNP", &NPSMEFTd6U3::Cqu8_LNP},
+        {"Cqd1_LNP", &NPSMEFTd6U3::Cqd1_LNP},
+        {"Cqd8_LNP", &NPSMEFTd6U3::Cqd8_LNP},
+        {"Lambda_NP", &NPSMEFTd6U3::Lambda_NP},
+    };
 
-
-
-    if (name.compare("CG_LNP") == 0) {
-        CG_LNP = value;
-
-    } else if (name.compare("CW_LNP") == 0) {
-        CW_LNP = value;
-
-    } else if (name.compare("CHG_LNP") == 0) {
-        CHG_LNP = value;
-
-    } else if (name.compare("CHW_LNP") == 0) {
-        CHW_LNP = value;
-
-    } else if (name.compare("CHB_LNP") == 0) {
-        CHB_LNP = value;
-
-    } else if (name.compare("CHWB_LNP") == 0) {
-        CHWB_LNP = value;
-
-    } else if (name.compare("CHD_LNP") == 0) {
-        CHD_LNP = value;
-
-    } else if (name.compare("CHbox_LNP") == 0) {
-        CHbox_LNP = value;
-
-    } else if (name.compare("CH_LNP") == 0) {
-        CH_LNP = value;
-
-    } else if (name.compare("CHl1_LNP") == 0) {
-        
-        //std::cout<<"\033[1;33m   LambdaNPm2 =  \033[0m "<< LambdaNPm2 <<std::endl;
-                
-        CHl1_LNP = value;
-
-    } else if (name.compare("CHl3_LNP") == 0) {
-        
-        CHl3_LNP = value;
-
-    } else if (name.compare("CHe_LNP") == 0) {
-        
-        CHe_LNP = value;
-
-    } else if (name.compare("CHq1_LNP") == 0) {
-        
-        CHq1_LNP = value;
-
-    } else if (name.compare("CHq3_LNP") == 0) {
-        
-        CHq3_LNP = value;
-
-    } else if (name.compare("CHu_LNP") == 0) {
-        
-        CHu_LNP = value;
-
-    } else if (name.compare("CHd_LNP") == 0) {
-        
-        CHd_LNP = value;
-  
-    } else if (name.compare("Cll_aabb_LNP") == 0) {
-        
-        Cll_aabb_LNP = value; 
-        
-    } else if (name.compare("Cll_abba_LNP") == 0) {
-        
-        Cll_abba_LNP = value;   
-        
-    } else if (name.compare("Clq1_LNP") == 0) {
-        
-        Clq1_LNP = value;
- 
-    } else if (name.compare("Clq3_LNP") == 0) {
-        
-        Clq3_LNP = value;
-     
-    } else if (name.compare("Cee_LNP") == 0) {
-        
-        Cee_LNP = value;
-    
-    } else if (name.compare("Ceu_LNP") == 0) {
-        
-        Ceu_LNP = value;
-                       
-    } else if (name.compare("Ced_LNP") == 0) {
-        
-        Ced_LNP = value;
-                       
-    }  else if (name.compare("Cle_LNP") == 0) {
-        
-        Cle_LNP = value;
-                       
-    }  else if (name.compare("Clu_LNP") == 0) {
-        
-        Clu_LNP = value;
-                       
-    }  else if (name.compare("Cld_LNP") == 0) {
-        
-        Cld_LNP = value;
-                       
-    }  else if (name.compare("Cqe_LNP") == 0) {
-        
-        Cqe_LNP = value;
-                       
-    } else if (name.compare("Cqq1_aabb_LNP") == 0) {
-        
-        Cqq1_aabb_LNP = value;
-        
-    } else if (name.compare("Cqq1_abba_LNP") == 0) {
-        
-        Cqq1_abba_LNP = value;
-        
-
-    } else if (name.compare("Cqq3_aabb_LNP") == 0) {
-        
-        Cqq3_aabb_LNP = value;
-        
-    } else if (name.compare("Cqq3_abba_LNP") == 0) {
-        
-        Cqq3_abba_LNP = value;
-        
-
-    } else if (name.compare("Cuu_aabb_LNP") == 0) {
-        
-        Cuu_aabb_LNP = value;
-        
-    } else if (name.compare("Cuu_abba_LNP") == 0) {
-        
-        Cuu_abba_LNP = value;
-        
-
-    } else if (name.compare("Cdd_aabb_LNP") == 0) {
-        
-        Cdd_aabb_LNP = value;
-        
-    } else if (name.compare("Cdd_abba_LNP") == 0) {
-        
-        Cdd_abba_LNP = value;
-        
-
-    } else if (name.compare("Cud1_LNP") == 0) {
-        
-        Cud1_LNP = value;
-                       
-    } else if (name.compare("Cud8_LNP") == 0) {
-        
-        Cud8_LNP = value;
-                       
-    } else if (name.compare("Cqu1_LNP") == 0) {
-        
-        Cqu1_LNP = value;
-        
-                       
-    } else if (name.compare("Cqu8_LNP") == 0) {
-        
-        Cqu8_LNP = value;
-        
-                       
-    } else if (name.compare("Cqd1_LNP") == 0) {
-        
-        Cqd1_LNP = value;
-                       
-    } else if (name.compare("Cqd8_LNP") == 0) {
-        
-        Cqd8_LNP = value;
-                              
-     
-    } else if (name.compare("Lambda_NP") == 0)
-        Lambda_NP = value;
+    const std::unordered_map<std::string, double NPSMEFTd6U3::*>::const_iterator it = members.find(name);
+    if (it != members.end())
+        this->*(it->second) = value;
     else
         NPSMEFTd6General::setParameter(name, value);
-
-
 }
 
 

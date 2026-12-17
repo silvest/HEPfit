@@ -7,6 +7,7 @@
 */
 
 #include "NPd6SILH.h"
+#include <unordered_map>
 
 
 std::string NPd6SILH::NPd6SILHVars[NNPd6SILHVars] = {
@@ -58,138 +59,49 @@ NPd6SILH::NPd6SILH()
 
 void NPd6SILH::setParameter(const std::string name, const double& value)
 {
-
-    if(name.compare("cH_LNP") == 0 ) { 
-
-        cH_LNP = value;
-
-    } else if(name.compare("cT_LNP")==0) {
-
-        cT_LNP = value;
-
-    } else if(name.compare("c6_LNP")==0) {
-
-        c6_LNP = value;
-
-    } else if(name.compare("cB_LNP")==0) {
-
-        cB_LNP = value;
-
-    } else if(name.compare("cW_LNP")==0) {
-
-        cW_LNP = value;
-
-    } else if(name.compare("c2B_LNP")==0) {
-
-        c2B_LNP = value;
-
-    } else if(name.compare("c2W_LNP")==0) {
-
-        c2W_LNP = value;
-
-    } else if(name.compare("c2G_LNP")==0) {
-
-        c2G_LNP = value;
-
-    } else if(name.compare("c3W_LNP")==0) {
-
-        c3W_LNP = value;
-
-    } else if(name.compare("c3G_LNP")==0) {
-
-        c3G_LNP = value;
-
-    } else if(name.compare("cHW_LNP")==0) {
-
-        cHW_LNP = value;
-
-    } else if(name.compare("cHB_LNP")==0) {
-
-        cHB_LNP = value;
-
-    } else if(name.compare("cgam_LNP")==0) {
-
-        cgam_LNP = value;
-
-    } else if(name.compare("cg_LNP")==0) {
-
-        cg_LNP = value;
-
-    } else if(name.compare("cHq1_LNP")==0) {
-
-        cHq1_LNP = value;
-
-    } else if(name.compare("cHq3_LNP")==0) {
-
-        cHq3_LNP = value;
-
-    } else if(name.compare("cHt_LNP")==0) {
-
-        cHt_LNP = value;
-
-    } else if(name.compare("ctD_LNP")==0) {
-
-        ctD_LNP = value;
-
-    } else if(name.compare("cqD1_LNP")==0) {
-
-        cqD1_LNP = value;
-
-    } else if(name.compare("cqD3_LNP")==0) {
-
-        cqD3_LNP = value;
-
-    } else if(name.compare("cqq1_LNP")==0) {
-
-        cqq1_LNP = value;
-
-    } else if(name.compare("cqq3_LNP")==0) {
-
-        cqq3_LNP = value;
-
-    } else if(name.compare("cqt1_LNP")==0) {
-
-        cqt1_LNP = value;
-
-    } else if(name.compare("cqt8_LNP")==0) {
-
-        cqt8_LNP = value;
-
-    } else if(name.compare("ctt_LNP")==0) {
-
-        ctt_LNP = value;
-
-    } else if(name.compare("ctG_LNP")==0) {
-
-        ctG_LNP = value;
-
-    } else if(name.compare("ctB_LNP")==0) {
-
-        ctB_LNP = value;
-
-    } else if(name.compare("ctW_LNP")==0) {
-
-        ctW_LNP = value;
-
-    } else if(name.compare("cu_LNP")==0) {
-
-        cu_LNP = value;
-
-    } else if(name.compare("cd_LNP")==0) {
-
-        cd_LNP = value;
-
-    } else if(name.compare("ce_LNP")==0) {
-
-        ce_LNP = value;
-
-    } else if(name.compare("Lambda_NP")==0) {
-
-        Lambda_NP = value;
-
-    } else {
+    /* setParameter() hash table: parameters stored in a plain member are looked up in a hash table. The
+       chain of string comparisons used before cost one comparison per parameter of this class
+       for every parameter of the base classes passed to Update(). Other cases follow the lookup. */
+    static const std::unordered_map<std::string, double NPd6SILH::*> members = {
+        {"cH_LNP", &NPd6SILH::cH_LNP},
+        {"cT_LNP", &NPd6SILH::cT_LNP},
+        {"c6_LNP", &NPd6SILH::c6_LNP},
+        {"cB_LNP", &NPd6SILH::cB_LNP},
+        {"cW_LNP", &NPd6SILH::cW_LNP},
+        {"c2B_LNP", &NPd6SILH::c2B_LNP},
+        {"c2W_LNP", &NPd6SILH::c2W_LNP},
+        {"c2G_LNP", &NPd6SILH::c2G_LNP},
+        {"c3W_LNP", &NPd6SILH::c3W_LNP},
+        {"c3G_LNP", &NPd6SILH::c3G_LNP},
+        {"cHW_LNP", &NPd6SILH::cHW_LNP},
+        {"cHB_LNP", &NPd6SILH::cHB_LNP},
+        {"cgam_LNP", &NPd6SILH::cgam_LNP},
+        {"cg_LNP", &NPd6SILH::cg_LNP},
+        {"cHq1_LNP", &NPd6SILH::cHq1_LNP},
+        {"cHq3_LNP", &NPd6SILH::cHq3_LNP},
+        {"cHt_LNP", &NPd6SILH::cHt_LNP},
+        {"ctD_LNP", &NPd6SILH::ctD_LNP},
+        {"cqD1_LNP", &NPd6SILH::cqD1_LNP},
+        {"cqD3_LNP", &NPd6SILH::cqD3_LNP},
+        {"cqq1_LNP", &NPd6SILH::cqq1_LNP},
+        {"cqq3_LNP", &NPd6SILH::cqq3_LNP},
+        {"cqt1_LNP", &NPd6SILH::cqt1_LNP},
+        {"cqt8_LNP", &NPd6SILH::cqt8_LNP},
+        {"ctt_LNP", &NPd6SILH::ctt_LNP},
+        {"ctG_LNP", &NPd6SILH::ctG_LNP},
+        {"ctB_LNP", &NPd6SILH::ctB_LNP},
+        {"ctW_LNP", &NPd6SILH::ctW_LNP},
+        {"cu_LNP", &NPd6SILH::cu_LNP},
+        {"cd_LNP", &NPd6SILH::cd_LNP},
+        {"ce_LNP", &NPd6SILH::ce_LNP},
+        {"Lambda_NP", &NPd6SILH::Lambda_NP},
+    };
+
+    const std::unordered_map<std::string, double NPd6SILH::*>::const_iterator it = members.find(name);
+    if (it != members.end())
+        this->*(it->second) = value;
+    else
         NPSMEFTd6General::setParameter(name, value);
-    }
 }
 
 
