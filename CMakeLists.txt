@@ -728,6 +728,11 @@ endif(NOT NOMCMC)
 foreach(_project ${PROJECTLIST})
   add_subdirectory(${_project})
 endforeach(_project)
+# Optional model tests (defined in Analysis/CMakeLists.txt); run them with ctest.
+option(HEPFIT_BUILD_MODEL_TESTS "Build HEPfit model tests" OFF)
+if(HEPFIT_BUILD_MODEL_TESTS)
+  enable_testing()
+endif()
 add_subdirectory(Analysis)
 
 # HEPfit library libHEPfit.a

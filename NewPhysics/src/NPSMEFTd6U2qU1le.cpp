@@ -10,6 +10,7 @@
 
 
 #include "NPSMEFTd6U2qU1le.h"
+#include <unordered_map>
 
 
 
@@ -231,684 +232,186 @@ NPSMEFTd6U2qU1le::NPSMEFTd6U2qU1le()
 
 void NPSMEFTd6U2qU1le::setParameter(const std::string name, const double& value)
 {
-    
- if(name.compare("CG_LNP") == 0 ) { 
-	
-	CG_LNP = value;
-	
-} else if(name.compare("CW_LNP") == 0 ) { 
-	
-	CW_LNP = value;
-	
-} else if(name.compare("CHG_LNP") == 0 ) { 
-	
-	CHG_LNP = value;
-	
-} else if(name.compare("CHW_LNP") == 0 ) { 
-	
-	CHW_LNP = value;
-	
-} else if(name.compare("CHB_LNP") == 0 ) { 
-	
-	CHB_LNP = value;
-	
-} else if(name.compare("CHWB_LNP") == 0 ) { 
-	
-	CHWB_LNP = value;
-	
-} else if(name.compare("CHD_LNP") == 0 ) { 
-	
-	CHD_LNP = value;
-	
-} else if(name.compare("CHbox_LNP") == 0 ) { 
-	
-	CHbox_LNP = value;
-	
-} else if(name.compare("CH_LNP") == 0 ) { 
-	
-	CH_LNP = value;
-      
-} else if(name.compare("CHl1_11r_LNP") == 0 ) {
-      
-      CHl1_11r_LNP = value;
-      
-} else if(name.compare("CHl1_22r_LNP") == 0 ) {
-      
-      CHl1_22r_LNP = value;
-      
-} else if(name.compare("CHl1_33r_LNP") == 0 ) {
-      
-      CHl1_33r_LNP = value;
-      
-} else if(name.compare("CHl3_11r_LNP") == 0 ) {
-      
-      CHl3_11r_LNP = value;
-      
-} else if(name.compare("CHl3_22r_LNP") == 0 ) {
-      
-      CHl3_22r_LNP = value;
-      
-} else if(name.compare("CHl3_33r_LNP") == 0 ) {
-      
-      CHl3_33r_LNP = value;
-      
-} else if(name.compare("CHe_11r_LNP") == 0 ) {
-      
-      CHe_11r_LNP = value;
-      
-} else if(name.compare("CHe_22r_LNP") == 0 ) {
-      
-      CHe_22r_LNP = value;
-      
-} else if(name.compare("CHe_33r_LNP") == 0 ) {
-      
-      CHe_33r_LNP = value;
-      
-} else if(name.compare("CHq1_aar_LNP") == 0 ) {
-      
-      CHq1_aar_LNP = value;
-      
-} else if(name.compare("CHq1_33r_LNP") == 0 ) {
-      
-      CHq1_33r_LNP = value;
-      
-} else if(name.compare("CHq3_aar_LNP") == 0 ) {
-      
-      CHq3_aar_LNP = value;
-      
-} else if(name.compare("CHq3_33r_LNP") == 0 ) {
-      
-      CHq3_33r_LNP = value;
-      
-} else if(name.compare("CHu_aar_LNP") == 0 ) {
-      
-      CHu_aar_LNP = value;
-      
-} else if(name.compare("CHu_33r_LNP") == 0 ) {
-      
-      CHu_33r_LNP = value;
-      
-} else if(name.compare("CHd_aar_LNP") == 0 ) {
-      
-      CHd_aar_LNP = value;
-      
-} else if(name.compare("CHd_33r_LNP") == 0 ) {
-      
-      CHd_33r_LNP = value;
-      
-} else if(name.compare("CHud_33r_LNP") == 0 ) {
-      
-      CHud_33r_LNP = value;
-      
-} else if(name.compare("CeH_11r_LNP") == 0 ) {
-      
-      CeH_11r_LNP = value;
-      
-} else if(name.compare("CeH_22r_LNP") == 0 ) {
-      
-      CeH_22r_LNP = value;
-      
-} else if(name.compare("CeH_33r_LNP") == 0 ) {
-      
-      CeH_33r_LNP = value;
-      
-} else if(name.compare("CuH_33r_LNP") == 0 ) {
-      
-      CuH_33r_LNP = value;
-      
-} else if(name.compare("CdH_33r_LNP") == 0 ) {
-      
-      CdH_33r_LNP = value;
-      
-} else if(name.compare("CuG_33r_LNP") == 0 ) {
-      
-      CuG_33r_LNP = value;
-      
-} else if(name.compare("CuW_33r_LNP") == 0 ) {
-      
-      CuW_33r_LNP = value;
-      
-} else if(name.compare("CuB_33r_LNP") == 0 ) {
-      
-      CuB_33r_LNP = value;
-      
-} else if(name.compare("CdG_33r_LNP") == 0 ) {
-      
-      CdG_33r_LNP = value;
-      
-} else if(name.compare("CdW_33r_LNP") == 0 ) {
-      
-      CdW_33r_LNP = value;
-      
-} else if(name.compare("CdB_33r_LNP") == 0 ) {
-      
-      CdB_33r_LNP = value;
-      
-} else if(name.compare("CeW_11r_LNP") == 0 ) {
-      
-      CeW_11r_LNP = value;
-      
-} else if(name.compare("CeW_22r_LNP") == 0 ) {
-      
-      CeW_22r_LNP = value;
-      
-} else if(name.compare("CeW_33r_LNP") == 0 ) {
-      
-      CeW_33r_LNP = value;
-      
-} else if(name.compare("CeB_11r_LNP") == 0 ) {
-      
-      CeB_11r_LNP = value;
-      
-} else if(name.compare("CeB_22r_LNP") == 0 ) {
-      
-      CeB_22r_LNP = value;
-      
-} else if(name.compare("CeB_33r_LNP") == 0 ) {
-      
-      CeB_33r_LNP = value;
-      
-} else if(name.compare("Cll_1111r_LNP") == 0 ) {
-      
-      Cll_1111r_LNP = value;
-      
-} else if(name.compare("Cll_1122r_LNP") == 0 ) {
-      
-      Cll_1122r_LNP = value;
-      
-} else if(name.compare("Cll_1221r_LNP") == 0 ) {
-      
-      Cll_1221r_LNP = value;
-      
-} else if(name.compare("Cll_1133r_LNP") == 0 ) {
-      
-      Cll_1133r_LNP = value;
-      
-} else if(name.compare("Cll_1331r_LNP") == 0 ) {
-      
-      Cll_1331r_LNP = value;
-      
-} else if(name.compare("Cll_2222r_LNP") == 0 ) {
-      
-      Cll_2222r_LNP = value;
-            
-} else if(name.compare("Cll_2233r_LNP") == 0 ) {
-      
-      Cll_2233r_LNP = value;
-      
-} else if(name.compare("Cll_2332r_LNP") == 0 ) {
-      
-      Cll_2332r_LNP = value;
-      
-} else if(name.compare("Cll_3333r_LNP") == 0 ) {
-      
-      Cll_3333r_LNP = value;
-      
-} else if(name.compare("Clq1_11aar_LNP") == 0 ) {
-      
-      Clq1_11aar_LNP = value;
-      
-} else if(name.compare("Clq1_22aar_LNP") == 0 ) {
-      
-      Clq1_22aar_LNP = value;
-      
-} else if(name.compare("Clq1_1133r_LNP") == 0 ) {
-      
-      Clq1_1133r_LNP = value;
-      
-} else if(name.compare("Clq1_2233r_LNP") == 0 ) {
-      
-      Clq1_2233r_LNP = value;
-      
-} else if(name.compare("Clq1_33aar_LNP") == 0 ) {
-      
-      Clq1_33aar_LNP = value;
-      
-} else if(name.compare("Clq1_3333r_LNP") == 0 ) {
-      
-      Clq1_3333r_LNP = value;
-      
-} else if(name.compare("Clq3_11aar_LNP") == 0 ) {
-      
-      Clq3_11aar_LNP = value;
-      
-} else if(name.compare("Clq3_22aar_LNP") == 0 ) {
-      
-      Clq3_22aar_LNP = value;
-      
-} else if(name.compare("Clq3_1133r_LNP") == 0 ) {
-      
-      Clq3_1133r_LNP = value;
-      
-} else if(name.compare("Clq3_2233r_LNP") == 0 ) {
-      
-      Clq3_2233r_LNP = value;
-      
-} else if(name.compare("Clq3_33aar_LNP") == 0 ) {
-      
-      Clq3_33aar_LNP = value;
-      
-} else if(name.compare("Clq3_3333r_LNP") == 0 ) {
-      
-      Clq3_3333r_LNP = value;
-      
-} else if(name.compare("Cee_1111r_LNP") == 0 ) {
-      
-      Cee_1111r_LNP = value;
-      
-} else if(name.compare("Cee_1122r_LNP") == 0 ) {
-      
-      Cee_1122r_LNP = value;
-      
-} else if(name.compare("Cee_1133r_LNP") == 0 ) {
-      
-      Cee_1133r_LNP = value;
-      
-} else if(name.compare("Cee_2222r_LNP") == 0 ) {
-      
-      Cee_2222r_LNP = value;
-            
-} else if(name.compare("Cee_2233r_LNP") == 0 ) {
-      
-      Cee_2233r_LNP = value;
-      
-} else if(name.compare("Cee_3333r_LNP") == 0 ) {
-      
-      Cee_3333r_LNP = value;
-      
-} else if(name.compare("Ceu_11aar_LNP") == 0 ) {
-      
-      Ceu_11aar_LNP = value;
-      
-} else if(name.compare("Ceu_22aar_LNP") == 0 ) {
-      
-      Ceu_22aar_LNP = value;
-      
-} else if(name.compare("Ceu_1133r_LNP") == 0 ) {
-      
-      Ceu_1133r_LNP = value;
-      
-} else if(name.compare("Ceu_2233r_LNP") == 0 ) {
-      
-      Ceu_2233r_LNP = value;
-      
-} else if(name.compare("Ceu_33aar_LNP") == 0 ) {
-      
-      Ceu_33aar_LNP = value;
-      
-} else if(name.compare("Ceu_3333r_LNP") == 0 ) {
-      
-      Ceu_3333r_LNP = value;
-      
-} else if(name.compare("Ced_11aar_LNP") == 0 ) {
-      
-      Ced_11aar_LNP = value;
-      
-} else if(name.compare("Ced_22aar_LNP") == 0 ) {
-      
-      Ced_22aar_LNP = value;
-      
-} else if(name.compare("Ced_1133r_LNP") == 0 ) {
-      
-      Ced_1133r_LNP = value;
-      
-} else if(name.compare("Ced_2233r_LNP") == 0 ) {
-      
-      Ced_2233r_LNP = value;
-      
-} else if(name.compare("Ced_33aar_LNP") == 0 ) {
-      
-      Ced_33aar_LNP = value;
-      
-} else if(name.compare("Ced_3333r_LNP") == 0 ) {
-      
-      Ced_3333r_LNP = value;
-      
-} else if(name.compare("Cle_1111r_LNP") == 0 ) {
-      
-      Cle_1111r_LNP = value;
-      
-} else if(name.compare("Cle_1122r_LNP") == 0 ) {
-      
-      Cle_1122r_LNP = value;
-      
-} else if(name.compare("Cle_2211r_LNP") == 0 ) {
-      
-      Cle_2211r_LNP = value;
-      
-} else if(name.compare("Cle_1221r_LNP") == 0 ) {
-      
-      Cle_1221r_LNP = value;
-      
-} else if(name.compare("Cle_1133r_LNP") == 0 ) {
-      
-      Cle_1133r_LNP = value;
-      
-} else if(name.compare("Cle_3311r_LNP") == 0 ) {
-      
-      Cle_3311r_LNP = value;
-      
-} else if(name.compare("Cle_1331r_LNP") == 0 ) {
-      
-      Cle_1331r_LNP = value;
-      
-} else if(name.compare("Cle_2222r_LNP") == 0 ) {
-      
-      Cle_2222r_LNP = value;
-      
-} else if(name.compare("Cle_2233r_LNP") == 0 ) {
-      
-      Cle_2233r_LNP = value;
-      
-} else if(name.compare("Cle_3322r_LNP") == 0 ) {
-      
-      Cle_3322r_LNP = value;
-      
-} else if(name.compare("Cle_2332r_LNP") == 0 ) {
-      
-      Cle_2332r_LNP = value;
-      
-} else if(name.compare("Cle_3333r_LNP") == 0 ) {
-      
-      Cle_3333r_LNP = value;
-      
-} else if(name.compare("Clu_11aar_LNP") == 0 ) {
-      
-      Clu_11aar_LNP = value;
-      
-} else if(name.compare("Clu_22aar_LNP") == 0 ) {
-      
-      Clu_22aar_LNP = value;
-      
-} else if(name.compare("Clu_1133r_LNP") == 0 ) {
-      
-      Clu_1133r_LNP = value;
-      
-} else if(name.compare("Clu_2233r_LNP") == 0 ) {
-      
-      Clu_2233r_LNP = value;
-      
-} else if(name.compare("Clu_33aar_LNP") == 0 ) {
-      
-      Clu_33aar_LNP = value;
-      
-} else if(name.compare("Clu_3333r_LNP") == 0 ) {
-      
-      Clu_3333r_LNP = value;
-      
-} else if(name.compare("Cld_11aar_LNP") == 0 ) {
-      
-      Cld_11aar_LNP = value;
-      
-} else if(name.compare("Cld_22aar_LNP") == 0 ) {
-      
-      Cld_22aar_LNP = value;
-      
-} else if(name.compare("Cld_1133r_LNP") == 0 ) {
-      
-      Cld_1133r_LNP = value;
-      
-} else if(name.compare("Cld_2233r_LNP") == 0 ) {
-      
-      Cld_2233r_LNP = value;
-      
-} else if(name.compare("Cld_33aar_LNP") == 0 ) {
-      
-      Cld_33aar_LNP = value;
-      
-} else if(name.compare("Cld_3333r_LNP") == 0 ) {
-      
-      Cld_3333r_LNP = value;
-      
-} else if(name.compare("Cqe_aa11r_LNP") == 0 ) {
-      
-      Cqe_aa11r_LNP = value;
-      
-} else if(name.compare("Cqe_aa22r_LNP") == 0 ) {
-      
-      Cqe_aa22r_LNP = value;
-      
-} else if(name.compare("Cqe_aa33r_LNP") == 0 ) {
-      
-      Cqe_aa33r_LNP = value;
-      
-} else if(name.compare("Cqe_3311r_LNP") == 0 ) {
-      
-      Cqe_3311r_LNP = value;
-      
-} else if(name.compare("Cqe_3322r_LNP") == 0 ) {
-      
-      Cqe_3322r_LNP = value;
-      
-} else if(name.compare("Cqe_3333r_LNP") == 0 ) {
-      
-      Cqe_3333r_LNP = value;
-      
-} else if(name.compare("Cledq_1133r_LNP") == 0 ) {
-      
-      Cledq_1133r_LNP = value;
-      
-} else if(name.compare("Cledq_2233r_LNP") == 0 ) {
-      
-      Cledq_2233r_LNP = value;
-      
-} else if(name.compare("Cledq_3333r_LNP") == 0 ) {
-      
-      Cledq_3333r_LNP = value;
-      
-} else if(name.compare("Cqq1_aabbr_LNP") == 0 ) {
-      
-      Cqq1_aabbr_LNP = value;
-      
-} else if(name.compare("Cqq1_abbar_LNP") == 0 ) {
-      
-      Cqq1_abbar_LNP = value;
-      
-} else if(name.compare("Cqq1_aa33r_LNP") == 0 ) {
-      
-      Cqq1_aa33r_LNP = value;
-      
-} else if(name.compare("Cqq1_a33ar_LNP") == 0 ) {
-      
-      Cqq1_a33ar_LNP = value;
-      
-} else if(name.compare("Cqq1_3333r_LNP") == 0 ) {
-      
-      Cqq1_3333r_LNP = value;
-      
-} else if(name.compare("Cqq3_aabbr_LNP") == 0 ) {
-      
-      Cqq3_aabbr_LNP = value;
-      
-} else if(name.compare("Cqq3_abbar_LNP") == 0 ) {
-      
-      Cqq3_abbar_LNP = value;
-      
-} else if(name.compare("Cqq3_aa33r_LNP") == 0 ) {
-      
-      Cqq3_aa33r_LNP = value;
-      
-} else if(name.compare("Cqq3_a33ar_LNP") == 0 ) {
-      
-      Cqq3_a33ar_LNP = value;
-      
-} else if(name.compare("Cqq3_3333r_LNP") == 0 ) {
-      
-      Cqq3_3333r_LNP = value;
-      
-} else if(name.compare("Cuu_aabbr_LNP") == 0 ) {
-      
-      Cuu_aabbr_LNP = value;
-      
-} else if(name.compare("Cuu_abbar_LNP") == 0 ) {
-      
-      Cuu_abbar_LNP = value;
-      
-} else if(name.compare("Cuu_aa33r_LNP") == 0 ) {
-      
-      Cuu_aa33r_LNP = value;
-      
-} else if(name.compare("Cuu_a33ar_LNP") == 0 ) {
-      
-      Cuu_a33ar_LNP = value;
-      
-} else if(name.compare("Cuu_3333r_LNP") == 0 ) {
-      
-      Cuu_3333r_LNP = value;
-      
-} else if(name.compare("Cdd_aabbr_LNP") == 0 ) {
-      
-      Cdd_aabbr_LNP = value;
-      
-} else if(name.compare("Cdd_abbar_LNP") == 0 ) {
-      
-      Cdd_abbar_LNP = value;
-      
-} else if(name.compare("Cdd_aa33r_LNP") == 0 ) {
-      
-      Cdd_aa33r_LNP = value;
-      
-} else if(name.compare("Cdd_a33ar_LNP") == 0 ) {
-      
-      Cdd_a33ar_LNP = value;
-      
-} else if(name.compare("Cdd_3333r_LNP") == 0 ) {
-      
-      Cdd_3333r_LNP = value;
-      
-} else if(name.compare("Cud1_aabbr_LNP") == 0 ) {
-      
-      Cud1_aabbr_LNP = value;
-      
-} else if(name.compare("Cud1_aa33r_LNP") == 0 ) {
-      
-      Cud1_aa33r_LNP = value;
-      
-} else if(name.compare("Cud1_33aar_LNP") == 0 ) {
-      
-      Cud1_33aar_LNP = value;
-      
-} else if(name.compare("Cud1_3333r_LNP") == 0 ) {
-      
-      Cud1_3333r_LNP = value;
-      
-} else if(name.compare("Cud8_aabbr_LNP") == 0 ) {
-      
-      Cud8_aabbr_LNP = value;
-      
-} else if(name.compare("Cud8_aa33r_LNP") == 0 ) {
-      
-      Cud8_aa33r_LNP = value;
-      
-} else if(name.compare("Cud8_33aar_LNP") == 0 ) {
-      
-      Cud8_33aar_LNP = value;
-      
-} else if(name.compare("Cud8_3333r_LNP") == 0 ) {
-      
-      Cud8_3333r_LNP = value;
-      
-} else if(name.compare("Cqu1_aabbr_LNP") == 0 ) {
-      
-      Cqu1_aabbr_LNP = value;
-      
-} else if(name.compare("Cqu1_aa33r_LNP") == 0 ) {
-      
-      Cqu1_aa33r_LNP = value;
-      
-} else if(name.compare("Cqu1_33aar_LNP") == 0 ) {
-      
-      Cqu1_33aar_LNP = value;
-      
-} else if(name.compare("Cqu1_3333r_LNP") == 0 ) {
-      
-      Cqu1_3333r_LNP = value;
-      
-} else if(name.compare("Cqu8_aabbr_LNP") == 0 ) {
-      
-      Cqu8_aabbr_LNP = value;
-      
-} else if(name.compare("Cqu8_aa33r_LNP") == 0 ) {
-      
-      Cqu8_aa33r_LNP = value;
-      
-} else if(name.compare("Cqu8_33aar_LNP") == 0 ) {
-      
-      Cqu8_33aar_LNP = value;
-      
-} else if(name.compare("Cqu8_3333r_LNP") == 0 ) {
-      
-      Cqu8_3333r_LNP = value;
-      
-} else if(name.compare("Cqd1_aabbr_LNP") == 0 ) {
-      
-      Cqd1_aabbr_LNP = value;
-      
-} else if(name.compare("Cqd1_aa33r_LNP") == 0 ) {
-      
-      Cqd1_aa33r_LNP = value;
-      
-} else if(name.compare("Cqd1_33aar_LNP") == 0 ) {
-      
-      Cqd1_33aar_LNP = value;
-      
-} else if(name.compare("Cqd1_3333r_LNP") == 0 ) {
-      
-      Cqd1_3333r_LNP = value;
-      
-} else if(name.compare("Cqd8_aabbr_LNP") == 0 ) {
-      
-      Cqd8_aabbr_LNP = value;
-      
-} else if(name.compare("Cqd8_aa33r_LNP") == 0 ) {
-      
-      Cqd8_aa33r_LNP = value;
-      
-} else if(name.compare("Cqd8_33aar_LNP") == 0 ) {
-      
-      Cqd8_33aar_LNP = value;
-      
-} else if(name.compare("Cqd8_3333r_LNP") == 0 ) {
-      
-      Cqd8_3333r_LNP = value;
-      
-} else if(name.compare("Cquqd1_3333r_LNP") == 0 ) {
-      
-      Cquqd1_3333r_LNP = value;
-      
-} else if(name.compare("Cquqd8_3333r_LNP") == 0 ) {
-      
-      Cquqd8_3333r_LNP = value;
-      
-} else if(name.compare("Clequ1_1133r_LNP") == 0 ) {
-      
-      Clequ1_1133r_LNP = value;
-      
-} else if(name.compare("Clequ1_2233r_LNP") == 0 ) {
-      
-      Clequ1_2233r_LNP = value;
-      
-} else if(name.compare("Clequ1_3333r_LNP") == 0 ) {
-      
-      Clequ1_3333r_LNP = value;
-      
-} else if(name.compare("Clequ3_1133r_LNP") == 0 ) {
-      
-      Clequ3_1133r_LNP = value;
-      
-} else if(name.compare("Clequ3_2233r_LNP") == 0 ) {
-      
-      Clequ3_2233r_LNP = value;
-      
-} else if(name.compare("Clequ3_3333r_LNP") == 0 ) {
-      
-      Clequ3_3333r_LNP = value;
-      
-} else if (name.compare("Lambda_NP") == 0 )
-        Lambda_NP = value;
+    /* setParameter() hash table: parameters stored in a plain member are looked up in a hash table. The
+       chain of string comparisons used before cost one comparison per parameter of this class
+       for every parameter of the base classes passed to Update(). Other cases follow the lookup. */
+    static const std::unordered_map<std::string, double NPSMEFTd6U2qU1le::*> members = {
+        {"CG_LNP", &NPSMEFTd6U2qU1le::CG_LNP},
+        {"CW_LNP", &NPSMEFTd6U2qU1le::CW_LNP},
+        {"CHG_LNP", &NPSMEFTd6U2qU1le::CHG_LNP},
+        {"CHW_LNP", &NPSMEFTd6U2qU1le::CHW_LNP},
+        {"CHB_LNP", &NPSMEFTd6U2qU1le::CHB_LNP},
+        {"CHWB_LNP", &NPSMEFTd6U2qU1le::CHWB_LNP},
+        {"CHD_LNP", &NPSMEFTd6U2qU1le::CHD_LNP},
+        {"CHbox_LNP", &NPSMEFTd6U2qU1le::CHbox_LNP},
+        {"CH_LNP", &NPSMEFTd6U2qU1le::CH_LNP},
+        {"CHl1_11r_LNP", &NPSMEFTd6U2qU1le::CHl1_11r_LNP},
+        {"CHl1_22r_LNP", &NPSMEFTd6U2qU1le::CHl1_22r_LNP},
+        {"CHl1_33r_LNP", &NPSMEFTd6U2qU1le::CHl1_33r_LNP},
+        {"CHl3_11r_LNP", &NPSMEFTd6U2qU1le::CHl3_11r_LNP},
+        {"CHl3_22r_LNP", &NPSMEFTd6U2qU1le::CHl3_22r_LNP},
+        {"CHl3_33r_LNP", &NPSMEFTd6U2qU1le::CHl3_33r_LNP},
+        {"CHe_11r_LNP", &NPSMEFTd6U2qU1le::CHe_11r_LNP},
+        {"CHe_22r_LNP", &NPSMEFTd6U2qU1le::CHe_22r_LNP},
+        {"CHe_33r_LNP", &NPSMEFTd6U2qU1le::CHe_33r_LNP},
+        {"CHq1_aar_LNP", &NPSMEFTd6U2qU1le::CHq1_aar_LNP},
+        {"CHq1_33r_LNP", &NPSMEFTd6U2qU1le::CHq1_33r_LNP},
+        {"CHq3_aar_LNP", &NPSMEFTd6U2qU1le::CHq3_aar_LNP},
+        {"CHq3_33r_LNP", &NPSMEFTd6U2qU1le::CHq3_33r_LNP},
+        {"CHu_aar_LNP", &NPSMEFTd6U2qU1le::CHu_aar_LNP},
+        {"CHu_33r_LNP", &NPSMEFTd6U2qU1le::CHu_33r_LNP},
+        {"CHd_aar_LNP", &NPSMEFTd6U2qU1le::CHd_aar_LNP},
+        {"CHd_33r_LNP", &NPSMEFTd6U2qU1le::CHd_33r_LNP},
+        {"CHud_33r_LNP", &NPSMEFTd6U2qU1le::CHud_33r_LNP},
+        {"CeH_11r_LNP", &NPSMEFTd6U2qU1le::CeH_11r_LNP},
+        {"CeH_22r_LNP", &NPSMEFTd6U2qU1le::CeH_22r_LNP},
+        {"CeH_33r_LNP", &NPSMEFTd6U2qU1le::CeH_33r_LNP},
+        {"CuH_33r_LNP", &NPSMEFTd6U2qU1le::CuH_33r_LNP},
+        {"CdH_33r_LNP", &NPSMEFTd6U2qU1le::CdH_33r_LNP},
+        {"CuG_33r_LNP", &NPSMEFTd6U2qU1le::CuG_33r_LNP},
+        {"CuW_33r_LNP", &NPSMEFTd6U2qU1le::CuW_33r_LNP},
+        {"CuB_33r_LNP", &NPSMEFTd6U2qU1le::CuB_33r_LNP},
+        {"CdG_33r_LNP", &NPSMEFTd6U2qU1le::CdG_33r_LNP},
+        {"CdW_33r_LNP", &NPSMEFTd6U2qU1le::CdW_33r_LNP},
+        {"CdB_33r_LNP", &NPSMEFTd6U2qU1le::CdB_33r_LNP},
+        {"CeW_11r_LNP", &NPSMEFTd6U2qU1le::CeW_11r_LNP},
+        {"CeW_22r_LNP", &NPSMEFTd6U2qU1le::CeW_22r_LNP},
+        {"CeW_33r_LNP", &NPSMEFTd6U2qU1le::CeW_33r_LNP},
+        {"CeB_11r_LNP", &NPSMEFTd6U2qU1le::CeB_11r_LNP},
+        {"CeB_22r_LNP", &NPSMEFTd6U2qU1le::CeB_22r_LNP},
+        {"CeB_33r_LNP", &NPSMEFTd6U2qU1le::CeB_33r_LNP},
+        {"Cll_1111r_LNP", &NPSMEFTd6U2qU1le::Cll_1111r_LNP},
+        {"Cll_1122r_LNP", &NPSMEFTd6U2qU1le::Cll_1122r_LNP},
+        {"Cll_1221r_LNP", &NPSMEFTd6U2qU1le::Cll_1221r_LNP},
+        {"Cll_1133r_LNP", &NPSMEFTd6U2qU1le::Cll_1133r_LNP},
+        {"Cll_1331r_LNP", &NPSMEFTd6U2qU1le::Cll_1331r_LNP},
+        {"Cll_2222r_LNP", &NPSMEFTd6U2qU1le::Cll_2222r_LNP},
+        {"Cll_2233r_LNP", &NPSMEFTd6U2qU1le::Cll_2233r_LNP},
+        {"Cll_2332r_LNP", &NPSMEFTd6U2qU1le::Cll_2332r_LNP},
+        {"Cll_3333r_LNP", &NPSMEFTd6U2qU1le::Cll_3333r_LNP},
+        {"Clq1_11aar_LNP", &NPSMEFTd6U2qU1le::Clq1_11aar_LNP},
+        {"Clq1_22aar_LNP", &NPSMEFTd6U2qU1le::Clq1_22aar_LNP},
+        {"Clq1_1133r_LNP", &NPSMEFTd6U2qU1le::Clq1_1133r_LNP},
+        {"Clq1_2233r_LNP", &NPSMEFTd6U2qU1le::Clq1_2233r_LNP},
+        {"Clq1_33aar_LNP", &NPSMEFTd6U2qU1le::Clq1_33aar_LNP},
+        {"Clq1_3333r_LNP", &NPSMEFTd6U2qU1le::Clq1_3333r_LNP},
+        {"Clq3_11aar_LNP", &NPSMEFTd6U2qU1le::Clq3_11aar_LNP},
+        {"Clq3_22aar_LNP", &NPSMEFTd6U2qU1le::Clq3_22aar_LNP},
+        {"Clq3_1133r_LNP", &NPSMEFTd6U2qU1le::Clq3_1133r_LNP},
+        {"Clq3_2233r_LNP", &NPSMEFTd6U2qU1le::Clq3_2233r_LNP},
+        {"Clq3_33aar_LNP", &NPSMEFTd6U2qU1le::Clq3_33aar_LNP},
+        {"Clq3_3333r_LNP", &NPSMEFTd6U2qU1le::Clq3_3333r_LNP},
+        {"Cee_1111r_LNP", &NPSMEFTd6U2qU1le::Cee_1111r_LNP},
+        {"Cee_1122r_LNP", &NPSMEFTd6U2qU1le::Cee_1122r_LNP},
+        {"Cee_1133r_LNP", &NPSMEFTd6U2qU1le::Cee_1133r_LNP},
+        {"Cee_2222r_LNP", &NPSMEFTd6U2qU1le::Cee_2222r_LNP},
+        {"Cee_2233r_LNP", &NPSMEFTd6U2qU1le::Cee_2233r_LNP},
+        {"Cee_3333r_LNP", &NPSMEFTd6U2qU1le::Cee_3333r_LNP},
+        {"Ceu_11aar_LNP", &NPSMEFTd6U2qU1le::Ceu_11aar_LNP},
+        {"Ceu_22aar_LNP", &NPSMEFTd6U2qU1le::Ceu_22aar_LNP},
+        {"Ceu_1133r_LNP", &NPSMEFTd6U2qU1le::Ceu_1133r_LNP},
+        {"Ceu_2233r_LNP", &NPSMEFTd6U2qU1le::Ceu_2233r_LNP},
+        {"Ceu_33aar_LNP", &NPSMEFTd6U2qU1le::Ceu_33aar_LNP},
+        {"Ceu_3333r_LNP", &NPSMEFTd6U2qU1le::Ceu_3333r_LNP},
+        {"Ced_11aar_LNP", &NPSMEFTd6U2qU1le::Ced_11aar_LNP},
+        {"Ced_22aar_LNP", &NPSMEFTd6U2qU1le::Ced_22aar_LNP},
+        {"Ced_1133r_LNP", &NPSMEFTd6U2qU1le::Ced_1133r_LNP},
+        {"Ced_2233r_LNP", &NPSMEFTd6U2qU1le::Ced_2233r_LNP},
+        {"Ced_33aar_LNP", &NPSMEFTd6U2qU1le::Ced_33aar_LNP},
+        {"Ced_3333r_LNP", &NPSMEFTd6U2qU1le::Ced_3333r_LNP},
+        {"Cle_1111r_LNP", &NPSMEFTd6U2qU1le::Cle_1111r_LNP},
+        {"Cle_1122r_LNP", &NPSMEFTd6U2qU1le::Cle_1122r_LNP},
+        {"Cle_2211r_LNP", &NPSMEFTd6U2qU1le::Cle_2211r_LNP},
+        {"Cle_1221r_LNP", &NPSMEFTd6U2qU1le::Cle_1221r_LNP},
+        {"Cle_1133r_LNP", &NPSMEFTd6U2qU1le::Cle_1133r_LNP},
+        {"Cle_3311r_LNP", &NPSMEFTd6U2qU1le::Cle_3311r_LNP},
+        {"Cle_1331r_LNP", &NPSMEFTd6U2qU1le::Cle_1331r_LNP},
+        {"Cle_2222r_LNP", &NPSMEFTd6U2qU1le::Cle_2222r_LNP},
+        {"Cle_2233r_LNP", &NPSMEFTd6U2qU1le::Cle_2233r_LNP},
+        {"Cle_3322r_LNP", &NPSMEFTd6U2qU1le::Cle_3322r_LNP},
+        {"Cle_2332r_LNP", &NPSMEFTd6U2qU1le::Cle_2332r_LNP},
+        {"Cle_3333r_LNP", &NPSMEFTd6U2qU1le::Cle_3333r_LNP},
+        {"Clu_11aar_LNP", &NPSMEFTd6U2qU1le::Clu_11aar_LNP},
+        {"Clu_22aar_LNP", &NPSMEFTd6U2qU1le::Clu_22aar_LNP},
+        {"Clu_1133r_LNP", &NPSMEFTd6U2qU1le::Clu_1133r_LNP},
+        {"Clu_2233r_LNP", &NPSMEFTd6U2qU1le::Clu_2233r_LNP},
+        {"Clu_33aar_LNP", &NPSMEFTd6U2qU1le::Clu_33aar_LNP},
+        {"Clu_3333r_LNP", &NPSMEFTd6U2qU1le::Clu_3333r_LNP},
+        {"Cld_11aar_LNP", &NPSMEFTd6U2qU1le::Cld_11aar_LNP},
+        {"Cld_22aar_LNP", &NPSMEFTd6U2qU1le::Cld_22aar_LNP},
+        {"Cld_1133r_LNP", &NPSMEFTd6U2qU1le::Cld_1133r_LNP},
+        {"Cld_2233r_LNP", &NPSMEFTd6U2qU1le::Cld_2233r_LNP},
+        {"Cld_33aar_LNP", &NPSMEFTd6U2qU1le::Cld_33aar_LNP},
+        {"Cld_3333r_LNP", &NPSMEFTd6U2qU1le::Cld_3333r_LNP},
+        {"Cqe_aa11r_LNP", &NPSMEFTd6U2qU1le::Cqe_aa11r_LNP},
+        {"Cqe_aa22r_LNP", &NPSMEFTd6U2qU1le::Cqe_aa22r_LNP},
+        {"Cqe_aa33r_LNP", &NPSMEFTd6U2qU1le::Cqe_aa33r_LNP},
+        {"Cqe_3311r_LNP", &NPSMEFTd6U2qU1le::Cqe_3311r_LNP},
+        {"Cqe_3322r_LNP", &NPSMEFTd6U2qU1le::Cqe_3322r_LNP},
+        {"Cqe_3333r_LNP", &NPSMEFTd6U2qU1le::Cqe_3333r_LNP},
+        {"Cledq_1133r_LNP", &NPSMEFTd6U2qU1le::Cledq_1133r_LNP},
+        {"Cledq_2233r_LNP", &NPSMEFTd6U2qU1le::Cledq_2233r_LNP},
+        {"Cledq_3333r_LNP", &NPSMEFTd6U2qU1le::Cledq_3333r_LNP},
+        {"Cqq1_aabbr_LNP", &NPSMEFTd6U2qU1le::Cqq1_aabbr_LNP},
+        {"Cqq1_abbar_LNP", &NPSMEFTd6U2qU1le::Cqq1_abbar_LNP},
+        {"Cqq1_aa33r_LNP", &NPSMEFTd6U2qU1le::Cqq1_aa33r_LNP},
+        {"Cqq1_a33ar_LNP", &NPSMEFTd6U2qU1le::Cqq1_a33ar_LNP},
+        {"Cqq1_3333r_LNP", &NPSMEFTd6U2qU1le::Cqq1_3333r_LNP},
+        {"Cqq3_aabbr_LNP", &NPSMEFTd6U2qU1le::Cqq3_aabbr_LNP},
+        {"Cqq3_abbar_LNP", &NPSMEFTd6U2qU1le::Cqq3_abbar_LNP},
+        {"Cqq3_aa33r_LNP", &NPSMEFTd6U2qU1le::Cqq3_aa33r_LNP},
+        {"Cqq3_a33ar_LNP", &NPSMEFTd6U2qU1le::Cqq3_a33ar_LNP},
+        {"Cqq3_3333r_LNP", &NPSMEFTd6U2qU1le::Cqq3_3333r_LNP},
+        {"Cuu_aabbr_LNP", &NPSMEFTd6U2qU1le::Cuu_aabbr_LNP},
+        {"Cuu_abbar_LNP", &NPSMEFTd6U2qU1le::Cuu_abbar_LNP},
+        {"Cuu_aa33r_LNP", &NPSMEFTd6U2qU1le::Cuu_aa33r_LNP},
+        {"Cuu_a33ar_LNP", &NPSMEFTd6U2qU1le::Cuu_a33ar_LNP},
+        {"Cuu_3333r_LNP", &NPSMEFTd6U2qU1le::Cuu_3333r_LNP},
+        {"Cdd_aabbr_LNP", &NPSMEFTd6U2qU1le::Cdd_aabbr_LNP},
+        {"Cdd_abbar_LNP", &NPSMEFTd6U2qU1le::Cdd_abbar_LNP},
+        {"Cdd_aa33r_LNP", &NPSMEFTd6U2qU1le::Cdd_aa33r_LNP},
+        {"Cdd_a33ar_LNP", &NPSMEFTd6U2qU1le::Cdd_a33ar_LNP},
+        {"Cdd_3333r_LNP", &NPSMEFTd6U2qU1le::Cdd_3333r_LNP},
+        {"Cud1_aabbr_LNP", &NPSMEFTd6U2qU1le::Cud1_aabbr_LNP},
+        {"Cud1_aa33r_LNP", &NPSMEFTd6U2qU1le::Cud1_aa33r_LNP},
+        {"Cud1_33aar_LNP", &NPSMEFTd6U2qU1le::Cud1_33aar_LNP},
+        {"Cud1_3333r_LNP", &NPSMEFTd6U2qU1le::Cud1_3333r_LNP},
+        {"Cud8_aabbr_LNP", &NPSMEFTd6U2qU1le::Cud8_aabbr_LNP},
+        {"Cud8_aa33r_LNP", &NPSMEFTd6U2qU1le::Cud8_aa33r_LNP},
+        {"Cud8_33aar_LNP", &NPSMEFTd6U2qU1le::Cud8_33aar_LNP},
+        {"Cud8_3333r_LNP", &NPSMEFTd6U2qU1le::Cud8_3333r_LNP},
+        {"Cqu1_aabbr_LNP", &NPSMEFTd6U2qU1le::Cqu1_aabbr_LNP},
+        {"Cqu1_aa33r_LNP", &NPSMEFTd6U2qU1le::Cqu1_aa33r_LNP},
+        {"Cqu1_33aar_LNP", &NPSMEFTd6U2qU1le::Cqu1_33aar_LNP},
+        {"Cqu1_3333r_LNP", &NPSMEFTd6U2qU1le::Cqu1_3333r_LNP},
+        {"Cqu8_aabbr_LNP", &NPSMEFTd6U2qU1le::Cqu8_aabbr_LNP},
+        {"Cqu8_aa33r_LNP", &NPSMEFTd6U2qU1le::Cqu8_aa33r_LNP},
+        {"Cqu8_33aar_LNP", &NPSMEFTd6U2qU1le::Cqu8_33aar_LNP},
+        {"Cqu8_3333r_LNP", &NPSMEFTd6U2qU1le::Cqu8_3333r_LNP},
+        {"Cqd1_aabbr_LNP", &NPSMEFTd6U2qU1le::Cqd1_aabbr_LNP},
+        {"Cqd1_aa33r_LNP", &NPSMEFTd6U2qU1le::Cqd1_aa33r_LNP},
+        {"Cqd1_33aar_LNP", &NPSMEFTd6U2qU1le::Cqd1_33aar_LNP},
+        {"Cqd1_3333r_LNP", &NPSMEFTd6U2qU1le::Cqd1_3333r_LNP},
+        {"Cqd8_aabbr_LNP", &NPSMEFTd6U2qU1le::Cqd8_aabbr_LNP},
+        {"Cqd8_aa33r_LNP", &NPSMEFTd6U2qU1le::Cqd8_aa33r_LNP},
+        {"Cqd8_33aar_LNP", &NPSMEFTd6U2qU1le::Cqd8_33aar_LNP},
+        {"Cqd8_3333r_LNP", &NPSMEFTd6U2qU1le::Cqd8_3333r_LNP},
+        {"Cquqd1_3333r_LNP", &NPSMEFTd6U2qU1le::Cquqd1_3333r_LNP},
+        {"Cquqd8_3333r_LNP", &NPSMEFTd6U2qU1le::Cquqd8_3333r_LNP},
+        {"Clequ1_1133r_LNP", &NPSMEFTd6U2qU1le::Clequ1_1133r_LNP},
+        {"Clequ1_2233r_LNP", &NPSMEFTd6U2qU1le::Clequ1_2233r_LNP},
+        {"Clequ1_3333r_LNP", &NPSMEFTd6U2qU1le::Clequ1_3333r_LNP},
+        {"Clequ3_1133r_LNP", &NPSMEFTd6U2qU1le::Clequ3_1133r_LNP},
+        {"Clequ3_2233r_LNP", &NPSMEFTd6U2qU1le::Clequ3_2233r_LNP},
+        {"Clequ3_3333r_LNP", &NPSMEFTd6U2qU1le::Clequ3_3333r_LNP},
+        {"Lambda_NP", &NPSMEFTd6U2qU1le::Lambda_NP},
+    };
+
+    const std::unordered_map<std::string, double NPSMEFTd6U2qU1le::*>::const_iterator it = members.find(name);
+    if (it != members.end())
+        this->*(it->second) = value;
     else
         NPSMEFTd6General::setParameter(name, value);
-
 }
 
 
