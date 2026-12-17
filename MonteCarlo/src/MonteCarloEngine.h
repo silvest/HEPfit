@@ -242,6 +242,11 @@ public:
     /// Replica identity currently occupying a posterior chain.
     unsigned int GetPosteriorReplica(unsigned int chain) const;
 
+    /// Ask BAT to open the output at the start of production, after validating the restart.
+    void PrepareOutput(const std::string& filename, bool writeChains,
+                       const std::vector<std::string>& staleDiagnostics);
+    void InitializeMarkovChainTree(bool replacetree = false, bool replacefile = false) override;
+
     /**
      * @brief A method to add the observable values and weights to the chain information.
      * @details If the WriteChain flag is set to true in the MonteCarlo.conf file then chain information
@@ -704,6 +709,9 @@ public:
     }
     
 private:
+    bool outputPending = false;
+    bool writeProductionChains = false;
+    std::vector<std::string> staleOutputDiagnostics;
 
     /**
      * @brief The body of LogLikelihood(), which may throw if the model does.

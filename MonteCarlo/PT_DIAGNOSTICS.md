@@ -241,8 +241,10 @@ Iterations 1000000
 
 Use `ProposalWarmup` only for fixed reloads. For these runs, omit
 `PreRunPolicy staged`, `SettlingSweeps`, `SmoothAdaptation true` and
-temperature tuning. Use a new ROOT prefix or job directory for the new production
-output.
+temperature tuning. Use a new ROOT prefix or job directory to keep both fits.
+HEPfit opens the production ROOT file after warmup. If BAT rejects a proposal
+cache, the previous ROOT file and its interval-jump and gap-fill statistics stay
+intact. A successful run with the same prefix replaces the previous output.
 
 The cache retains coordinate scales or the full multivariate covariance and
 actual Cholesky transform, proposal distribution settings, replica temperatures,
@@ -388,10 +390,10 @@ has gap filling it runs `PTGapFillWeights` with and without PT diagnostics on
 three MPI ranks (workers evaluate gap points), checks that the cold chains never
 enter the gap while the hottest replicas do, the statistics CSV and its removal
 by a rerun without gap filling, and the configuration errors. With a BAT that has
-proposal transforms it runs `ProposalTransform logit mtop` with PT and the
-multivariate proposal, and `log mtop` without PT, checks that the samples stay in
-range and move, the version-5 proposal cache and its refusal by a run without
-the transform, and the configuration errors.
+proposal transforms it runs `ProposalTransform logit mtop` with PT and a
+multivariate proposal, and `log mtop` without PT and with a factorized proposal.
+It checks sample ranges and movement, preservation of previous results on a
+cache mismatch, legacy restarts near a bound and configuration errors.
 
 With both new BAT APIs present, a second MPI integration test covers staged
 warmup with legacy/smooth scales and coordinate/joint proposals, for ordinary and
@@ -593,12 +595,11 @@ A parameter counts an attempt for every jump that includes it; `block_*` count
 jumps of more than one parameter. A parameter whose cold acceptance stays near
 zero while its hot acceptance is large has sectors with very different weights,
 or a sign correlated with others (try blocks). Region changes made by jumps
-count as `local` in `*_pt_region_transitions.csv`. An MCMC run deletes the jump
-CSV of its ROOT prefix when it creates its ROOT file, after the configuration
-has been validated: a rerun with the same `--job_tag` and jumps off never leaves
-an earlier run's statistics next to the new ROOT file, and a rerun rejected by
-the configuration leaves the previous fit untouched. (BAT clears the same file
-by itself for a PT run with diagnostics and jumps off.)
+count as `local` in `*_pt_region_transitions.csv`. With jumps disabled, HEPfit
+removes the previous jump CSV for the same ROOT prefix when it creates the
+production file. BAT also clears this file at initialization for a PT run with
+diagnostics enabled and jumps disabled. With jumps enabled, BAT writes the new
+statistics during warmup and production.
 
 ## Optional gap filling in hot replicas for `flat_intervals` priors
 
@@ -655,8 +656,8 @@ temperature index goes to `<root-prefix>_pt_gap_fill.csv`, rewritten every 1000
 sweeps and at the end of each phase: `phase, sweeps, temperature_index,
 temperature, weight, replica_sweeps, sweeps_in_gap, fraction_in_gap,
 mean_gap_coordinates`, summed over ladders; `sweeps_in_gap` is always 0 at index
-0. The log reports the fraction per index at the end of each phase. A run deletes
-this file when it creates its ROOT file, as for interval jumps. In the PT
+0. The log reports the fraction per index at the end of each phase. A run with
+gap filling disabled clears this file as for interval jumps. In the PT
 diagnostics, `log_prior` of a hot state includes the n log w term.
 
 ## Optional proposal transforms (log, logit)
@@ -678,7 +679,15 @@ is sampled with ordinary steps; log turns a product of positive parameters into 
 sum. Each parameter is listed once; `flat_intervals` parameters (which step in
 their gap-free coordinate) cannot be transformed. A proposal cache written by
 `SaveProposal` records the transforms (cache version 5) and is loaded only by a
-run with the same ones.
+run with the same ones. `RunMinuitOnly` and `ComputeHessianOnly` reject
+`ProposalTransform` because neither mode makes MCMC proposals.
+
+For ordinary MCMC, `WritePreRunData` saves the mode and scales at full
+floating-point precision. `ReadPreRunData` starts each chain at that mode.
+An older file may have rounded a position onto a bound. A logit start must
+lie strictly between the limits and a log start must be positive. If an old
+file contains such a boundary value, use an interior starting point or a
+matching proposal cache.
 
 ## Optional temperature-ladder optimization
 
