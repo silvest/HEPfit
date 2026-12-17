@@ -144,6 +144,31 @@ int main()
     reject({pt3[0], pt3[1], "PTGapFillParameters cHu"});
     reject({"PTGapFillWeights 0 1"});
     reject({"ParallelTempering false", "PTGapFillWeights 0 1"});
+    // Mode jumps: off by default, with or without PT; the probability requires a library.
+    check(plain.modeJumpLibrary.empty() && plain.modeJumpProbability == 0.1);
+    HEPfitPTConfig modes;
+    for (auto line : {"ModeJumpProbability 0.05 # per sweep", "ModeJumpLibrary modes_PTgap.txt # from build_mode_library.py"})
+        check(modes.ParseLine(line));
+    modes.Validate();
+    check(modes.modeJumpLibrary == "modes_PTgap.txt" && modes.modeJumpProbability == 0.05 && !modes.enabled);
+    HEPfitPTConfig modesPT;
+    for (auto line : {"ParallelTempering true", "PTTemperatures 1:2", "ModeJumpLibrary m.txt"})
+        check(modesPT.ParseLine(line));
+    modesPT.ValidateAdaptation(true, true, 5, 200, 150, 20, true); // any prerun, fixed proposals too
+    check(modesPT.modeJumpLibrary == "m.txt" && modesPT.modeJumpProbability == 0.1 && !modesPT.modeJumpNearest);
+    HEPfitPTConfig nearest;
+    for (auto line : {"ModeJumpLibrary m.txt", "ModeJumpRegions nearest"})
+        check(nearest.ParseLine(line));
+    nearest.Validate();
+    check(nearest.modeJumpNearest);
+    reject({"ModeJumpRegions nearest"});
+    reject({"ModeJumpLibrary m.txt", "ModeJumpRegions closest"});
+    reject({"ModeJumpProbability 0.2"});
+    reject({"ModeJumpLibrary"});
+    reject({"ModeJumpLibrary a.txt b.txt"});
+    for (auto bad : {"ModeJumpProbability 0", "ModeJumpProbability 1", "ModeJumpProbability -0.5",
+                     "ModeJumpProbability nan", "ModeJumpProbability 0.1x", "ModeJumpProbability"})
+        reject({"ModeJumpLibrary m.txt", bad});
     HEPfitPTConfig transforms;
     check(transforms.ParseLine("ProposalTransform logit mstar eps_d # scales"));
     check(transforms.ParseLine("ProposalTransform log gstar"));

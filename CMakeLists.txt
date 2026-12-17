@@ -404,6 +404,7 @@ unset(HEPFIT_BAT_HAS_PT_RESEEDING CACHE)
 unset(HEPFIT_BAT_HAS_CHAIN_RESEEDING CACHE)
 unset(HEPFIT_BAT_HAS_INTERVAL_JUMPS CACHE)
 unset(HEPFIT_BAT_HAS_PT_GAP_FILL CACHE)
+unset(HEPFIT_BAT_HAS_MODE_JUMPS CACHE)
 unset(HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS CACHE)
 if(BAT_INSTALL)
   # The bundled download is legacy BAT even if the current prefix has a PT API.
@@ -420,6 +421,7 @@ if(BAT_INSTALL)
   set(HEPFIT_BAT_HAS_CHAIN_RESEEDING FALSE)
   set(HEPFIT_BAT_HAS_INTERVAL_JUMPS FALSE)
   set(HEPFIT_BAT_HAS_PT_GAP_FILL FALSE)
+  set(HEPFIT_BAT_HAS_MODE_JUMPS FALSE)
   set(HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS FALSE)
 else()
 check_cxx_source_compiles("#include <BAT/BCDisjointFlatPrior.h>
@@ -498,6 +500,14 @@ int main() {
 }" HEPFIT_BAT_HAS_PT_GAP_FILL)
 check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
 int main() {
+    void (BCEngineMCMC::*configure)(const std::string&, double) = &BCEngineMCMC::SetModeJumps;
+    auto output = &BCEngineMCMC::SetModeJumpOutput;
+    auto regions = &BCEngineMCMC::SetModeJumpRegions;
+    (void)regions;
+    (void)configure; (void)output;
+}" HEPFIT_BAT_HAS_MODE_JUMPS)
+check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+int main() {
     auto configure = &BCEngineMCMC::SetProposalTransform;
     BCEngineMCMC::ProposalTransform kinds[] = {BCEngineMCMC::kProposalLog, BCEngineMCMC::kProposalLogit};
     (void)configure; (void)kinds;
@@ -522,6 +532,7 @@ message(STATUS "BAT PT temperature adaptation: ${HEPFIT_BAT_HAS_PT_TEMPERATURE_A
 message(STATUS "BAT PT prerun replica reseeding: ${HEPFIT_BAT_HAS_PT_RESEEDING}; chain reseeding: ${HEPFIT_BAT_HAS_CHAIN_RESEEDING}")
 message(STATUS "BAT interval jumps for disjoint flat priors: ${HEPFIT_BAT_HAS_INTERVAL_JUMPS}")
 message(STATUS "BAT PT gap filling for disjoint flat priors: ${HEPFIT_BAT_HAS_PT_GAP_FILL}")
+message(STATUS "BAT mode jumps: ${HEPFIT_BAT_HAS_MODE_JUMPS}")
 message(STATUS "BAT proposal transforms (log, logit): ${HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS}")
 
 unset(IBAT CACHE)
@@ -928,6 +939,10 @@ if(HEPFIT_BUILD_PT_TESTS)
     if(HEPFIT_BAT_HAS_PT_GAP_FILL)
       set(_gap_fill_test_option --expect-gap-fill)
     endif()
+    set(_mode_jump_test_option "")
+    if(HEPFIT_BAT_HAS_MODE_JUMPS)
+      set(_mode_jump_test_option --expect-mode-jumps)
+    endif()
     set(_proposal_transform_test_option "")
     if(HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS)
       set(_proposal_transform_test_option --expect-proposal-transforms)
@@ -935,7 +950,7 @@ if(HEPFIT_BUILD_PT_TESTS)
     add_test(NAME HEPfit_disjoint_prior COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
       ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_disjoint_prior.py
       --analysis $<TARGET_FILE:analysis> --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}"
-      ${_interval_jump_test_option} ${_gap_fill_test_option}
+      ${_interval_jump_test_option} ${_gap_fill_test_option} ${_mode_jump_test_option}
       ${_proposal_transform_test_option})
     set_tests_properties(HEPfit_disjoint_prior PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE
       ENVIRONMENT "PYTHONDONTWRITEBYTECODE=1")

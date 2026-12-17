@@ -51,6 +51,8 @@ Start with `Analysis/MonteCarlo_PT.conf`. The new options are:
 | `PTGapFillWeights 0:0.05:0.3:1` | Hot replicas may sample inside the gaps of `flat_intervals` priors, with this relative density per temperature (see below); default off. |
 | `PTGapFillParameters cHu cqq1_uu` | Parameters to fill; default every eligible one. Requires `PTGapFillWeights`. |
 | `ProposalTransform logit mstar eps_d` | Local moves of these parameters step in `logit` (or `log`) of them, also without PT (see below); default off. |
+| `ModeJumpLibrary modes.txt` | Jumps between the modes of a BAT mode-jump library, every phase and replica; also without PT (see below); default off. |
+| `ModeJumpProbability 0.1` | Mode-jump attempts per sweep and replica, in (0,1). Requires `ModeJumpLibrary`. |
 
 With PT, `NChains` is the number of independent ladders and must be at least two.
 For example, four ladders with six temperatures have 24 replicas and four cold
@@ -391,7 +393,11 @@ by a rerun without gap filling, and the configuration errors. With a BAT that ha
 proposal transforms it runs `ProposalTransform logit mtop` with PT and the
 multivariate proposal, and `log mtop` without PT, checks that the samples stay in
 range and move, the version-5 proposal cache and its refusal by a run without
-the transform, and the configuration errors.
+the transform, and the configuration errors. With a BAT that has
+mode jumps it runs `ModeJumpLibrary` with a two-mode library (one mode per `mtop`
+interval) with and without PT, checks that cold chains jump both ways, the
+statistics and occupancy CSV files and their removal by a rerun without mode
+jumps, and the configuration errors.
 
 With both new BAT APIs present, a second MPI integration test covers staged
 warmup with legacy/smooth scales and coordinate/joint proposals, for ordinary and
@@ -659,6 +665,68 @@ mean_gap_coordinates`, summed over ladders; `sweeps_in_gap` is always 0 at index
 this file when it creates its ROOT file, as for interval jumps. In the PT
 diagnostics, `log_prior` of a hot state includes the n log w term.
 
+## Optional mode jumps between known modes
+
+Interval jumps flip one sign at a time and gap filling opens a path through zero,
+but neither helps when two modes differ in several coupled parameters at once (a
+sign sector of a block of coefficients together with the couplings they
+multiply): each cold chain then stays in its starting mode and the modes'
+relative weights are not sampled. A mode jump moves a replica between two known
+modes in one step. Rebuild HEPfit against a `bat_MPI` that reports `BAT mode
+jumps: 1` and add, with or without parallel tempering:
+
+```text
+ModeJumpLibrary          modes.txt
+ModeJumpProbability      0.1      # optional, default 0.1
+ModeJumpRegions          nearest  # optional: exclusive (default) or nearest
+```
+
+The library lists, for d parameters, K modes each with a center m_k and a lower
+Cholesky factor L_k of its covariance, and a radius r. Its dart is the set where
+z_k = L_k^-1 (x - m_k) has length below r. A replica that lies in exactly one dart
+i draws another mode j uniformly and proposes the point m_j + L_j z_i in the d
+library parameters, leaving every other parameter unchanged. The proposal is
+rejected without evaluation if it leaves the limits, lands in more than one dart
+or in a prior gap (with gap filling, a gap of a filled parameter at a hot slot is
+allowed); otherwise it is accepted with the Metropolis ratio at the replica's
+temperature times |L_j|/|L_i|. With `ModeJumpRegions nearest`, a state (or a
+proposal) in several darts belongs to the one whose center is nearest in that
+dart's whitened distance: in many dimensions darts that hold their modes
+overlap, and the default rule then leaves many states unable to jump. The move
+is reversible for any library and either rule, so the
+posterior stays exact: a poor library costs only efficiency. With a library that
+matches the modes, a jump at temperature T is accepted with probability about
+min(1, (w_j/w_i)^(1/T) (|L_j|/|L_i|)^(1-1/T)), with w the modes' posterior masses.
+
+`bat_MPI/diagnostics/build_mode_library.py` builds a library from the cold chains
+of an earlier run (one mode per sign sector of `--sectors` parameters or per
+chain, with `--shrink`/`--inflate` for the covariances and `--forbid` for prior
+gaps). Library parameters must be free parameters of the model; an unknown name
+or a malformed file stops the run when it is configured (`ModeJump: ...`).
+
+Covariances from chains need many independent samples per mode; in a fit with
+many parameters they miss most widths. `build_hessian_library.py` builds the
+modes from the curvature of the log posterior instead. Its `points` step writes
+one interior point per mode (the best sample of each mode works best) as a CSV
+file for `HessianPoints` (see "Hessians at chosen points" below). Its `library`
+step reads `HessianPointsResults<JobTag>.txt`, adds the flat priors, which the
+Hessian does not see, and writes a library in which `flat_intervals` parameters
+use their gap-free coordinate (library version 2), so a mode in which a
+coefficient takes both signs is one Gaussian.
+
+Statistics per phase, temperature index and pair of modes go to
+`<root-prefix>_pt_mode_jumps.csv` (`phase, sweeps, temperature_index,
+temperature, from_mode, from_label, to_mode, to_label, attempts, accepted,
+acceptance_rate, invalid_proposals, nonfinite_evaluations, log_jacobian,
+mean_log_ratio, max_log_ratio`; the last two summarize the log Metropolis ratio
+of the evaluated proposals, so they show how far rejected jumps are from
+acceptance), and the share of
+replica sweeps in each dart to `<root-prefix>_pt_mode_occupancy.csv` (`phase,
+sweeps, temperature_index, temperature, mode, label, replica_sweeps, fraction,
+attempts, accepted`; mode -1 is `none`, -2 `several`), both summed over ladders.
+The log reports the acceptance and the T = 1 occupancy at the end of each phase.
+A run deletes both files when it creates its ROOT file, as for interval jumps.
+
 ## Optional proposal transforms (log, logit)
 
 Local moves of chosen parameters can step in a transformed coordinate instead of
@@ -676,7 +744,8 @@ proposal learns its covariance in t. logit moves both limits to infinity, so no
 step of that parameter leaves its range, and a posterior pressed against a limit
 is sampled with ordinary steps; log turns a product of positive parameters into a
 sum. Each parameter is listed once; `flat_intervals` parameters (which step in
-their gap-free coordinate) cannot be transformed. A proposal cache written by
+their gap-free coordinate) and the parameters of a `ModeJumpLibrary` cannot be
+transformed. A proposal cache written by
 `SaveProposal` records the transforms (cache version 5) and is loaded only by a
 run with the same ones.
 

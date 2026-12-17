@@ -73,6 +73,17 @@ std::string gapFillStatisticsFile(const std::string& outFile)
     return outFile.substr(0, outFile.size() - 5) + "_pt_gap_fill.csv";
 }
 
+/// Mode-jump statistics: as for interval jumps, one pair of names per ROOT prefix.
+std::string modeJumpStatisticsFile(const std::string& outFile)
+{
+    return outFile.substr(0, outFile.size() - 5) + "_pt_mode_jumps.csv";
+}
+
+std::string modeOccupancyFile(const std::string& outFile)
+{
+    return outFile.substr(0, outFile.size() - 5) + "_pt_mode_occupancy.csv";
+}
+
 #ifdef HEPFIT_BAT_HAS_PT_GAP_FILL
 static_assert(BCEngineMCMC::kGapFillEvaluation == 6., "the MPI workers answer code 6 with the log-likelihood alone");
 #endif
@@ -561,6 +572,8 @@ void MonteCarlo::Run(const int rank) {
                and at the end of every phase). Nothing is removed if validation fails. */
             std::remove(intervalJumpStatisticsFile(OutFile).c_str());
             std::remove(gapFillStatisticsFile(OutFile).c_str());
+            std::remove(modeJumpStatisticsFile(OutFile).c_str());
+            std::remove(modeOccupancyFile(OutFile).c_str());
             if (writechains) {
                 MCEngine.WriteMarkovChain(OutFile, "RECREATE", true, false); /*Run: true, PreRun: false*/
                 MCEngine.AddChains();
@@ -1122,6 +1135,10 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (!pt.gapFillWeights.empty())
         throw std::runtime_error("PTGapFillWeights requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
+#ifndef HEPFIT_BAT_HAS_MODE_JUMPS
+    if (!pt.modeJumpLibrary.empty())
+        throw std::runtime_error("ModeJumpLibrary requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
 #ifndef HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS
     if (!pt.proposalTransforms.empty())
         throw std::runtime_error("ProposalTransform requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
@@ -1130,6 +1147,8 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     // (--loadRun and ReadPreRunData still run a main run, which makes jumps.)
     if (pt.intervalJump && (RunMinuitOnly || ComputeHessianOnly))
         throw std::runtime_error("IntervalJump cannot be combined with RunMinuitOnly or ComputeHessianOnly: neither mode samples.");
+    if (!pt.modeJumpLibrary.empty() && (RunMinuitOnly || ComputeHessianOnly))
+        throw std::runtime_error("ModeJumpLibrary cannot be combined with RunMinuitOnly or ComputeHessianOnly: neither mode samples.");
     if (!HessianPoints.empty() && (!ComputeHessianOnly || RunMinuitOnly))
         throw std::runtime_error("HessianPoints requires ComputeHessianOnly true (and RunMinuitOnly false).");
     parallelTempering = pt.enabled;
@@ -1205,10 +1224,23 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (pt.intervalJump)
         MCEngine.SetIntervalJumpOutput(intervalJumpStatisticsFile(OutFile));
 #endif
+#ifdef HEPFIT_BAT_HAS_MODE_JUMPS
+    // Every sweep and replica, all phases: optional jumps between the modes of a library,
+    // with or without PT. BAT reads and checks the library and its parameters here.
+    if (!pt.modeJumpLibrary.empty()) {
+        try {
+            MCEngine.SetModeJumps(pt.modeJumpLibrary, pt.modeJumpProbability);
+            MCEngine.SetModeJumpRegions(pt.modeJumpNearest ? BCEngineMCMC::kModeJumpNearest : BCEngineMCMC::kModeJumpExclusive);
+        } catch (const std::exception& e) {
+            throw std::runtime_error(std::string("ModeJump: ") + e.what());
+        }
+        MCEngine.SetModeJumpOutput(modeJumpStatisticsFile(OutFile), modeOccupancyFile(OutFile));
+    }
+#endif
 #ifdef HEPFIT_BAT_HAS_PROPOSAL_TRANSFORMS
     // Local moves of these parameters step in log x or logit x, with the Jacobian in the
     // acceptance. Checked here against the varied parameters, and again by BAT at its
-    // initialization (limits, priors).
+    // initialization (limits, priors, mode-jump library).
     for (const auto& t : pt.proposalTransforms) {
         const unsigned index = MCEngine.GetParameters().Index(t.first);
         if (index >= MCEngine.GetNParameters())

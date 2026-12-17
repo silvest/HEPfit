@@ -25,6 +25,7 @@ def main():
     parser.add_argument('--mpi-flags', default='')
     parser.add_argument('--expect-interval-jumps', action='store_true')
     parser.add_argument('--expect-gap-fill', action='store_true')
+    parser.add_argument('--expect-mode-jumps', action='store_true')
     parser.add_argument('--expect-proposal-transforms', action='store_true')
     args = parser.parse_args()
     analysis = str(Path(args.analysis).resolve())
@@ -127,6 +128,8 @@ PrintTrianglePlot false
             check_interval_jumps(analysis, command, work, settings)
         if args.expect_gap_fill:
             check_gap_fill(analysis, command, work, settings)
+        if args.expect_mode_jumps:
+            check_mode_jumps(analysis, command, work, settings)
         if args.expect_proposal_transforms:
             check_proposal_transforms(analysis, command, work, settings)
 
@@ -355,6 +358,70 @@ def check_gap_fill(analysis, command, work, settings):
     result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
     assert "PTGapFill: Gap filling: parameter 'mtop' is not a parameter with a disjoint flat prior" in result.stdout, \
         result.stdout
+    (work / 'model.conf').write_text(model)
+    (work / 'mc.conf').write_text(previous)
+
+
+def check_mode_jumps(analysis, command, work, settings):
+    """ModeJumpLibrary moves chains between library modes in the two mtop intervals."""
+    previous = (work / 'mc.conf').read_text()  # restored for the caller's next run
+    model = model_config(mtop_prior='flat_intervals 161 163.5 165 167')
+    (work / 'model.conf').write_text(model)
+    # One parameter, two modes: the centers of the intervals, darts of half-width 0.9.
+    (work / 'modes.txt').write_text('BAT_MODE_JUMPS 1\nPARAMETERS 1\n"mtop"\nRADIUS 1.8\nMODES 2\n'
+                                    'MODE "left"\n162.25\n0.5\nMODE "right"\n166\n0.5\nEND\n')
+    pt = 'ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
+    jumps, occupancy = work / 'MCout_pt_mode_jumps.csv', work / 'MCout_pt_mode_occupancy.csv'
+    for option in (pt, pt + 'PTDiagnostics false\n', ''):  # one name per ROOT prefix, with or without PT
+        (work / 'mc.conf').write_text(option + 'ModeJumpLibrary modes.txt\nModeJumpProbability 0.3\n' + settings)
+        result = run(command, work)
+        assert 'Mode jumps: probability 0.3 per sweep and replica, 2 modes over 1 parameters' in \
+            (work / 'log.txt').read_text(), option
+        with open(jumps, newline='') as handle:
+            rows = list(csv.DictReader(handle))
+        assert {row['phase'] for row in rows} == {'prerun', 'production'}, rows
+        cold = [row for row in rows if row['phase'] == 'production' and row['temperature_index'] == '0']
+        assert sorted((row['from_label'], row['to_label']) for row in cold) == [('left', 'right'), ('right', 'left')], cold
+        for row in cold:  # nearly flat in mtop: jumps both ways succeed
+            assert int(row['attempts']) > 20 and int(row['accepted']) > 0, row
+            assert int(row['invalid_proposals']) == 0 and int(row['nonfinite_evaluations']) == 0, row
+        with open(occupancy, newline='') as handle:
+            rows = [row for row in csv.DictReader(handle)
+                    if row['phase'] == 'production' and row['temperature_index'] == '0']
+        assert [row['label'] for row in rows] == ['left', 'right', 'none', 'several'], rows
+        assert sum(int(row['replica_sweeps']) for row in rows) == 2 * 400, rows
+        assert int(rows[3]['replica_sweeps']) == 0, rows
+        with uproot.open(work / 'MCout.root') as output:
+            samples = output['StandardModel_mcmc'].arrays(library='np')
+        check_samples(samples['mtop'])
+
+    # Nearest regions: the log says so, and jumps still go both ways.
+    (work / 'mc.conf').write_text(pt + 'ModeJumpLibrary modes.txt\nModeJumpRegions nearest\n' + settings)
+    run(command, work)
+    assert 'dart radius 1.8, nearest regions' in (work / 'log.txt').read_text()
+    with open(jumps, newline='') as handle:
+        cold = [row for row in csv.DictReader(handle)
+                if row['phase'] == 'production' and row['temperature_index'] == '0']
+    assert all(int(row['accepted']) > 0 for row in cold), cold
+
+    # A successful rerun without mode jumps removes the previous run's statistics.
+    (work / 'mc.conf').write_text(settings)
+    run(command, work)
+    assert not jumps.exists() and not occupancy.exists(), list(work.iterdir())
+
+    (work / 'bad.txt').write_text((work / 'modes.txt').read_text().replace('"mtop"', '"top"'))
+    for mc, message in (('ModeJumpProbability 0.3\n' + settings,
+                         'ModeJumpProbability and ModeJumpRegions require ModeJumpLibrary'),
+                        ('ModeJumpLibrary modes.txt\nModeJumpRegions all\n' + settings,
+                         'ModeJumpRegions must be exclusive or nearest'),
+                        ('ModeJumpLibrary missing.txt\n' + settings,
+                         'ModeJump: Cannot open mode-jump library: missing.txt'),
+                        ('ModeJumpLibrary bad.txt\n' + settings, 'ModeJump: Mode jumps: unknown parameter top'),
+                        ('ModeJumpLibrary modes.txt\nRunMinuitOnly true\n' + settings,
+                         'ModeJumpLibrary cannot be combined with RunMinuitOnly')):
+        (work / 'mc.conf').write_text(mc)
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert message in result.stdout, (message, result.stdout)
     (work / 'model.conf').write_text(model)
     (work / 'mc.conf').write_text(previous)
 

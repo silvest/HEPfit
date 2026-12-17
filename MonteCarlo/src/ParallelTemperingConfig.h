@@ -42,6 +42,21 @@
 /// never reaches T = 1. Gap points are evaluated by the MPI workers with code 6 (likelihood
 /// alone). Statistics go to <ROOT prefix>_pt_gap_fill.csv.
 ///
+/// Mode jumps ("darting") between known modes, with or without parallel tempering:
+///   ModeJumpLibrary <file>          BAT mode-jump library (bat_MPI diagnostics/build_mode_library.py
+///                                   writes one from earlier chains); enables the move
+///   ModeJumpProbability <p>         jump attempts per sweep and replica, in (0,1) (default 0.1).
+///                                   Requires ModeJumpLibrary.
+///   ModeJumpRegions exclusive|nearest  which states a mode owns: those in its dart alone
+///                                   (default), or those in its dart closer (in whitened
+///                                   distance) to it than to every other dart containing them;
+///                                   in many dimensions overlapping darts are common, and nearest
+///                                   leaves fewer states unable to jump. Requires ModeJumpLibrary.
+/// A replica inside the dart (whitened ellipsoid) of one library mode alone proposes the point
+/// with the same whitened coordinate in another mode, drawn uniformly, and accepts it with the
+/// Metropolis ratio at its temperature times the Jacobian; detailed balance holds for any
+/// library. Statistics go to <ROOT prefix>_pt_mode_jumps.csv and _pt_mode_occupancy.csv.
+///
 /// Proposal coordinates, with or without parallel tempering:
 ///   ProposalTransform log|logit n1 n2 ...  local moves of these parameters step in t = log x, or in
 ///                                   t = log((x - min)/(max - x)) between the parameter's limits,
@@ -50,7 +65,8 @@
 ///                                   against a bound (it moves the bound to infinity, so no step
 ///                                   leaves the range); log turns products of positive parameters
 ///                                   into sums. Repeat the key for more parameters, each listed
-///                                   once. Not for flat_intervals parameters; log needs a lower
+///                                   once. Not for flat_intervals parameters nor for the parameters
+///                                   of a ModeJumpLibrary; log needs a lower
 ///                                   limit >= 0. The multivariate proposal learns its covariance
 ///                                   in t, so a proposal cache (SaveProposal) records the
 ///                                   transforms and is loaded only by a run with the same ones.
@@ -71,6 +87,10 @@ struct HEPfitPTConfig {
     unsigned intervalJumpMaxBlock = 1;
     std::vector<double> gapFillWeights;         // empty: gap filling off
     std::vector<std::string> gapFillParameters; // empty: every eligible parameter
+    std::string modeJumpLibrary;                // empty: mode jumps off
+    double modeJumpProbability = 0.1;
+    bool modeJumpNearest = false;               // ModeJumpRegions nearest
+    bool hasModeJumpOptions = false;
     std::vector<std::pair<std::string, bool> > proposalTransforms; // name, true: logit, false: log
 
     /// Values of a list option, separated by blanks, commas or colons.
@@ -105,6 +125,7 @@ struct HEPfitPTConfig {
                 key != "PTReseed" && key != "PTReseedThreshold" && key != "PTReseedMinSwaps" &&
                 key != "IntervalJump" && key != "IntervalJumpProbability" && key != "IntervalJumpMaxBlock" &&
                 key != "IntervalJumpMap" && key != "PTGapFillWeights" && key != "PTGapFillParameters" &&
+                key != "ModeJumpLibrary" && key != "ModeJumpProbability" && key != "ModeJumpRegions" &&
                 key != "ProposalTransform") return false;
         if (key == "ProposalTransform") {
             std::string kind, name;
@@ -158,6 +179,21 @@ struct HEPfitPTConfig {
                         intervalJumpProbability <= 0. || intervalJumpProbability >= 1.)
                     throw std::runtime_error("IntervalJumpProbability must be in (0,1).");
                 hasIntervalJumpOptions = true;
+            } else if (key == "ModeJumpProbability") {
+                std::size_t used = 0;
+                try { modeJumpProbability = std::stod(value, &used); }
+                catch (const std::exception&) { throw std::runtime_error("Invalid ModeJumpProbability."); }
+                if (used != value.size() || !std::isfinite(modeJumpProbability) ||
+                        modeJumpProbability <= 0. || modeJumpProbability >= 1.)
+                    throw std::runtime_error("ModeJumpProbability must be in (0,1).");
+                hasModeJumpOptions = true;
+            } else if (key == "ModeJumpLibrary") {
+                modeJumpLibrary = value;
+            } else if (key == "ModeJumpRegions") {
+                if (value != "exclusive" && value != "nearest")
+                    throw std::runtime_error("ModeJumpRegions must be exclusive or nearest.");
+                modeJumpNearest = value == "nearest";
+                hasModeJumpOptions = true;
             } else if (key == "IntervalJumpMap") {
                 if (value != "mirror" && value != "translate")
                     throw std::runtime_error("IntervalJumpMap must be mirror or translate.");
@@ -202,6 +238,8 @@ struct HEPfitPTConfig {
             throw std::runtime_error("PTReseed requires ParallelTempering true.");
         if (hasIntervalJumpOptions && !intervalJump)
             throw std::runtime_error("IntervalJumpProbability/IntervalJumpMaxBlock/IntervalJumpMap require IntervalJump true.");
+        if (hasModeJumpOptions && modeJumpLibrary.empty())
+            throw std::runtime_error("ModeJumpProbability and ModeJumpRegions require ModeJumpLibrary.");
         if (!gapFillParameters.empty() && gapFillWeights.empty())
             throw std::runtime_error("PTGapFillParameters requires PTGapFillWeights.");
         if (!gapFillWeights.empty() && !enabled)
