@@ -144,5 +144,17 @@ int main()
     reject({pt3[0], pt3[1], "PTGapFillParameters cHu"});
     reject({"PTGapFillWeights 0 1"});
     reject({"ParallelTempering false", "PTGapFillWeights 0 1"});
+    HEPfitPTConfig transforms;
+    check(transforms.ParseLine("ProposalTransform logit mstar eps_d # scales"));
+    check(transforms.ParseLine("ProposalTransform log gstar"));
+    transforms.Validate();
+    check(transforms.proposalTransforms.size() == 3 && transforms.proposalTransforms[0].first == "mstar" &&
+          transforms.proposalTransforms[0].second && transforms.proposalTransforms[1].first == "eps_d" &&
+          transforms.proposalTransforms[2].first == "gstar" && !transforms.proposalTransforms[2].second);
+    reject({"ProposalTransform logit"});
+    reject({"ProposalTransform sqrt mstar"});
+    reject({"ProposalTransform"});
+    reject({"ProposalTransform log mstar mstar"});
+    reject({"ProposalTransform log mstar", "ProposalTransform logit mstar"});
     std::cout << "PT configuration validation passed\n";
 }

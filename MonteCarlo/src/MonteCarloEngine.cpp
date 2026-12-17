@@ -1221,8 +1221,36 @@ void MonteCarloEngine::PrintHistogram(std::string& OutFile, const std::string Ou
     if (noLegend) gStyle->SetOptStat("emrn");
 }
 
+void MonteCarloEngine::PrepareOutput(const std::string& filename, bool writeChains,
+                                     const std::vector<std::string>& staleDiagnostics)
+{
+    // BAT calls InitializeMarkovChainTree after warmup only if main-run output
+    // is enabled. HEPfit needs the file even for a histogram-only run.
+    WriteMarkovChain(filename, "RECREATE", true, false);
+    outputPending = true;
+    writeProductionChains = writeChains;
+    staleOutputDiagnostics = staleDiagnostics;
+}
+
+void MonteCarloEngine::InitializeMarkovChainTree(bool replacetree, bool replacefile)
+{
+    // LoadMCMC may have installed read-only input trees. The production run
+    // must create its own trees, with branch addresses for the new chains.
+    BCEngineMCMC::InitializeMarkovChainTree(outputPending || replacetree, replacefile);
+    if (!outputPending) return;
+    if (!GetOutputFile())
+        throw std::runtime_error("Cannot create the ROOT output file.");
+    outputPending = false;
+    WriteMarkovChainRun(writeProductionChains);
+    // Enabled diagnostics may already contain the new run's warmup statistics.
+    for (const auto& file : staleOutputDiagnostics)
+        std::remove(file.c_str());
+    if (writeProductionChains || getchainedObsSize() > 0 || WriteLogLikelihoodChain || WriteParametersChain)
+        AddChains();
+}
+
 void MonteCarloEngine::AddChains() {
-    if (fMCMCFlagWriteChainToFile) InitializeMarkovChainTree();
+    if (fMCMCFlagWriteChainToFile && !GetOutputFile()) InitializeMarkovChainTree();
     TDirectory* dir = gDirectory;
     GetOutputFile()->cd();
     
@@ -1815,8 +1843,11 @@ std::string MonteCarloEngine::writePreRunData()
     }
     std::vector<double> scales(GetScaleFactors().at(0));
     std::ostringstream StatsLog;
+    // Rounding an interior mode onto a bound would make a logit restart singular.
+    StatsLog << std::setprecision(std::numeric_limits<double>::max_digits10);
     for (unsigned int i = 0; i < mode.size(); i++)
-        StatsLog << GetParameter(i).GetName() << " " << mode.at(i) << " " << scales.at(i) << std::endl;
+        StatsLog << GetParameter(i).GetName() << " " << mode.at(i) << " "
+                 << scales.at(scales.size() == 1 ? 0 : i) << '\n';
     return StatsLog.str().c_str();
 }
 

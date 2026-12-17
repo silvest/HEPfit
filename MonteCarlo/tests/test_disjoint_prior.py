@@ -25,6 +25,7 @@ def main():
     parser.add_argument('--mpi-flags', default='')
     parser.add_argument('--expect-interval-jumps', action='store_true')
     parser.add_argument('--expect-gap-fill', action='store_true')
+    parser.add_argument('--expect-proposal-transforms', action='store_true')
     args = parser.parse_args()
     analysis = str(Path(args.analysis).resolve())
     flags = [flag for flag in args.mpi_flags.split(';') if flag]
@@ -125,6 +126,8 @@ PrintTrianglePlot false
             check_interval_jumps(analysis, command, work, settings)
         if args.expect_gap_fill:
             check_gap_fill(analysis, command, work, settings)
+        if args.expect_proposal_transforms:
+            check_proposal_transforms(analysis, command, work, settings)
 
         (work / 'model.conf').write_text(model_config())
         result = run(command, work)
@@ -265,6 +268,101 @@ def check_gap_fill(analysis, command, work, settings):
     result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
     assert "PTGapFill: Gap filling: parameter 'mtop' is not a parameter with a disjoint flat prior" in result.stdout, \
         result.stdout
+    (work / 'model.conf').write_text(model)
+    (work / 'mc.conf').write_text(previous)
+
+
+def check_proposal_transforms(analysis, command, work, settings):
+    """ProposalTransform reaches BAT: the moves of mtop step in logit or log mtop."""
+    previous = (work / 'mc.conf').read_text()  # restored for the caller's next run
+    model = model_config(mtop_prior='0 2.0')  # flat on [161, 165]
+    (work / 'model.conf').write_text(model)
+    pt = 'ParallelTempering true\nPTTemperatures 1:2:4\nPTSwapInterval 5\n'
+    for option, kind in ((pt + 'MultivariateProposal true\n', 'logit'), ('MultivariateProposal false\n', 'log')):
+        (work / 'mc.conf').write_text(option + f'ProposalTransform {kind} mtop\nSaveProposal tuned.txt\n' + settings)
+        result = run(command, work)
+        assert f'Proposals of mtop step in {kind}(mtop).' in result.stdout, result.stdout
+        # The cache records the transform of mtop, the first parameter BAT varies.
+        cache = (work / 'tuned.txt').read_text()
+        assert cache.startswith('BAT_MPI_PROPOSAL 5\n') and f'\nTRANSFORMS 1 0 {kind}\n' in cache, cache[:300]
+        with uproot.open(work / 'MCout.root') as output:
+            samples = output['StandardModel_mcmc'].arrays(library='np')
+        mass = samples['mtop']
+        assert len(mass) == 2 * 400 and np.all((mass > 161) & (mass < 165)), mass
+        assert np.ptp(mass) > 2., 'the chains do not move across the range'
+        # A rejected cache must leave the previous chain and any diagnostics intact.
+        gap = work / 'MCout_pt_gap_fill.csv'
+        jumps = work / 'MCout_pt_interval_jumps.csv'
+        gap.write_bytes(b'previous gap statistics\n')
+        jumps.write_bytes(b'previous jump statistics\n')
+        kept = {path: path.read_bytes() for path in (work / 'MCout.root', gap, jumps)}
+        (work / 'mc.conf').write_text(option + 'LoadProposal tuned.txt\n' + settings)
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert f"parameter 'mtop' was proposed in the {kind} coordinate, this run proposes it in the linear one" in \
+            result.stdout, result.stdout
+        for path, data in kept.items():
+            assert path.exists() and path.read_bytes() == data, f'a rejected cache changed or removed {path.name}'
+
+    for mode in ('RunMinuitOnly', 'ComputeHessianOnly'):
+        (work / 'mc.conf').write_text(f'ProposalTransform logit mtop\n{mode} true\n' + settings)
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert 'ProposalTransform cannot be combined with RunMinuitOnly or ComputeHessianOnly' in \
+            result.stdout, result.stdout
+
+    # Every point in this narrow prior rounds to the lower bound at six significant
+    # digits. A logit restart needs the saved mode strictly inside the interval.
+    narrow = model.replace('ModelParameter mtop 163.0 0 2.0', 'ModelParameter mtop 163.0001 0 0.0001')
+    (work / 'model.conf').write_text(narrow)
+    factorized = ('ProposalTransform logit mtop\nMultivariateProposal false\n'
+                  + settings.replace('NChains 2', 'NChains 1'))
+    (work / 'mc.conf').write_text(factorized + 'WritePreRunData true\n')
+    run([analysis, 'model.conf', 'mc.conf'], work)
+    parameter, start, scale = (work / 'PreRun.txt').read_text().split()
+    assert parameter == 'mtop' and 163 < float(start) < 163.0002 and float(scale) > 0, (parameter, start, scale)
+    (work / 'mc.conf').write_text(factorized + 'ReadPreRunData PreRun.txt\n')
+    run([analysis, 'model.conf', 'mc.conf'], work)
+
+    # Check that a two-chain restart really uses the file, even when the value
+    # is invalid. Falling back to the configured centre would silently succeed.
+    saved = (work / 'MCout.root').read_bytes()
+    (work / 'PreRun.txt').write_text(f'mtop 163 {scale}\n')
+    (work / 'mc.conf').write_text('ProposalTransform logit mtop\nReadPreRunData PreRun.txt\n' + settings)
+    result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+    assert 'on a bound of its logit proposal coordinate' in result.stdout, result.stdout
+    assert (work / 'MCout.root').read_bytes() == saved
+
+    # A joint move has one scale even when several parameters vary. Keep both
+    # rows in the legacy format and broadcast their positions to both chains.
+    (work / 'model.conf').write_text(model.replace('ModelParameter mHl 125.09 0 0',
+                                                 'ModelParameter mHl 125.09 0 2'))
+    joint = 'MultivariateProposal true\nProposalTransform logit mtop mHl\n' + settings
+    (work / 'mc.conf').write_text(joint + 'WritePreRunData true\n')
+    run(command, work)
+    rows = [line.split() for line in (work / 'PreRun.txt').read_text().splitlines()]
+    assert {row[0] for row in rows} == {'mtop', 'mHl'} and rows[0][2] == rows[1][2], rows
+    (work / 'mc.conf').write_text(joint + 'ReadPreRunData PreRun.txt\n')
+    run(command, work)
+
+    # The input trees installed by --loadRun must not replace the new run's trees.
+    (work / 'mc.conf').write_text(joint)
+    saved = (work / 'MCout.root').read_bytes()
+    run([*command, '--loadRun', '--inFile', 'MCout', '--rootfile', 'restarted'], work)
+    assert (work / 'MCout.root').read_bytes() == saved
+    with uproot.open(work / 'restarted.root') as output:
+        assert output['StandardModel_mcmc'].num_entries == 2 * 400
+
+    for mc, message, model_text in (
+            ('ProposalTransform logit nosuch\n', 'ProposalTransform: nosuch is not a varied model parameter.', model),
+            ('ProposalTransform sqrt mtop\n', 'ProposalTransform must be followed by log or logit', model),
+            ('ProposalTransform logit mtop mtop\n', 'ProposalTransform lists parameter mtop twice.', model),
+            ('ProposalTransform log delMw\n', 'ProposalTransform: log needs a lower limit >= 0, and delMw',
+             model.replace('ModelParameter delMw 0 0 0', 'ModelParameter delMw 0 0 0.01')),
+            ('ProposalTransform logit mtop\n', 'ProposalTransform: mtop has a flat_intervals prior',
+             model_config(mtop_prior='flat_intervals 161 163.5 165 167'))):
+        (work / 'model.conf').write_text(model_text)
+        (work / 'mc.conf').write_text(mc + settings)
+        result = run([analysis, 'model.conf', 'mc.conf'], work, expect_success=False)
+        assert message in result.stdout, (message, result.stdout)
     (work / 'model.conf').write_text(model)
     (work / 'mc.conf').write_text(previous)
 
