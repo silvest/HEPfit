@@ -6,6 +6,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 /// Order-independent PT options, shared by the runtime parser and regression tests.
@@ -40,6 +41,19 @@
 /// state inside a gap moves to a colder temperature with the weight ratio as extra factor, and
 /// never reaches T = 1. Gap points are evaluated by the MPI workers with code 6 (likelihood
 /// alone). Statistics go to <ROOT prefix>_pt_gap_fill.csv.
+///
+/// Proposal coordinates, with or without parallel tempering:
+///   ProposalTransform log|logit n1 n2 ...  local moves of these parameters step in t = log x, or in
+///                                   t = log((x - min)/(max - x)) between the parameter's limits,
+///                                   and the acceptance includes the Jacobian dx/dt: the posterior
+///                                   and every output stay in x. logit suits a posterior pressed
+///                                   against a bound (it moves the bound to infinity, so no step
+///                                   leaves the range); log turns products of positive parameters
+///                                   into sums. Repeat the key for more parameters, each listed
+///                                   once. Not for flat_intervals parameters; log needs a lower
+///                                   limit >= 0. The multivariate proposal learns its covariance
+///                                   in t, so a proposal cache (SaveProposal) records the
+///                                   transforms and is loaded only by a run with the same ones.
 struct HEPfitPTConfig {
     bool enabled = false;
     bool diagnostics = true;
@@ -57,6 +71,7 @@ struct HEPfitPTConfig {
     unsigned intervalJumpMaxBlock = 1;
     std::vector<double> gapFillWeights;         // empty: gap filling off
     std::vector<std::string> gapFillParameters; // empty: every eligible parameter
+    std::vector<std::pair<std::string, bool> > proposalTransforms; // name, true: logit, false: log
 
     /// Values of a list option, separated by blanks, commas or colons.
     static std::vector<double> ParseNumbers(const std::string& key, std::string line)
@@ -89,7 +104,23 @@ struct HEPfitPTConfig {
                 key != "PTAdaptInterval" && key != "PTAdaptRounds" && key != "PTAdaptDamping" &&
                 key != "PTReseed" && key != "PTReseedThreshold" && key != "PTReseedMinSwaps" &&
                 key != "IntervalJump" && key != "IntervalJumpProbability" && key != "IntervalJumpMaxBlock" &&
-                key != "IntervalJumpMap" && key != "PTGapFillWeights" && key != "PTGapFillParameters") return false;
+                key != "IntervalJumpMap" && key != "PTGapFillWeights" && key != "PTGapFillParameters" &&
+                key != "ProposalTransform") return false;
+        if (key == "ProposalTransform") {
+            std::string kind, name;
+            if (!(input >> kind) || (kind != "log" && kind != "logit"))
+                throw std::runtime_error("ProposalTransform must be followed by log or logit and parameter names.");
+            bool any = false;
+            while (input >> name) {
+                for (const auto& t : proposalTransforms)
+                    if (t.first == name)
+                        throw std::runtime_error("ProposalTransform lists parameter " + name + " twice.");
+                proposalTransforms.emplace_back(name, kind == "logit");
+                any = true;
+            }
+            if (!any) throw std::runtime_error("ProposalTransform " + kind + " needs parameter names.");
+            return true;
+        }
         if (key == "PTTemperatures") {
             std::getline(input, line);
             temperatures = ParseNumbers(key, line);
