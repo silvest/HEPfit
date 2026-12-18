@@ -45,6 +45,29 @@ int main()
     rank.ParseLine("PreRunPolicy staged");
     rank.ParseLine("SettlingSweeps 100");
     rank.ValidateConvergence(4, 200, false, 0, false);
+    auto production = rank;
+    for (auto line : {"ConvergenceMaxIterations 500", "ConvergenceCheckInterval 100",
+                      "ConvergenceESSPolicy advisory", "ConvergenceScaleTolerance 0.02",
+                      "ConvergenceIntervalTolerance 0.15", "ConvergenceTarget SMEFT"})
+        check(production.ParseLine(line));
+    production.Validate();
+    production.ValidateConvergence(10, 200, false, 0, false);
+    check(production.advisoryESS && production.checkInterval == 100 && production.maxIterations == 500 &&
+          production.scaleTolerance == 0.02 && production.intervalTolerance == 0.15);
+    auto selected = production.ResolveTargets({"A","Cqq1_3333r_LNP","Lambda_NP","CG_LNP","CBs"});
+    check(selected.size()==2 && selected.front()=="Cqq1_3333r_LNP" && selected.back()=="CG_LNP");
+    bool invalidLimit = false;
+    try { production.ValidateConvergence(10, 500, false, 0, false); }
+    catch (const std::runtime_error&) { invalidLimit = true; }
+    check(invalidLimit);
+    reject({"ConvergenceTarget mtop"});
+    reject({"ConvergenceWindow 100", "ConvergenceCheckInterval 10", "ConvergenceMaxIterations 20"});
+    for (auto line : {"ConvergenceTarget mtop", "ConvergenceCheckInterval 10",
+                      "ConvergenceMaxIterations 20", "ConvergenceMaxIterations 2147483648",
+                      "ConvergenceESSPolicy ignored", "ConvergenceScaleTolerance -1",
+                      "ConvergenceIntervalTolerance 0", "ConvergenceIntervalTolerance nan",
+                      "ConvergenceIntervalTolerance 1.1", "ConvergenceScaleTolerance 0.1sd"})
+        reject({"ConvergenceWindow 100", "ConvergenceTarget mtop", line});
     reject({"ConvergenceESSPerChain 100"});
     for (auto line : {"ConvergenceWindow 0", "ConvergenceWindow -1", "ConvergenceWindow 4.5",
                       "ConvergenceWindow 2147483648", "MCMCLag 0", "MCMCLag nan",

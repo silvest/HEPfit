@@ -243,6 +243,105 @@ The new modes reject `--loadRun`, `ReadPreRunData`, `RunMinuitOnly` and
 would conflict with these tests. `ReadPreRunData` is the older HEPfit position/scale
 file. Use the full proposal-cache interface below to reuse a tuned kernel.
 
+### Monitoring selected marginals during production
+
+The checks above still apply to every free parameter by default. To base job
+success on selected marginals, install bat_MPI with `target-convergence` in
+`bat-config --features` and rebuild HEPfit with `BAT_INSTALL=OFF`. See
+[MonteCarlo_U2_target.conf](../Analysis/MonteCarlo_U2_target.conf) for pilot
+settings for individual U(2)⁵ fits. Choose the tolerances and sweep budgets
+before the run based on the reporting precision and available resources.
+
+Add these lines to a run with a positive `ConvergenceWindow` and fixed
+settling. The example uses ten cold chains.
+
+```text
+ConvergenceTarget SMEFT
+ConvergenceESSPerChain 100
+ConvergenceESSPolicy advisory
+ConvergenceIntervalTolerance 0.10
+ConvergenceScaleTolerance 0.05
+Iterations 100000
+ConvergenceCheckInterval 100000
+ConvergenceMaxIterations 500000
+```
+
+* `SMEFT` selects all free sampling parameters named `C*_LNP`. Check the
+  resolved names at startup. Alternatively repeat `ConvergenceTarget` with
+  one exact free parameter name per line, such as `Cqq1_3333r_LNP`. Empty
+  matches, fixed parameters and duplicate names are errors.
+* `Iterations` is the first checkpoint in sweeps per chain. A continuation
+  keeps the proposal, random stream, lag, histograms and chains intact.
+  Subsequent checks include **all** retained production draws to date.
+  `ConvergenceMaxIterations` caps total production sweeps per chain for this
+  attempt. Omit both extension settings for a single final check.
+* A selected parameter must have rank and folded split R-hat below 1.01 in
+  settling and production. Frozen chains or undefined diagnostics anywhere
+  veto acceptance. In this mode settling ESS is informational. Production
+  ESS for selected parameters defaults to `required`. With `advisory`, a
+  low bulk or tail ESS alone raises a warning. In both cases each nuisance
+  failing R-hat or ESS gets a separate check for its effect on the targets.
+* The engine compares the pooled 68.27% and 95.45% highest-density regions
+  with each time half and compares the halves to one another. It repeats
+  this comparison for the low and high halves of whole chains sorted by
+  each flagged nuisance's chain mean. Odd splits omit the middle draw or
+  chain. Each target uses the axis of its same-name observable, including
+  ROOT's automatic range. Without one it uses the observed range and
+  `NBinsHistogram1D`. The CSV records the axis used.
+* The interval tolerance is the maximum difference between corresponding
+  endpoints divided by the pooled outer span at that probability. Every
+  component of a disconnected pooled region is checked. For a connected
+  pooled region only, one missing bin in a split sample within the tolerance
+  gives a warning and the outer endpoints are compared. The reported regions
+  stay intact. A change in whether the 95.45% region contains zero always
+  blocks acceptance. The scale tolerance limits the largest relative change
+  in `Lambda / sqrt(max |95% endpoint|)`, measured against the pooled bound.
+  Set it to zero to disable this check for other quantities.
+
+Read `<prefix>_warmup_status.csv` for the latest decision, sweep and check
+counts. `<prefix>_convergence.csv` contains settling and the latest complete
+production snapshot. Intermediate rows have phase `checkpoint`. The log
+records the checks in order. The per-parameter `passed` column always means
+the strict R-hat and ESS tests. `stable` refers to the region checks.
+
+| Decision | Action |
+| --- | --- |
+| `accepted` or `accepted_with_warnings` | HEPfit writes the usual products. Use `production_accepted` for the selected marginals only. Check `posterior_convergence_passed` before using other results. |
+| `continue` | BAT extends fixed-proposal production within budget. The decision is provisional. |
+| `retune` | Settling failed, a chain froze, or the same target failed R-hat twice consecutively or at the cap. A new attempt can reuse the proposal. |
+| `limit_reached` | Precision or region checks still failed at the cap. Review the endpoint shifts and ESS. |
+| `review_range` | An out-of-range bin belongs to the pooled 95.45% region. Widen the histogram range and review the chains. |
+| `invalid` | Investigate undefined diagnostics or invalid samples. |
+
+Failed attempts return a nonzero exit code and skip ordinary results. Passing
+these checks cannot exclude an unvisited mode or establish that a slowly
+mixing nuisance has no effect. Inspect chain separation for suspect modes.
+An accepted one-dimensional marginal alone gives no assurance about joint
+contours, nuisance results or derived observables.
+
+#### Optional retry with a fresh adaptation and settling phase
+
+Run the launcher from the HEPfit source directory. Use an absolute path for
+the analysis executable. Supply a new output directory and a model whose
+included inputs resolve from its own location.
+
+```sh
+python3 MonteCarlo/tools/run_target_fit.py \
+    --model /path/to/Full_Fit/Cqq1_3333r_LNP/SMEFT_U2_5.conf \
+    --mc Analysis/MonteCarlo_U2_target.conf --output /path/to/new-fit \
+    --retunes 1 --retune-sweeps 200000 -- \
+    mpiexec -n 10 /path/to/analysis
+```
+
+The launcher preserves each attempt in a separate directory, saves the
+proposal and writes the actual MC configuration. The default allows zero
+retries. Only an explicit `retune` and a saved proposal can trigger another
+attempt. It loads the kernel, enables `ResumeProposalAdaptation`, uses a
+fresh recorded seed, discards settling and starts production from scratch.
+No earlier production draws enter the new attempt. Only a successful exit
+and a final acceptance create the `accepted` symlink. If separation persists,
+inspect the modes before trying a new parameterization or parallel tempering.
+
 ## Saving and reloading full proposals through MonteCarlo.conf
 
 Reconfigure and rebuild HEPfit against an updated external `bat_MPI` installation.

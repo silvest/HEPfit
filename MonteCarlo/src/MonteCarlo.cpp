@@ -545,7 +545,16 @@ void MonteCarlo::Run(const int rank) {
             // Preserve the chains for diagnosis, but never publish the ordinary
             // fit products or return a successful job on a failed posterior check.
             const auto& status = MCEngine.GetPreRunStatus();
-            if (status.posterior_convergence_assessed && !status.posterior_convergence_passed) {
+            bool reject = status.posterior_convergence_assessed && !status.posterior_convergence_passed;
+#ifdef HEPFIT_BAT_HAS_TARGET_CONVERGENCE
+            if (status.targeted) {
+                reject = !status.posterior_convergence_assessed || !status.production_accepted;
+                BCLog::OutSummary("Selected marginals: " + status.production_decision);
+                if (!reject && !status.posterior_convergence_passed)
+                    BCLog::OutWarning("Only the selected marginals were accepted. Check the convergence CSV before using any other results.");
+            }
+#endif
+            if (reject) {
                 MCEngine.CloseOutputFile();
                 BCLog::CloseLog();
                 BCLog::OpenLog(("MonteCarlo_results" + JobTag + ".txt").c_str(), BCLog::summary, BCLog::nothing);
@@ -1065,6 +1074,26 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         MCEngine.SetConvergenceChecks(warmup.convergenceWindow, warmup.essPerChain,
                                      OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv",
                                      warmup.maxDrawsPerChain);
+    if (!warmup.targets.empty()) {
+#ifdef HEPFIT_BAT_HAS_TARGET_CONVERGENCE
+        std::vector<std::string> freeNames;
+        for (unsigned p = 0; p < MCEngine.GetNParameters(); ++p)
+            if (!MCEngine.GetParameter(p).Fixed()) freeNames.push_back(MCEngine.GetParameter(p).GetName());
+        BCEngineMCMC::ProductionPolicy policy;
+        policy.check_interval = warmup.checkInterval;
+        policy.max_iterations = warmup.maxIterations;
+        policy.ess_advisory = warmup.advisoryESS;
+        policy.interval_tolerance = warmup.intervalTolerance;
+        policy.scale_tolerance = warmup.scaleTolerance;
+        for (const auto& name : warmup.ResolveTargets(freeNames)) {
+            policy.targets.emplace_back(name);
+            std::cout << "Convergence target: " << name << std::endl;
+        }
+        MCEngine.SetProductionPolicy(policy);
+#else
+        throw std::runtime_error("ConvergenceTarget requires bat_MPI with target-convergence. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
+    }
 #else
     if (warmup.convergenceWindow)
         throw std::runtime_error("ConvergenceWindow requires bat_MPI with full production diagnostics "

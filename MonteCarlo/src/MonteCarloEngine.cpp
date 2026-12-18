@@ -206,7 +206,30 @@ void MonteCarloEngine::Initialize(StandardModel* Mod_i)
     DefineParameters();
 };
 
-void MonteCarloEngine::CreateHistogramMaps() 
+#if defined(BAT_HAS_TARGET_CONVERGENCE) && BAT_HAS_TARGET_CONVERGENCE
+void MonteCarloEngine::ResolveConvergenceAxis(ConvergenceTarget& target)
+{
+    target.bins = nBins1D;
+    auto it = Histo1D.find(target.name);
+    if (it == Histo1D.end()) return;
+    TH1* hist = it->second.GetHistogram();
+    // The U(2)^5 coefficient observables use ROOT's automatic axes. When
+    // the buffer is still filling, flush a copy so a check cannot choose
+    // the reporting limits prematurely or alter later histogram contents.
+    std::unique_ptr<TH1> snapshot;
+    if (hist->GetBufferLength() > 0) {
+        snapshot.reset(static_cast<TH1*>(hist->Clone((target.name + "_axis_probe").c_str())));
+        snapshot->SetDirectory(nullptr);
+        snapshot->BufferEmpty(1);
+        hist = snapshot.get();
+    }
+    target.bins = hist->GetNbinsX();
+    target.lower = hist->GetXaxis()->GetXmin();
+    target.upper = hist->GetXaxis()->GetXmax();
+}
+#endif
+
+void MonteCarloEngine::CreateHistogramMaps()
 {
     if (histogramBufferSize != 0) TH1::SetDefaultBufferSize(histogramBufferSize);
     
