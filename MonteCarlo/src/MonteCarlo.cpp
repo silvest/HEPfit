@@ -541,6 +541,22 @@ void MonteCarlo::Run(const int rank) {
                 MCEngine.LoadMCMC(FileIn);
             MCEngine.warnAboutFlatIntervalGaps();
             MCEngine.MarginalizeAll();
+#ifdef HEPFIT_BAT_HAS_CONVERGENCE_CHECKS
+            // Preserve the chains for diagnosis, but never publish the ordinary
+            // fit products or return a successful job on a failed posterior check.
+            const auto& status = MCEngine.GetPreRunStatus();
+            if (status.posterior_convergence_assessed && !status.posterior_convergence_passed) {
+                MCEngine.CloseOutputFile();
+                BCLog::CloseLog();
+                BCLog::OpenLog(("MonteCarlo_results" + JobTag + ".txt").c_str(), BCLog::summary, BCLog::nothing);
+                MCEngine.PrintSummary();
+                BCLog::CloseLog();
+                throw std::runtime_error("Production convergence checks failed: do not use this fit for inference. See " +
+                                         OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv" +
+                                         (writechains ? ". The ROOT chain is kept for diagnosis only."
+                                                      : ". Set WriteChain true to keep the chain for diagnosis."));
+            }
+#endif
 #ifdef HEPFIT_BAT_HAS_PT
             if (parallelTempering && ptDiagnostics) {
                 const std::string prefix = OutFile.substr(0, OutFile.size() - 5) + "_";
@@ -1037,6 +1053,23 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
                        MCEngine.GetProposeMultivariate(), !FileIn.empty(), !preRunData.empty(),
                        RunMinuitOnly || ComputeHessianOnly);
     warmup.ValidateReseed(MCEngine.GetNChains(), !proposal.load.empty() && !proposal.resumeAdaptation);
+    warmup.ValidateConvergence(MCEngine.GetNChains(), MCEngine.GetNIterationsRun(),
+                               !proposal.load.empty() && !proposal.resumeAdaptation, proposal.warmup,
+                               !FileIn.empty() || !preRunData.empty() || RunMinuitOnly || ComputeHessianOnly);
+    // Every BAT version thins the production chain with SetNLag.
+    if (warmup.lag != 1) MCEngine.SetNLag(warmup.lag);
+#ifdef HEPFIT_BAT_HAS_CONVERGENCE_CHECKS
+    // The cap limits the settling sample. BAT checks all retained production
+    // draws from the ROOT tree or its own storage when WriteChain is false.
+    if (warmup.convergenceWindow)
+        MCEngine.SetConvergenceChecks(warmup.convergenceWindow, warmup.essPerChain,
+                                     OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv",
+                                     warmup.maxDrawsPerChain);
+#else
+    if (warmup.convergenceWindow)
+        throw std::runtime_error("ConvergenceWindow requires bat_MPI with full production diagnostics "
+                                 "(BAT_HAS_FULL_PRODUCTION_CONVERGENCE). Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+#endif
 #ifndef HEPFIT_BAT_HAS_CHAIN_RESEEDING
     if (warmup.chainReseed)
         throw std::runtime_error("ChainReseed requires an updated bat_MPI installation; rebuild HEPfit against it with BAT_INSTALL=OFF.");
@@ -1232,6 +1265,10 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         std::vector<std::string> stale;
         if (!pt.intervalJump) stale.push_back(intervalJumpStatisticsFile(OutFile));
         if (pt.gapFillWeights.empty()) stale.push_back(gapFillStatisticsFile(OutFile));
+#ifdef HEPFIT_BAT_HAS_CONVERGENCE_CHECKS
+        if (!warmup.convergenceWindow)
+            stale.push_back(OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv");
+#endif
         MCEngine.PrepareOutput(OutFile, writechains, stale);
     }
 }

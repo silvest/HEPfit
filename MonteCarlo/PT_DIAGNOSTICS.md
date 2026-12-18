@@ -158,9 +158,78 @@ With the new BAT API, each fresh MCMC run writes `<prefix>_warmup_status.csv`,
 including any job tag. This file is updated during warmup and records the policy,
 completion and stop reason, adaptation/settling sweep counts, acceptance outliers,
 zero-acceptance kernels, scale method and its settings, and separate update counts.
-`posterior_convergence_assessed` remains false: use production R-hat, ESS, MCSE,
-and regional/transport diagnostics to assess the fit. Compare scientific precision
-per time or likelihood cost, rather than acceptance alone.
+The adaptive R statistic only describes the pre-run. Without a convergence
+window, the production verdict is `not assessed`. Use production MCSE and
+regional and transport diagnostics when assessing uncertainties or multiple modes.
+
+### Checking fixed-proposal settling and production
+
+Install bat_MPI with `BAT_HAS_FULL_PRODUCTION_CONVERGENCE` and rebuild HEPfit
+with `BAT_INSTALL=OFF` against that installation. Check for
+`full-production-convergence` in `bat-config --features`. An older version
+has the same four-argument API but subsamples production. HEPfit rejects a
+positive `ConvergenceWindow` with that version.
+
+```text
+NChains 4
+PreRunPolicy staged
+PrerunMaxIter 100000
+SettlingSweeps 120000
+ConvergenceWindow 100000
+ConvergenceESSPerChain 100
+ConvergenceMaxDrawsPerChain 10000
+Iterations 100000
+MCMCLag 2
+WriteChain true
+```
+
+A positive `ConvergenceWindow` enables both checks. The window covers the
+last specified number of sweeps within `SettlingSweeps`, or within
+`ProposalWarmup` on a fixed reload. It adds no sweeps. `MCMCLag` defaults to
+1 and sets the spacing of samples used for both checks and for the production
+ROOT trees and histograms. It also works without the checks and with older
+bat_MPI versions.
+
+In this example the first 20,000 settling sweeps fall outside the window.
+The lag leaves 50,000 draws per cold chain in the window. BAT checks every
+fifth draw, including the last, then discards all settling draws. Production
+starts with fresh counters. BAT checks **all 50,000 retained production
+draws per cold chain**.
+
+`ConvergenceMaxDrawsPerChain` caps the settling sample per cold chain. Its
+default is 100 times `ConvergenceESSPerChain`. An explicit cap must be at
+least 16 and at least twice `ConvergenceESSPerChain`. The settling stride is
+`ceil(retained / cap)`, aligned to include the last retained draw. Subsampling
+can change estimated ESS in either direction and miss periodic structure.
+A settling pass applies only to the sampled window.
+
+The settling buffer requires up to `8 × free parameters × cold chains × cap`
+bytes plus workspace, about 240 MB for 150 parameters, 20 cold chains and
+the default cap of 10,000. Production needs workspace for the full retained
+sample of one parameter at a time. With `WriteChain true`, BAT reads it back
+from the ROOT tree. PT always saves the cold chains. With `WriteChain false`
+in an ordinary run, HEPfit still writes histograms. BAT keeps small samples
+in memory up to the cap and uses a temporary file for larger samples. Allow
+`8 × free parameters × cold chains × retained production draws per chain`
+bytes of scratch space in that case. BAT closes the temporary file automatically.
+
+Both checks require at least two cold chains and at least eight draws per
+chain. For each free parameter the larger of rank-normalized and folded split
+R-hat must be below 1.01. Bulk ESS and tail ESS must each reach the number of
+cold chains times `ConvergenceESSPerChain` (default 100). A stuck chain or
+undefined diagnostic fails. These thresholds are independent of
+`RValueForConvergence`, which controls legacy adaptation.
+
+Inspect `<prefix>_convergence.csv` for one row per free parameter and phase.
+The `draws_per_chain` column counts the diagnosed draws. The `stride` column
+gives the sampling interval after the lag and is always 1 for production.
+In `<prefix>_warmup_status.csv`, read `settling_check_assessed` and
+`settling_check_passed` separately from `posterior_convergence_assessed`
+and `posterior_convergence_passed`. Failed settling stops before production
+and preserves any requested proposal. Failed production skips the standard
+inference products and keeps the diagnostic summary, any PT diagnostics
+and the ROOT chain when stored. Both failures give a nonzero exit status.
+Use a fresh output directory for each attempt.
 
 PT streaming diagnostics distinguish `prerun` (adaptation), `warmup` (discarded
 fixed settling) and `production`. All use the existing prefix; the current BAT
