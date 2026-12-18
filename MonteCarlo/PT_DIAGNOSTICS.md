@@ -158,9 +158,49 @@ With the new BAT API, each fresh MCMC run writes `<prefix>_warmup_status.csv`,
 including any job tag. This file is updated during warmup and records the policy,
 completion and stop reason, adaptation/settling sweep counts, acceptance outliers,
 zero-acceptance kernels, scale method and its settings, and separate update counts.
-`posterior_convergence_assessed` remains false: use production R-hat, ESS, MCSE,
-and regional/transport diagnostics to assess the fit. Compare scientific precision
-per time or likelihood cost, rather than acceptance alone.
+The adaptive R statistic only describes the pre-run. Without a convergence
+window, the production verdict is `not assessed`. Use production MCSE and
+regional and transport diagnostics when assessing uncertainties or multiple modes.
+
+### Checking fixed-proposal settling and production
+
+Rebuild HEPfit with `BAT_INSTALL=OFF` against bat_MPI with rank diagnostics.
+For example, the following configuration checks 50,000 draws per cold chain
+in each phase.
+
+```text
+NChains 4
+PreRunPolicy staged
+PrerunMaxIter 100000
+SettlingSweeps 120000
+ConvergenceWindow 100000
+ConvergenceESSPerChain 100
+Iterations 100000
+MCMCLag 2
+```
+
+A positive `ConvergenceWindow` enables both checks and forces chain output.
+The window is the final number of sweeps within `SettlingSweeps`, or within
+`ProposalWarmup` on a fixed reload. It adds no sweeps. Production always
+starts with fresh counters and uses all retained draws. `MCMCLag` defaults
+to 1 and sets the spacing of samples used for both checks and for the
+production ROOT trees and histograms. Keep at least eight draws per chain in
+each phase. The memory for the larger buffer is approximately 8 bytes per
+retained value per free parameter per cold chain, plus single-parameter workspace.
+
+For each free parameter the larger of rank-normalized and folded split R-hat
+must be below 1.01. Bulk ESS and tail ESS must each reach the number of cold
+chains times `ConvergenceESSPerChain` (default 100). A stuck chain or undefined
+diagnostic fails. At least two cold chains are required. The threshold is
+independent of `RValueForConvergence`, which controls legacy adaptation.
+
+Inspect `<prefix>_convergence.csv` for one row per free parameter and phase.
+In `<prefix>_warmup_status.csv`, read `settling_check_assessed` and
+`settling_check_passed` separately from `posterior_convergence_assessed`
+and `posterior_convergence_passed`. Failed settling stops before production
+and preserves any requested proposal. Failed production keeps the ROOT chain
+for diagnosis and skips the standard inference products. Both failures give
+a nonzero exit status. Use a fresh output directory for each attempt.
 
 PT streaming diagnostics distinguish `prerun` (adaptation), `warmup` (discarded
 fixed settling) and `production`. All use the existing prefix; the current BAT

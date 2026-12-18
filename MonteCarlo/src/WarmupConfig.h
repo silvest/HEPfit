@@ -13,6 +13,8 @@ struct HEPfitWarmupConfig {
     bool smooth = false;
     unsigned settlingSweeps = 1000;
     bool hasSettlingSweeps = false;
+    unsigned convergenceWindow = 0, essPerChain = 100, lag = 1;
+    bool hasESS = false;
     // Prerun-only reseeding of whole chains (PT: cold slots) stuck far below the others.
     bool chainReseed = false, hasChainReseedOptions = false;
     double chainReseedThreshold = 2.;
@@ -26,7 +28,8 @@ struct HEPfitWarmupConfig {
         input >> key;
         if (key != "PreRunPolicy" && key != "SettlingSweeps" && key != "SmoothAdaptation" &&
             key != "ChainReseed" && key != "ChainReseedThreshold" && key != "ChainReseedPatience" &&
-            key != "ChainReseedMaxPerChain")
+            key != "ChainReseedMaxPerChain" && key != "ConvergenceWindow" &&
+            key != "ConvergenceESSPerChain" && key != "MCMCLag")
             return false;
         if (!(input >> value) || (input >> extra))
             throw std::runtime_error(key + " requires exactly one value.");
@@ -47,15 +50,23 @@ struct HEPfitWarmupConfig {
                 throw std::runtime_error("ChainReseedThreshold must be finite and positive.");
             chainReseedThreshold = threshold;
             hasChainReseedOptions = true;
-        } else if (key == "ChainReseedPatience" || key == "ChainReseedMaxPerChain") {
+        } else if (key == "ChainReseedPatience" || key == "ChainReseedMaxPerChain" ||
+                   key == "ConvergenceWindow" || key == "ConvergenceESSPerChain" || key == "MCMCLag") {
             unsigned long count = 0;
             if (value.find_first_not_of("0123456789") == std::string::npos) {
                 try { count = std::stoul(value); } catch (const std::exception&) { count = 0; }
             }
             if (!count || count > static_cast<unsigned long>(std::numeric_limits<int>::max()))
                 throw std::runtime_error("Invalid " + key + ": it must be a positive integer.");
-            (key == "ChainReseedPatience" ? chainReseedPatience : chainReseedMaxPerChain) = static_cast<unsigned>(count);
-            hasChainReseedOptions = true;
+            if (key == "ConvergenceWindow") convergenceWindow = static_cast<unsigned>(count);
+            else if (key == "MCMCLag") lag = static_cast<unsigned>(count);
+            else if (key == "ConvergenceESSPerChain") {
+                essPerChain = static_cast<unsigned>(count);
+                hasESS = true;
+            } else {
+                (key == "ChainReseedPatience" ? chainReseedPatience : chainReseedMaxPerChain) = static_cast<unsigned>(count);
+                hasChainReseedOptions = true;
+            }
         } else if (key == "SmoothAdaptation") {
             if (value != "true" && value != "false")
                 throw std::runtime_error("SmoothAdaptation must be true or false.");
@@ -78,6 +89,8 @@ struct HEPfitWarmupConfig {
 
     void Validate() const
     {
+        if (hasESS && !convergenceWindow)
+            throw std::runtime_error("ConvergenceESSPerChain requires a positive ConvergenceWindow.");
         if (hasSettlingSweeps && !staged)
             throw std::runtime_error("SettlingSweeps requires PreRunPolicy staged.");
         if (hasChainReseedOptions && !chainReseed)
@@ -87,6 +100,25 @@ struct HEPfitWarmupConfig {
             throw std::runtime_error("ChainReseed requires PreRunPolicy staged.");
         if (chainReseed && !settlingSweeps)
             throw std::runtime_error("ChainReseed requires positive SettlingSweeps, so that copied chains decorrelate before production.");
+    }
+
+    void ValidateConvergence(unsigned chains, unsigned iterations, bool fixedProposal,
+                             unsigned proposalWarmup, bool restoreOrOptimizer) const
+    {
+        if ((convergenceWindow || lag != 1) && restoreOrOptimizer)
+            throw std::runtime_error("ConvergenceWindow and MCMCLag require a fresh MCMC run.");
+        if (lag > 1 && lag > iterations)
+            throw std::runtime_error("MCMCLag exceeds Iterations.");
+        if (!convergenceWindow) return;
+        if (chains < 2)
+            throw std::runtime_error("ConvergenceWindow requires at least two cold chains.");
+        if (!fixedProposal && !staged)
+            throw std::runtime_error("ConvergenceWindow requires PreRunPolicy staged or a fixed LoadProposal.");
+        if (convergenceWindow > (fixedProposal ? proposalWarmup : settlingSweeps))
+            throw std::runtime_error("ConvergenceWindow must fit within SettlingSweeps or fixed ProposalWarmup.");
+        if (convergenceWindow / lag < 8 || iterations / lag < 8 ||
+            iterations > static_cast<unsigned>(std::numeric_limits<int>::max()))
+            throw std::runtime_error("ConvergenceWindow and Iterations each need at least eight draws per chain after MCMCLag and must fit in INT_MAX.");
     }
 
     /// Reseeding acts only in an adaptive prerun, which a fixed loaded proposal skips.
