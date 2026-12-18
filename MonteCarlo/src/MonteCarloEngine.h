@@ -406,11 +406,14 @@ public:
      * @param[in] target the change in the log posterior the calibrated steps aim
      * for: larger steps have less noise, but are more sensitive to a posterior that
      * is not quadratic, which the doubled-step check detects
+     * @param[in] checkExpansion for HessianPoints, validate the final stencil
+     * and converge the gradient separately. The extra axis evaluations also
+     * allow a checked extrapolation of adaptive diagonal entries.
      * @return the Hessian matrix, symmetric by construction
      */
     gslpp::matrix<double> computeHessian(const std::vector<double>& point,
             double relStep = HESSIAN_RELSTEP, bool adaptive = true,
-            double target = HESSIAN_TARGET);
+            double target = HESSIAN_TARGET, bool checkExpansion = false);
 
     /**
      * @brief A method to calibrate the finite-difference step of every parameter.
@@ -509,10 +512,48 @@ public:
     }
 
     /**
-     * @brief A get method for the outcome of the last step calibration.
-     * @return for each parameter: 1 if a step was accepted, 2 if the posterior does
-     * not change anywhere inside the range of the parameter, 3 if the model could
-     * not be evaluated at any step
+     * @brief The gradient of Function_h() at the point of the last call to
+     * computeHessian(). With checkExpansion, successive central differences
+     * are extrapolated at decreasing steps independently of the Hessian.
+     * @return the gradient. Entries with status 3 are unusable. With status 1 or 2,
+     * a component that does not settle above the model noise is NaN.
+     */
+    const std::vector<double>& getHessianGradient() const
+    {
+        return hessianGradient;
+    }
+
+    /**
+     * @brief Function_h() at the point of the last call to computeHessian().
+     */
+    double getHessianCentreValue() const
+    {
+        return hessianCentreValue;
+    }
+
+    /**
+     * @brief The input parameter behind BAT parameter @p i.
+     */
+    const ModelParameter& getVariedParameter(unsigned int i) const
+    {
+        return *variedParameters.at(i);
+    }
+
+    /**
+     * @brief The distance from @p x to the nearest end of the interval of the prior of
+     * parameter @p i that contains it (its range, or one of its flat intervals); 0 on a
+     * boundary, outside the range or inside a gap.
+     */
+    double getDistanceToPriorBoundary(unsigned int i, double x) const
+    {
+        return distanceToPriorBoundary(i, x);
+    }
+
+    /**
+     * @brief Outcome of the last step calibration and any final stencil checks.
+     * @return per parameter, 1 for a resolved curvature, 2 for no curvature that
+     * would change the log posterior by 0.01 across the prior range, 3 for failed
+     * evaluations or an unresolved curvature.
      */
     const std::vector<int>& getDerivativeStepStatus() const
     {
@@ -759,6 +800,9 @@ private:
     bool collectObservableWeight(const Observable& observable) const;
     void fillLogLikelihoodPlots(const std::map<std::string, double>& physicalParameters, double logLikelihood);
 
+    /// Validate the axial stencil and compute the local gradient for HessianPoints.
+    unsigned int checkHessianAxes(const std::vector<double>& point, bool adaptive,
+            std::vector<double>& step, std::vector<double>& values, std::vector<double>& extrapolated);
     double distanceToPriorBoundary(unsigned i, double x) const;
     std::vector<const ModelParameter*> variedParameters; ///< Parameters in BAT coordinate order.
     std::vector<std::vector<unsigned long> > flatIntervalVisits; ///< Main-run samples in each interval of a disjoint flat prior, per parameter.
@@ -793,6 +837,8 @@ private:
     int rank; ///< Rank of the process for a MPI run. Value is 0 for a serial run.
     std::vector<double> derivativeSteps; ///< The finite-difference step of each parameter in the last call to computeHessian().
     std::vector<int> derivativeStepStatus; ///< The outcome of the last step calibration, per parameter.
+    std::vector<double> hessianGradient; ///< The gradient of Function_h() at the point of the last call to computeHessian().
+    double hessianCentreValue = 0.; ///< Function_h() at the point of the last call to computeHessian().
     double hessianNoise; ///< The noise of Function_h() used by the last call to refineHessianSoftDirections().
     std::shared_ptr<TMinuitMinimizer> parallelMinimizer; ///< The minimizer of the last findModeParallel(), separate from that of BAT.
     std::shared_ptr<ROOT::Math::IMultiGradFunction> parallelFunction; ///< The function minimized by the last findModeParallel(), with its gradient.

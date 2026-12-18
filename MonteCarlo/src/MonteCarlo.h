@@ -179,6 +179,7 @@ private:
     double HessianSoftThreshold; ///< Normalised eigenvalue below which a direction of the Hessian is recomputed.
     double HessianSoftTarget; ///< Change of the log posterior the refinement steps aim for; 0 for the default (HESSIAN_TARGET).
     unsigned int HessianSoftPasses; ///< Number of passes of the refinement, each along the eigenvectors of the last.
+    std::string HessianPoints; ///< CSV file of points at which ComputeHessianOnly computes the Hessian, instead of the prior means.
     std::string CalculateNormalization; ///<< Method for calculating the evidence: "false", "LME" or "MC" ('true' in the configuration file is read as "LME").
     int NIterationNormalizationMC; ///<< Number of iterations for MC integral done to compute normalization of a model
     bool PrintAllMarginalized; ///< Flag for printing all Marginalized distributions to be passed on to the <a href="https://www.mppmu.mpg.de/bat/" target=blank>BAT</a> routines.
@@ -202,6 +203,32 @@ private:
      * as ComputeHessianOnly does, with its options, and write the results in Minuit_results.txt.
      */
     void RunParallelMinuit();
+
+    /// Compare the direct Hessian before any soft-direction refinement with the legacy stencil.
+    void CompareHessianWithLegacy(const std::vector<double>& point, const gslpp::matrix<double>& FirstPass);
+
+    /**
+     * @brief Compute the Hessian, with the options of ComputeHessianOnly, at every point of
+     * the CSV file HessianPoints, and write them all to HessianPointsResults<JobTag>.txt.
+     * @details The file has a header line "label,<parameter names>" naming every
+     * parameter once, in any order, and one line per point. Fields may be quoted with
+     * double quotes, with doubled quotes inside. Every value must lie strictly
+     * inside the range of its parameter and, for a disjoint flat prior, strictly inside
+     * one of its intervals. The output, rewritten after every point, is plain text:
+     *   HEPFIT_HESSIANS 1
+     *   PARAMETERS n        then n lines: "name" lower upper and the kind of prior,
+     *                       FLAT (constant over the range), INTERVALS k a1 b1 ... ak bk
+     *                       (disjoint flat prior) or OTHER (Gaussian, or flat and
+     *                       Gaussian combined: its curvature is part of the Hessian)
+     *   POINTS m            then m blocks:
+     *   POINT "label" logpost   (Function_h, log likelihood + log prior, at the point)
+     *   the n values of the point, the n elements of the gradient of Function_h, the n
+     *   finite-difference steps, the n step statuses (1 accepted, 2 negligible diagonal curvature,
+     *   3 unusable; a gradient element that did not settle is nan), and n lines with
+     *   the rows of minus the Hessian of Function_h
+     *   END
+     */
+    void RunHessianPoints();
 
 #ifdef _MPI
     /**
