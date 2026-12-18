@@ -551,8 +551,10 @@ void MonteCarlo::Run(const int rank) {
                 BCLog::OpenLog(("MonteCarlo_results" + JobTag + ".txt").c_str(), BCLog::summary, BCLog::nothing);
                 MCEngine.PrintSummary();
                 BCLog::CloseLog();
-                throw std::runtime_error("Production convergence checks failed. The saved chains are for diagnosis only. See " +
-                                         OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv");
+                throw std::runtime_error("Production convergence checks failed: do not use this fit for inference. See " +
+                                         OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv" +
+                                         (writechains ? ". The ROOT chain is kept for diagnosis only."
+                                                      : ". Set WriteChain true to keep the chain for diagnosis."));
             }
 #endif
 #ifdef HEPFIT_BAT_HAS_PT
@@ -1051,20 +1053,21 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
                        MCEngine.GetProposeMultivariate(), !FileIn.empty(), !preRunData.empty(),
                        RunMinuitOnly || ComputeHessianOnly);
     warmup.ValidateReseed(MCEngine.GetNChains(), !proposal.load.empty() && !proposal.resumeAdaptation);
-#ifdef HEPFIT_BAT_HAS_CONVERGENCE_CHECKS
     warmup.ValidateConvergence(MCEngine.GetNChains(), MCEngine.GetNIterationsRun(),
                                !proposal.load.empty() && !proposal.resumeAdaptation, proposal.warmup,
                                !FileIn.empty() || !preRunData.empty() || RunMinuitOnly || ComputeHessianOnly);
+    // Every BAT version thins the production chain with SetNLag.
     if (warmup.lag != 1) MCEngine.SetNLag(warmup.lag);
-    if (warmup.convergenceWindow) {
+#ifdef HEPFIT_BAT_HAS_CONVERGENCE_CHECKS
+    // The checks keep their own buffer: WriteChain alone decides whether
+    // the production chain is stored (PT stores the cold chains anyway).
+    if (warmup.convergenceWindow)
         MCEngine.SetConvergenceChecks(warmup.convergenceWindow, warmup.essPerChain,
                                      OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv",
                                      warmup.maxDrawsPerChain);
-        writechains = true;
-    }
 #else
-    if (warmup.convergenceWindow || warmup.lag != 1)
-        throw std::runtime_error("ConvergenceWindow, ConvergenceMaxDrawsPerChain and MCMCLag require an updated bat_MPI. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+    if (warmup.convergenceWindow)
+        throw std::runtime_error("ConvergenceWindow and ConvergenceMaxDrawsPerChain require an updated bat_MPI. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
 #ifndef HEPFIT_BAT_HAS_CHAIN_RESEEDING
     if (warmup.chainReseed)

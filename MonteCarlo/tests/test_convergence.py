@@ -52,7 +52,9 @@ HistogramBufferSize 0
 '''
     with tempfile.TemporaryDirectory(prefix='hepfit-rank-') as tmp:
         # A cap of 1000 thins both phases (stride 6), with 3 leading production draws skipped.
+        # no_chain keeps WriteChain false: the checks run from their own buffer.
         for case, window, production, cap in [('pass', 12000, 10003, None), ('capped', 12000, 10003, 1000),
+                                               ('no_chain', 12000, 10003, None),
                                                ('short_prod', 12000, 16, None), ('short_settling', 16, 10003, None)]:
             work = Path(tmp)/case
             work.mkdir()
@@ -62,8 +64,10 @@ HistogramBufferSize 0
                 # BAT writes PT and transport diagnostics when production ends, before
                 # HEPfit rejects the fit: a failed run must keep them for diagnosis.
                 extra += 'ParallelTempering true\nPTTemperatures 1:2\nPTSwapInterval 5\n'
-            (work/'mc.conf').write_text(common + extra + f'ConvergenceWindow {window}\nIterations {production}\n')
-            run(command, work, case in ('pass', 'capped'))
+            conf = common if case == 'no_chain' else common.replace('WriteChain false', 'WriteChain true')
+            (work/'mc.conf').write_text(conf + extra + f'ConvergenceWindow {window}\nIterations {production}\n')
+            passed = case in ('pass', 'capped', 'no_chain')
+            job = run(command, work, passed)
             status = rows(work/'check_warmup_status.csv')[0]
             tests = rows(work/'check_convergence.csv')
             stride, kept, _ = layout(window//2, cap or 10000)
@@ -80,10 +84,13 @@ HistogramBufferSize 0
             assert len(tests) == 2 and tests[1]['phase'] == 'production'
             stride, kept, offset = layout(production//2, cap or 10000)
             assert int(tests[1]['draws_per_chain']) == kept and int(tests[1]['stride']) == stride
-            passed = case in ('pass', 'capped')
             assert tests[1]['passed'] == status['posterior_convergence_passed'] == str(int(passed))
             result = (work/'MonteCarlo_results.txt').read_text()
             assert 'Posterior convergence (production): ' + ('passed' if passed else 'FAILED') in result
+            if case == 'no_chain':
+                with uproot.open(work/'check.root') as root:
+                    assert 'StandardModel_mcmc' not in root or root['StandardModel_mcmc'].num_entries == 0
+                continue
             with uproot.open(work/'check.root') as root:
                 arr = root['StandardModel_mcmc'].arrays(['mtop', 'Chain', 'Phase'], library='np')
                 assert np.all(arr['Phase'] == 1)
@@ -119,6 +126,9 @@ HistogramBufferSize 0
                 assert 'Convergence reached:' not in summary
             elif not passed:
                 assert not (work/'Observables/Statistics.txt').exists()
+                # A failed fit is not a command-line mistake: no usage text.
+                assert 'do not use this fit for inference' in job.stdout
+                assert 'Allowed (positional) options' not in job.stdout
                 assert all((work/f'check_{name}.csv').is_file()
                            for name in ('pt_swaps', 'pt_swaps_by_ladder', 'pt_roundtrips'))
 

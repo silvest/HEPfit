@@ -158,6 +158,9 @@ int main(int argc, char** argv)
 #endif
                          "\nGenerate Event mode: analysis Model.conf --noMC [--it #] [--weight] [--output_folder <name> [--job_tag <tag>]]\n";
         ParsedOptions opts;
+        // Print the usage only for command-line mistakes, not for errors in a
+        // configuration file or a run (e.g. a failed convergence check).
+        bool commandLineError = true;
 
         
         try {
@@ -174,11 +177,8 @@ int main(int argc, char** argv)
             if (opts.hasModconf)
                 ModelConf = opts.modconf;
             else
-                if (rank == 0){
-                    cout << coderun << endl;
-                    cout << desc << endl;
-                    throw runtime_error("\nERROR: Please specify mandatory model config filename.\n");
-                }
+                if (rank == 0)
+                    throw runtime_error("Please specify mandatory model config filename.");
 
             if (opts.noMC && opts.output_folder == "" && !(opts.job_tag == "")){
                 if (rank == 0) cout << "\nWARNING: --job_tag not being used as --output_folder is not specified.\nOutput being sent to terminal only.\n";
@@ -188,11 +188,8 @@ int main(int argc, char** argv)
             
             if (opts.noMC && opts.hasMcconf)
             {
-                if (rank == 0){
-                    cout << coderun << endl;
-                    cout << desc << endl;
-                    throw std::runtime_error("\nERROR: Please specify EITHER --noMC OR Monte Carlo configuration file as the second free argument.\nAll other arguments must be specified with option specifiers (--nI=#, --job_tag <tag>, etc.)\n");
-                }
+                if (rank == 0)
+                    throw std::runtime_error("Please specify EITHER --noMC OR Monte Carlo configuration file as the second free argument.\nAll other arguments must be specified with option specifiers (--nI=#, --job_tag <tag>, etc.)");
             }
             else if (opts.noMC && !opts.hasMcconf)
             {
@@ -203,6 +200,7 @@ int main(int argc, char** argv)
                 bool weight = false;
                 nIterations = opts.it;
                 if (opts.weight) weight = true;
+                commandLineError = false;
                 ThObsFactory ThObsF;
                 ModelFactory ModelF;
                 GenerateEvent GE(ModelF, ThObsF, ModelConf, FolderOut, JobTag);
@@ -223,8 +221,8 @@ int main(int argc, char** argv)
                 string FileOut = opts.rootfile;
                 if (opts.loadRun) cout << "\nLoading previous run data from file " << opts.inFile << ".root\n" << endl;
                 if (opts.loadRun && opts.inFile == FileOut)
-                    if (rank == 0) throw runtime_error("\nERROR:  Input and output root filenames cannot be the same when loading previous run data from file.\n");
-                
+                    if (rank == 0) throw runtime_error("Input and output root filenames cannot be the same when loading previous run data from file.");
+                commandLineError = false;
                 
                 ThObsFactory ThObsF;
                 ModelFactory ModelF;
@@ -241,23 +239,22 @@ int main(int argc, char** argv)
                 }
 #endif
             } else {
-                if (rank == 0){
-                    cout << coderun << endl;
-                    cout << desc << endl;
+                if (rank == 0) {
 #ifdef HEPFIT_NOMCMC
                     throw runtime_error("Specify --noMC for event generation.");
 #else
-                throw runtime_error("\nERROR:  Please specify mandatory Monte Carlo config filename (required even with --test)\n\tOR specify --noMC for Generate Event Mode (no Monte Carlo run)\n");
+                    throw runtime_error("Please specify mandatory Monte Carlo config filename (required even with --test)\n\tOR specify --noMC for Generate Event Mode (no Monte Carlo run)");
 #endif
                 }
             }
             
 
         } catch(const exception& e) {
-            if (rank == 0)
+            if (commandLineError && rank == 0)
                 cout << coderun << endl;
-            cerr << "\nERROR: " << e.what() << std::endl << std::endl
-                 << desc << std::endl;
+            cerr << "\nERROR: " << e.what() << std::endl << std::endl;
+            if (commandLineError)
+                cerr << desc << std::endl;
 #ifdef _MPI
             // Workers may be waiting in the sampler when rank zero rejects a config.
             MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);

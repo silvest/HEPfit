@@ -180,11 +180,13 @@ Iterations 100000
 MCMCLag 2
 ```
 
-A positive `ConvergenceWindow` enables both checks and forces chain output.
-The window is the final number of sweeps within `SettlingSweeps`, or within
+A positive `ConvergenceWindow` enables both checks. They keep their own
+buffer, so `WriteChain` still decides whether the production chain is stored
+(PT always stores the cold chains). The window is the final number of sweeps within `SettlingSweeps`, or within
 `ProposalWarmup` on a fixed reload. It adds no sweeps. Production always
 starts with fresh counters. `MCMCLag` defaults to 1 and sets the spacing of
-samples used for both checks and for the production ROOT trees and histograms.
+samples used for both checks and for the production ROOT trees and histograms;
+it also works without the checks and with older bat_MPI versions.
 Keep at least eight draws per chain in each phase.
 
 `ConvergenceMaxDrawsPerChain` caps the draws diagnosed per cold chain in each
@@ -211,8 +213,9 @@ thinning; the ESS values refer to the diagnosed draws.
 In `<prefix>_warmup_status.csv`, read `settling_check_assessed` and
 `settling_check_passed` separately from `posterior_convergence_assessed`
 and `posterior_convergence_passed`. Failed settling stops before production
-and preserves any requested proposal. Failed production keeps the ROOT chain
-for diagnosis and skips the standard inference products. Both failures give
+and preserves any requested proposal. Failed production skips the standard
+inference products; it keeps the ROOT chain for diagnosis when the chain is
+stored (`WriteChain true` or PT). Both failures give
 a nonzero exit status. Use a fresh output directory for each attempt.
 
 PT streaming diagnostics distinguish `prerun` (adaptation), `warmup` (discarded
