@@ -58,6 +58,10 @@ HistogramBufferSize 0
             work.mkdir()
             (work/'model.conf').write_text(model_config())
             extra = f'ConvergenceMaxDrawsPerChain {cap}\n' if cap else ''
+            if case == 'short_prod':
+                # BAT writes PT and transport diagnostics when production ends, before
+                # HEPfit rejects the fit: a failed run must keep them for diagnosis.
+                extra += 'ParallelTempering true\nPTTemperatures 1:2\nPTSwapInterval 5\n'
             (work/'mc.conf').write_text(common + extra + f'ConvergenceWindow {window}\nIterations {production}\n')
             run(command, work, case in ('pass', 'capped'))
             status = rows(work/'check_warmup_status.csv')[0]
@@ -89,8 +93,10 @@ HistogramBufferSize 0
             if passed:
                 diagnosed = x[:, offset + stride - 1::stride]
                 assert diagnosed.shape == (4, kept)
+                # BAT's tail ESS uses the 5% and 95% quantiles. Pass them explicitly:
+                # ArviZ 1.x has no default.
                 expected = [az.rhat(diagnosed), az.ess(diagnosed, method='bulk'),
-                            az.ess(diagnosed, method='tail')]
+                            az.ess(diagnosed, method='tail', prob=(0.05, 0.95))]
                 actual = [float(tests[1][k]) for k in ('rhat', 'ess_bulk', 'ess_tail')]
                 np.testing.assert_allclose(actual, expected, rtol=1e-8)
             if case == 'pass':
@@ -113,6 +119,8 @@ HistogramBufferSize 0
                 assert 'Convergence reached:' not in summary
             elif not passed:
                 assert not (work/'Observables/Statistics.txt').exists()
+                assert all((work/f'check_{name}.csv').is_file()
+                           for name in ('pt_swaps', 'pt_swaps_by_ladder', 'pt_roundtrips'))
 
 
 if __name__ == '__main__':
