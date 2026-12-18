@@ -396,6 +396,7 @@ unset(HEPFIT_BAT_HAS_PT CACHE)
 unset(HEPFIT_BAT_HAS_PT_STREAMING CACHE)
 unset(HEPFIT_BAT_HAS_STAGED_WARMUP CACHE)
 unset(HEPFIT_BAT_HAS_CONVERGENCE_CHECKS CACHE)
+unset(HEPFIT_BAT_HAS_TARGET_CONVERGENCE CACHE)
 unset(HEPFIT_BAT_HAS_SMOOTH_ADAPTATION CACHE)
 unset(HEPFIT_BAT_HAS_PROPOSAL_CACHE CACHE)
 unset(HEPFIT_BAT_HAS_PROPOSAL_RESUME CACHE)
@@ -413,6 +414,7 @@ if(BAT_INSTALL)
   set(HEPFIT_BAT_HAS_PT_STREAMING FALSE)
   set(HEPFIT_BAT_HAS_STAGED_WARMUP FALSE)
   set(HEPFIT_BAT_HAS_CONVERGENCE_CHECKS FALSE)
+  set(HEPFIT_BAT_HAS_TARGET_CONVERGENCE FALSE)
   set(HEPFIT_BAT_HAS_SMOOTH_ADAPTATION FALSE)
   set(HEPFIT_BAT_HAS_PROPOSAL_CACHE FALSE)
   set(HEPFIT_BAT_HAS_PROPOSAL_RESUME FALSE)
@@ -456,6 +458,15 @@ int main() {
         &BCEngineMCMC::SetConvergenceChecks;
     (void)check;
 }" HEPFIT_BAT_HAS_CONVERGENCE_CHECKS)
+check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+#if !defined(BAT_HAS_TARGET_CONVERGENCE) || !BAT_HAS_TARGET_CONVERGENCE
+#error No target convergence API
+#endif
+int main() {
+    BCEngineMCMC::ProductionPolicy policy;
+    auto configure = &BCEngineMCMC::SetProductionPolicy;
+    (void) configure;
+}" HEPFIT_BAT_HAS_TARGET_CONVERGENCE)
 check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
 int main() {
     auto method = &BCEngineMCMC::SetScaleAdaptation;
@@ -977,6 +988,13 @@ if(HEPFIT_BUILD_PT_TESTS)
     set_tests_properties(HEPfit_PT_integration PROPERTIES TIMEOUT 180 RUN_SERIAL TRUE
       ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
     if(HEPFIT_BAT_HAS_CONVERGENCE_CHECKS)
+      if(HEPFIT_BAT_HAS_TARGET_CONVERGENCE)
+        add_test(NAME HEPfit_target_convergence COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
+          ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_target_convergence.py
+          --analysis $<TARGET_FILE:analysis> --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}")
+        set_tests_properties(HEPfit_target_convergence PROPERTIES TIMEOUT 240 RUN_SERIAL TRUE
+          ENVIRONMENT "MPLCONFIGDIR=${CMAKE_BINARY_DIR}/diagnostics-mpl;XDG_CACHE_HOME=${CMAKE_BINARY_DIR}/diagnostics-cache;PYTHONDONTWRITEBYTECODE=1")
+      endif()
       add_test(NAME HEPfit_rank_convergence COMMAND ${HEPFIT_DIAGNOSTICS_PYTHON}
         ${CMAKE_SOURCE_DIR}/MonteCarlo/tests/test_convergence.py
         --analysis $<TARGET_FILE:analysis> --mpiexec ${MPIEXEC_EXECUTABLE} "--mpi-flags=${MPIEXEC_PREFLAGS}")

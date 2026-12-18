@@ -178,7 +178,7 @@ public:
      * @param[in] parameters the vector of the parameters that are being varied in the Monte Carlo
      * @return the loglikelihood
      */
-    double LogLikelihood(const std::vector <double>& parameters);
+    double LogLikelihood(const std::vector <double>& parameters) override;
 
     /**
      * @brief This member checks if there is overflow of the 1D histogram.
@@ -226,7 +226,7 @@ public:
      * flag is true then the minimum and maximum of the theory value is checked and reset to include the current
      * theory values.
      */
-    void MCMCUserIterationInterface();
+    void MCMCUserIterationInterface() override;
 
     /**
      * @brief A set method to fix the number of chains.
@@ -708,7 +708,7 @@ public:
     {
         nBins1D = nbins;
     };
-    
+
     /**
      * @brief A set method to set the number of bins for a 2D histograms
      * @param[in] nbins the number of bins in the 2D histogram
@@ -750,6 +750,9 @@ public:
     }
     
 private:
+#if defined(BAT_HAS_TARGET_CONVERGENCE) && BAT_HAS_TARGET_CONVERGENCE
+    void ResolveConvergenceAxis(ConvergenceTarget& target) override;
+#endif
     bool outputPending = false;
     bool writeProductionChains = false;
     std::vector<std::string> staleOutputDiagnostics;

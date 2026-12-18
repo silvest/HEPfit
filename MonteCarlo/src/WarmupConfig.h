@@ -7,6 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 /// Order-independent warmup options, independent of the installed BAT API.
 struct HEPfitWarmupConfig {
@@ -19,6 +20,11 @@ struct HEPfitWarmupConfig {
     // Production always uses all draws retained at the configured lag.
     unsigned maxDrawsPerChain = 0;
     bool hasESS = false;
+    std::vector<std::string> targets;
+    unsigned checkInterval = 0, maxIterations = 0;
+    bool advisoryESS = false, hasTargetOption = false;
+    double intervalTolerance = 0.10, scaleTolerance = 0.;
+    bool hasScaleTolerance = false;
     // Prerun-only reseeding of whole chains (PT: cold slots) stuck far below the others.
     bool chainReseed = false, hasChainReseedOptions = false;
     double chainReseedThreshold = 2.;
@@ -33,11 +39,35 @@ struct HEPfitWarmupConfig {
         if (key != "PreRunPolicy" && key != "SettlingSweeps" && key != "SmoothAdaptation" &&
             key != "ChainReseed" && key != "ChainReseedThreshold" && key != "ChainReseedPatience" &&
             key != "ChainReseedMaxPerChain" && key != "ConvergenceWindow" &&
-            key != "ConvergenceESSPerChain" && key != "ConvergenceMaxDrawsPerChain" && key != "MCMCLag")
+            key != "ConvergenceESSPerChain" && key != "ConvergenceMaxDrawsPerChain" && key != "MCMCLag" &&
+            key != "ConvergenceTarget" && key != "ConvergenceCheckInterval" && key != "ConvergenceMaxIterations" &&
+            key != "ConvergenceIntervalTolerance" && key != "ConvergenceScaleTolerance" && key != "ConvergenceESSPolicy")
             return false;
         if (!(input >> value) || (input >> extra))
             throw std::runtime_error(key + " requires exactly one value.");
-        if (key == "PreRunPolicy") {
+        if (key == "ConvergenceTarget") {
+            if (std::find(targets.begin(), targets.end(), value) != targets.end())
+                throw std::runtime_error("Duplicate ConvergenceTarget " + value);
+            targets.push_back(value);
+        } else if (key == "ConvergenceESSPolicy") {
+            hasTargetOption = true;
+            if (value != "required" && value != "advisory")
+                throw std::runtime_error("ConvergenceESSPolicy must be required or advisory.");
+            advisoryESS = value == "advisory";
+        } else if (key == "ConvergenceIntervalTolerance" || key == "ConvergenceScaleTolerance") {
+            hasTargetOption = true;
+            std::size_t used = 0;
+            double x;
+            try { x = std::stod(value, &used); }
+            catch (const std::exception&) { throw std::runtime_error("Invalid " + key); }
+            if (used != value.size() || !(x >= 0. && x <= 1.) || (!x && key == "ConvergenceIntervalTolerance"))
+                throw std::runtime_error("Invalid " + key + " fraction.");
+            if (key == "ConvergenceIntervalTolerance") intervalTolerance = x;
+            else {
+                scaleTolerance = x;
+                hasScaleTolerance = true;
+            }
+        } else if (key == "PreRunPolicy") {
             if (value != "legacy" && value != "staged")
                 throw std::runtime_error("PreRunPolicy must be legacy or staged.");
             staged = value == "staged";
@@ -56,7 +86,8 @@ struct HEPfitWarmupConfig {
             hasChainReseedOptions = true;
         } else if (key == "ChainReseedPatience" || key == "ChainReseedMaxPerChain" ||
                    key == "ConvergenceWindow" || key == "ConvergenceESSPerChain" ||
-                   key == "ConvergenceMaxDrawsPerChain" || key == "MCMCLag") {
+                   key == "ConvergenceMaxDrawsPerChain" || key == "MCMCLag" ||
+                   key == "ConvergenceCheckInterval" || key == "ConvergenceMaxIterations") {
             unsigned long count = 0;
             if (value.find_first_not_of("0123456789") == std::string::npos) {
                 try { count = std::stoul(value); } catch (const std::exception&) { count = 0; }
@@ -64,6 +95,8 @@ struct HEPfitWarmupConfig {
             if (!count || count > static_cast<unsigned long>(std::numeric_limits<int>::max()))
                 throw std::runtime_error("Invalid " + key + ": it must be a positive integer.");
             if (key == "ConvergenceWindow") convergenceWindow = static_cast<unsigned>(count);
+            else if (key == "ConvergenceCheckInterval") checkInterval = static_cast<unsigned>(count);
+            else if (key == "ConvergenceMaxIterations") maxIterations = static_cast<unsigned>(count);
             else if (key == "MCMCLag") lag = static_cast<unsigned>(count);
             else if (key == "ConvergenceMaxDrawsPerChain") maxDrawsPerChain = static_cast<unsigned>(count);
             else if (key == "ConvergenceESSPerChain") {
@@ -93,8 +126,41 @@ struct HEPfitWarmupConfig {
 
     bool Enabled() const { return staged || smooth; }
 
+    // Only the SMEFT selector implies a scale bound. Resolve after parsing
+    // so an explicit tolerance (including zero) wins in either order.
+    double ScaleTolerance() const
+    {
+        if (hasScaleTolerance) return scaleTolerance;
+        return targets.size() == 1 && targets.front() == "SMEFT" ? 0.05 : 0.;
+    }
+
+    std::vector<std::string> ResolveTargets(const std::vector<std::string>& free) const
+    {
+        if (targets.empty()) return {};
+        if (std::find(targets.begin(), targets.end(), "SMEFT") != targets.end()) {
+            if (targets.size() != 1)
+                throw std::runtime_error("Use ConvergenceTarget SMEFT alone or list exact parameter names.");
+            std::vector<std::string> names;
+            for (const auto& name : free)
+                if (name.size() > 5 && name.front() == 'C' && name.compare(name.size()-4, 4, "_LNP") == 0)
+                    names.push_back(name);
+            if (names.empty()) throw std::runtime_error("ConvergenceTarget SMEFT matched no free C*_LNP parameters.");
+            return names;
+        }
+        for (const auto& name : targets)
+            if (std::count(free.begin(), free.end(), name) != 1)
+                throw std::runtime_error("ConvergenceTarget must name one free sampling parameter: " + name);
+        return targets;
+    }
+
     void Validate() const
     {
+        if ((hasTargetOption || checkInterval || maxIterations) && targets.empty())
+            throw std::runtime_error("Targeted production options require ConvergenceTarget.");
+        if (!targets.empty() && !convergenceWindow)
+            throw std::runtime_error("ConvergenceTarget requires a positive ConvergenceWindow.");
+        if (bool(checkInterval) != bool(maxIterations))
+            throw std::runtime_error("Set ConvergenceCheckInterval and ConvergenceMaxIterations together.");
         if (hasESS && !convergenceWindow)
             throw std::runtime_error("ConvergenceESSPerChain requires a positive ConvergenceWindow.");
         if (maxDrawsPerChain && !convergenceWindow)
@@ -121,6 +187,8 @@ struct HEPfitWarmupConfig {
         if (lag > 1 && lag > iterations)
             throw std::runtime_error("MCMCLag exceeds Iterations.");
         if (!convergenceWindow) return;
+        if (checkInterval && (checkInterval < lag || maxIterations/lag <= iterations/lag))
+            throw std::runtime_error("ConvergenceCheckInterval and ConvergenceMaxIterations must allow additional retained draws.");
         if (chains < 2)
             throw std::runtime_error("ConvergenceWindow requires at least two cold chains.");
         if (!fixedProposal && !staged)
