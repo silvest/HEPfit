@@ -546,7 +546,7 @@ void MonteCarlo::Run(const int rank) {
             // fit products or return a successful job on a failed posterior check.
             const auto& status = MCEngine.GetPreRunStatus();
             bool reject = status.posterior_convergence_assessed && !status.posterior_convergence_passed;
-#ifdef HEPFIT_BAT_HAS_TARGET_CONVERGENCE
+#if defined(BAT_HAS_TARGET_CONVERGENCE) && BAT_HAS_TARGET_CONVERGENCE
             if (status.targeted) {
                 reject = !status.posterior_convergence_assessed || !status.production_accepted;
                 BCLog::OutSummary("Selected marginals: " + status.production_decision);
@@ -1075,7 +1075,7 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
                                      OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv",
                                      warmup.maxDrawsPerChain);
     if (!warmup.targets.empty()) {
-#ifdef HEPFIT_BAT_HAS_TARGET_CONVERGENCE
+#if defined(BAT_HAS_TARGET_CONVERGENCE) && BAT_HAS_TARGET_CONVERGENCE
         std::vector<std::string> freeNames;
         for (unsigned p = 0; p < MCEngine.GetNParameters(); ++p)
             if (!MCEngine.GetParameter(p).Fixed()) freeNames.push_back(MCEngine.GetParameter(p).GetName());
@@ -1084,7 +1084,7 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         policy.max_iterations = warmup.maxIterations;
         policy.ess_advisory = warmup.advisoryESS;
         policy.interval_tolerance = warmup.intervalTolerance;
-        policy.scale_tolerance = warmup.scaleTolerance;
+        policy.scale_tolerance = warmup.ScaleTolerance();
         for (const auto& name : warmup.ResolveTargets(freeNames)) {
             policy.targets.emplace_back(name);
             std::cout << "Convergence target: " << name << std::endl;

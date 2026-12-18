@@ -280,36 +280,57 @@ ConvergenceMaxIterations 500000
   veto acceptance. In this mode settling ESS is informational. Production
   ESS for selected parameters defaults to `required`. With `advisory`, a
   low bulk or tail ESS alone raises a warning. In both cases each nuisance
-  failing R-hat or ESS gets a separate check for its effect on the targets.
+  failing R-hat or ESS contributes a grouping for the effect on the targets.
 * The engine compares the pooled 68.27% and 95.45% highest-density regions
   with each time half and compares the halves to one another. It repeats
   this comparison for the low and high halves of whole chains sorted by
   each flagged nuisance's chain mean. Odd splits omit the middle draw or
-  chain. Each target uses the axis of its same-name observable, including
+  chain. Repeated or reversed groupings count once. If only one grouping
+  fails while the time and range checks pass, BAT checks those exact
+  chain IDs again at the next checkpoint, even if the nuisance recovers
+  or changes rank. Each target uses the axis of its same-name observable, including
   ROOT's automatic range. Without one it uses the observed range and
-  `NBinsHistogram1D`. The CSV records the axis used.
+  `NBinsHistogram1D`. The observable should report the original parameter
+  in the same units. The CSV records the axis used.
 * The interval tolerance is the maximum difference between corresponding
   endpoints divided by the pooled outer span at that probability. Every
   component of a disconnected pooled region is checked. For a connected
   pooled region only, one missing bin in a split sample within the tolerance
   gives a warning and the outer endpoints are compared. The reported regions
-  stay intact. A change in whether the 95.45% region contains zero always
-  blocks acceptance. The scale tolerance limits the largest relative change
-  in `Lambda / sqrt(max |95% endpoint|)`, measured against the pooled bound.
-  Set it to zero to disable this check for other quantities.
+  stay intact. A change in whether the 95.45% region contains zero blocks
+  acceptance unless a pooled 95.45% endpoint lies within one bin of zero
+  and every other region check passes. In that case the interval is usable
+  but **exclusion of zero is unresolved** at the histogram resolution.
+* `ConvergenceScaleTolerance` limits the largest relative change in
+  `Lambda / sqrt(max |95% endpoint|)`, measured against the pooled bound.
+  It defaults to 0.05 for `ConvergenceTarget SMEFT` and zero for exact
+  parameter names. An explicit setting always wins. Zero disables the check.
 
 Read `<prefix>_warmup_status.csv` for the latest decision, sweep and check
 counts. `<prefix>_convergence.csv` contains settling and the latest complete
 production snapshot. Intermediate rows have phase `checkpoint`. The log
 records the checks in order. The per-parameter `passed` column always means
 the strict R-hat and ESS tests. `stable` refers to the region checks.
+The log gives elapsed seconds for each cumulative check, including the
+time to read retained draws. Five equally spaced checks process three
+times as many draws in total as a single check at the final cap.
+
+* `zero95_changed` records any disagreement on inclusion of zero.
+  `zero95_warning` marks the one-bin exception and `zero95_split` gives
+  the first comparison with a disagreement.
+* `partitions` and `failed_partitions` count distinct whole-chain comparisons
+  for each target, including any recheck. `isolated_chains` gives the two
+  groups of zero-based chain IDs separated by a slash.
+  `nuisance_confirmation` records `pending`, `confirmed`, `cleared` or
+  `unconfirmed` at the cap when no follow-up is possible. It is `none`
+  when no isolated comparison needs attention.
 
 | Decision | Action |
 | --- | --- |
 | `accepted` or `accepted_with_warnings` | HEPfit writes the usual products. Use `production_accepted` for the selected marginals only. Check `posterior_convergence_passed` before using other results. |
-| `continue` | BAT extends fixed-proposal production within budget. The decision is provisional. |
-| `retune` | Settling failed, a chain froze, or the same target failed R-hat twice consecutively or at the cap. A new attempt can reuse the proposal. |
-| `limit_reached` | Precision or region checks still failed at the cap. Review the endpoint shifts and ESS. |
+| `continue` | BAT extends fixed-proposal production within budget, including after repeated high target R-hat while the chains are moving. |
+| `retune` | Settling failed, a chain froze, or a target still failed R-hat at the production cap. A new attempt can reuse the proposal. |
+| `limit_reached` | Precision or region checks failed at the cap. An isolated failure first seen here remains unconfirmed and blocks acceptance. |
 | `review_range` | An out-of-range bin belongs to the pooled 95.45% region. Widen the histogram range and review the chains. |
 | `invalid` | Investigate undefined diagnostics or invalid samples. |
 

@@ -23,7 +23,8 @@ struct HEPfitWarmupConfig {
     std::vector<std::string> targets;
     unsigned checkInterval = 0, maxIterations = 0;
     bool advisoryESS = false, hasTargetOption = false;
-    double intervalTolerance = 0.10, scaleTolerance = 0.05;
+    double intervalTolerance = 0.10, scaleTolerance = 0.;
+    bool hasScaleTolerance = false;
     // Prerun-only reseeding of whole chains (PT: cold slots) stuck far below the others.
     bool chainReseed = false, hasChainReseedOptions = false;
     double chainReseedThreshold = 2.;
@@ -62,7 +63,10 @@ struct HEPfitWarmupConfig {
             if (used != value.size() || !(x >= 0. && x <= 1.) || (!x && key == "ConvergenceIntervalTolerance"))
                 throw std::runtime_error("Invalid " + key + " fraction.");
             if (key == "ConvergenceIntervalTolerance") intervalTolerance = x;
-            else scaleTolerance = x;
+            else {
+                scaleTolerance = x;
+                hasScaleTolerance = true;
+            }
         } else if (key == "PreRunPolicy") {
             if (value != "legacy" && value != "staged")
                 throw std::runtime_error("PreRunPolicy must be legacy or staged.");
@@ -121,6 +125,14 @@ struct HEPfitWarmupConfig {
     }
 
     bool Enabled() const { return staged || smooth; }
+
+    // Only the SMEFT selector implies a scale bound. Resolve after parsing
+    // so an explicit tolerance (including zero) wins in either order.
+    double ScaleTolerance() const
+    {
+        if (hasScaleTolerance) return scaleTolerance;
+        return targets.size() == 1 && targets.front() == "SMEFT" ? 0.05 : 0.;
+    }
 
     std::vector<std::string> ResolveTargets(const std::vector<std::string>& free) const
     {

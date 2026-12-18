@@ -64,6 +64,7 @@ HistogramBufferSize 4096
             else:
                 config += 'ConvergenceESSPerChain 500\n'
             if case == 'advisory':
+                config = config.replace('ConvergenceScaleTolerance 0.05\n', '')
                 config += 'ConvergenceESSPolicy advisory\n'
             if case == 'no_chain':
                 config = config.replace('WriteChain true', 'WriteChain false')
@@ -80,6 +81,14 @@ HistogramBufferSize 4096
             settling, production = rows(work/'check_convergence.csv')
             assert settling['phase'] == 'settling' and settling['target'] == '1'
             assert None not in settling and None not in production
+            assert None not in settling.values() and None not in production.values()
+            assert production['partitions'] == production['failed_partitions'] == '0'
+            assert production['nuisance_confirmation'] == 'none'
+            if case == 'advisory':
+                assert float(production['scale_gap']) == 0.
+            if case == 'extension':
+                log = (work/'log.txt').read_text()
+                assert 'Check 1 took' in log and 'Check 2 took' in log
             if case in ('clip', 'empty_axis'):
                 assert production['clipped'] == '1' and status['production_decision'] == 'review_range'
                 assert not (work/'Observables/Statistics.txt').exists()

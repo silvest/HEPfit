@@ -53,7 +53,21 @@ int main()
     production.Validate();
     production.ValidateConvergence(10, 200, false, 0, false);
     check(production.advisoryESS && production.checkInterval == 100 && production.maxIterations == 500 &&
-          production.scaleTolerance == 0.02 && production.intervalTolerance == 0.15);
+          production.ScaleTolerance() == 0.02 && production.intervalTolerance == 0.15);
+    auto generic = rank;
+    generic.ParseLine("ConvergenceTarget mtop");
+    check(generic.ScaleTolerance() == 0.);
+    generic.ParseLine("ConvergenceScaleTolerance 0.04");
+    check(generic.ScaleTolerance() == 0.04);
+    auto smeft = rank;
+    smeft.ParseLine("ConvergenceTarget SMEFT");
+    check(smeft.ScaleTolerance() == 0.05);
+    smeft.ParseLine("ConvergenceScaleTolerance 0");
+    check(smeft.ScaleTolerance() == 0.);
+    auto disabled = rank;
+    disabled.ParseLine("ConvergenceScaleTolerance 0");
+    disabled.ParseLine("ConvergenceTarget SMEFT");
+    check(disabled.ScaleTolerance() == 0.);
     auto selected = production.ResolveTargets({"A","Cqq1_3333r_LNP","Lambda_NP","CG_LNP","CBs"});
     check(selected.size()==2 && selected.front()=="Cqq1_3333r_LNP" && selected.back()=="CG_LNP");
     bool invalidLimit = false;
