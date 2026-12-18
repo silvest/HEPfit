@@ -749,11 +749,13 @@ no curvature inside their intervals.
 
 Gradients use successively smaller symmetric steps until successive estimates
 stop approaching each other, which happens once model noise dominates. The
-closest pair must agree to 1e-4 of the gradient or to 1e-3 of the square root of
-the curvature; otherwise the gradient element is `nan`. Adaptive Hessian steps
-shrink if the model fails at either offset. HEPfit also uses the gradient
-samples to extrapolate adaptive diagonal entries when successive estimates
-agree. Check the status of each parameter before using the expansion.
+closest pair must agree within `1e-4 |gradient| + 1e-3 sqrt(|curvature|)`.
+Otherwise the gradient element is `nan`. Adaptive Hessian steps shrink if the
+model fails at either offset. HEPfit also uses the gradient samples to
+extrapolate adaptive diagonal entries. If the second difference cancels at
+step `h` but is clearly resolved at `2h`, HEPfit accepts the curvature only
+when the extrapolations from `(2h, h)` and `(h, h/2)` agree. Fixed steps do
+not use this recovery. Check each parameter's status before using the expansion.
 
 - `1` means the curvature was resolved. Its gradient element may still be `nan`.
 - `2` means the second difference was below roundoff or model noise. The

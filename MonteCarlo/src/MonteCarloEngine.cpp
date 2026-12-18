@@ -2469,15 +2469,21 @@ unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point
         const double wide = ((up2 - centre) + (down2 - centre)) / 4.;
         const bool noisy = std::abs(change) < std::sqrt(eps) * scale &&
             (!std::isfinite(wide) || std::abs(change - wide) > 0.05 * std::max(std::abs(change), std::abs(wide)));
-        if (std::abs(change) <= roundoff[i] || noisy) {
-            const double bound = std::max({roundoff[i], std::abs(change), std::abs(wide)});
-            if (!std::isfinite(wide) || !(bound * (range / dx) * (range / dx) < 1.e-2)) continue;
+        const bool unresolved = std::abs(change) <= roundoff[i] || noisy;
+        const double bound = std::max({roundoff[i], std::abs(change), std::abs(wide)});
+        if (unresolved && std::isfinite(wide) && bound * (range / dx) * (range / dx) < 1.e-2) {
             derivativeStepStatus[i] = 2;
             // A locally linear log posterior can have a substantial slope.
             // Use the curvature uncertainty only for the gradient tolerance.
             curvature[i] = bound / dx / dx;
         } else {
-            derivativeStepStatus[i] = 1;
+            if (unresolved) {
+                // A clear signal at 2h can cancel at h. In adaptive mode keep
+                // status 3 until the h/2 gradient probes confirm the curvature.
+                if (!adaptive || std::abs(change) > roundoff[i] || !std::isfinite(wide)
+                        || std::abs(wide) < std::sqrt(eps) * scale) continue;
+            } else
+                derivativeStepStatus[i] = 1;
             curvature[i] = change / dx / dx;
             previousCurvature[i] = (4. * curvature[i] - wide / dx / dx) / 3.;
         }
@@ -2495,7 +2501,7 @@ unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point
     // against the gradient or against sqrt|H_ii|, the slope one standard
     // deviation away: it then moves a Newton step by less than 1e-3 sigma.
     // Otherwise the gradient is NaN, without changing the curvature status.
-    const std::vector<double> diagonal(curvature);
+    std::vector<double> diagonal(curvature);
     std::vector<double> best(n, std::numeric_limits<double>::quiet_NaN());
     std::vector<double> closest(n, std::numeric_limits<double>::infinity());
     const auto acceptable = [&](unsigned i) {
@@ -2514,13 +2520,19 @@ unsigned int MonteCarloEngine::checkHessianAxes(const std::vector<double>& point
             // Reuse these probes to cancel the leading h^2 bias of adaptive
             // diagonals only if two successive extrapolations agree. Keep the
             // widest such estimate to avoid amplifying model noise.
-            if (adaptive && derivativeStepStatus[i] == 1 && !std::isfinite(extrapolated[i])) {
+            if (adaptive && derivativeStepStatus[i] != 2 && !std::isfinite(extrapolated[i])) {
                 const double change = (f[2 * k] - centre) + (f[2 * k + 1] - centre);
                 const double c = change / dx / dx;
                 const double estimate = (4. * c - curvature[i]) / 3.;
                 if (std::abs(change) > roundoff[i] && std::isfinite(estimate) &&
-                    std::abs(estimate - previousCurvature[i]) <= 1.e-3 * std::abs(estimate))
+                    std::abs(estimate - previousCurvature[i]) <= 1.e-3 * std::abs(estimate)) {
                     extrapolated[i] = previousCurvature[i];
+                    if (derivativeStepStatus[i] == 3) {
+                        derivativeStepStatus[i] = 1;
+                        diagonal[i] = extrapolated[i];
+                    }
+                } else if (derivativeStepStatus[i] == 3)
+                    continue; // cancellation was not confirmed at h/2
                 previousCurvature[i] = estimate;
                 curvature[i] = c;
             }

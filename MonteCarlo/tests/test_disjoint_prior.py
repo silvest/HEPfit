@@ -303,6 +303,24 @@ def check_hessian_derivatives(analysis, work, hessian_settings):
     np.testing.assert_allclose(nonlinear['gradient'], [0.2], atol=1e-5)
     np.testing.assert_allclose(nonlinear['hessian'], [[0.6]], atol=1e-5)
 
+    # At x=0.5 the adaptive step h=0.75 cancels the second difference.
+    # The estimates from (2h, h) and (h, h/2) agree on the local curvature.
+    (work / 'model.conf').write_text(square.replace(mw, 'Observable sq delMw*delMw sq -1 5 MCMC weight 1.03125 1 0'))
+    run(command, work)
+    recovered, = read_hessians(output)[1]
+    assert recovered['status'] == [1], recovered
+    np.testing.assert_allclose(recovered['gradient'], [0.78125], atol=1e-8)
+    np.testing.assert_allclose(recovered['hessian'], [[-0.5625]], atol=1e-8)
+
+    # The inflection point has zero curvature but a substantial slope.
+    (work / 'model.conf').write_text(square.replace(mw, 'Observable sq delMw*delMw sq -1 5 MCMC weight 0.75 1 0'))
+    (work / 'mc.conf').write_text(hessian_settings + 'AdaptiveHessianStep false\nHessianRelativeStep 0.0005\n')
+    run(command, work)
+    inflection, = read_hessians(output)[1]
+    assert inflection['status'] == [2] and inflection['hessian'][0, 0] == 0, inflection
+    np.testing.assert_allclose(inflection['gradient'], [0.5], atol=1e-8)
+    (work / 'mc.conf').write_text(hessian_settings)
+
     # A second difference of a few ulps, below the roundoff floor, still allows
     # only a negligible curvature across the prior range: flat (status 2), not
     # unusable. The samples are not bit-identical.
@@ -333,11 +351,20 @@ def check_hessian_derivatives(analysis, work, hessian_settings):
 
     # At x=0, -(x^2-0.5)^2/2 has equal values at 0 and +/-1 but not +/-2.
     (work / 'mc.conf').write_text(hessian_settings + 'AdaptiveHessianStep false\nHessianRelativeStep 1\n')
-    (work / 'model.conf').write_text(square.replace(mw, 'Observable sq delMw*delMw sq -1 5 MCMC weight 0.5 1 0'))
+    symmetric = square.replace(mw, 'Observable sq delMw*delMw sq -1 5 MCMC weight 0.5 1 0')
+    (work / 'model.conf').write_text(symmetric)
     (work / 'points.csv').write_text('label,delMw\ncancel,0\n')
     run(command, work)
     cancel, = read_hessians(output)[1]
     assert cancel['status'] == [3] and cancel['step'][0] == 1, cancel
+
+    # A smeared cut changes the outer samples at +/-2 only. The estimates
+    # disagree, so even adaptive steps must leave the curvature unresolved.
+    (work / 'mc.conf').write_text(hessian_settings)
+    (work / 'model.conf').write_text(symmetric + 'Observable cut delMw cut -4 4 MCMC weight 0 0.1 1.95\n')
+    run(command, work)
+    conflict, = read_hessians(output)[1]
+    assert conflict['status'] == [3] and conflict['step'][0] == 1, conflict
 
 
 def jump_rows(path):
