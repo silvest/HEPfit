@@ -1059,15 +1059,16 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     // Every BAT version thins the production chain with SetNLag.
     if (warmup.lag != 1) MCEngine.SetNLag(warmup.lag);
 #ifdef HEPFIT_BAT_HAS_CONVERGENCE_CHECKS
-    // The checks keep their own buffer: WriteChain alone decides whether
-    // the production chain is stored (PT stores the cold chains anyway).
+    // The cap limits the settling sample. BAT checks all retained production
+    // draws from the ROOT tree or its own storage when WriteChain is false.
     if (warmup.convergenceWindow)
         MCEngine.SetConvergenceChecks(warmup.convergenceWindow, warmup.essPerChain,
                                      OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv",
                                      warmup.maxDrawsPerChain);
 #else
     if (warmup.convergenceWindow)
-        throw std::runtime_error("ConvergenceWindow and ConvergenceMaxDrawsPerChain require an updated bat_MPI. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+        throw std::runtime_error("ConvergenceWindow requires bat_MPI with full production diagnostics "
+                                 "(BAT_HAS_FULL_PRODUCTION_CONVERGENCE). Rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
 #ifndef HEPFIT_BAT_HAS_CHAIN_RESEEDING
     if (warmup.chainReseed)

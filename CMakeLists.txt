@@ -447,8 +447,11 @@ int main() {
     (void) policy; (void) output; (void) status; (void) staged; (void) legacy;
 }" HEPFIT_BAT_HAS_STAGED_WARMUP)
 check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
+#if !defined(BAT_HAS_FULL_PRODUCTION_CONVERGENCE) || !BAT_HAS_FULL_PRODUCTION_CONVERGENCE
+#error BAT must check all retained production draws
+#endif
 int main() {
-    // The draw cap is part of the API: an older signature disables the checks.
+    // The same signature was also used by a version that subsampled production.
     void (BCEngineMCMC::*check)(unsigned, unsigned, const std::string&, unsigned) =
         &BCEngineMCMC::SetConvergenceChecks;
     (void)check;

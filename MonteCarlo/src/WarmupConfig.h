@@ -15,7 +15,8 @@ struct HEPfitWarmupConfig {
     unsigned settlingSweeps = 1000;
     bool hasSettlingSweeps = false;
     unsigned convergenceWindow = 0, essPerChain = 100, lag = 1;
-    // 0 lets BAT choose 100 * essPerChain diagnosed draws per cold chain and phase.
+    // 0 lets BAT cap settling at 100 * essPerChain draws per cold chain.
+    // Production always uses all draws retained at the configured lag.
     unsigned maxDrawsPerChain = 0;
     bool hasESS = false;
     // Prerun-only reseeding of whole chains (PT: cold slots) stuck far below the others.
@@ -98,7 +99,7 @@ struct HEPfitWarmupConfig {
             throw std::runtime_error("ConvergenceESSPerChain requires a positive ConvergenceWindow.");
         if (maxDrawsPerChain && !convergenceWindow)
             throw std::runtime_error("ConvergenceMaxDrawsPerChain requires a positive ConvergenceWindow.");
-        // Thinning to stride ceil(retained/cap) keeps more than cap/2 draws per chain.
+        // The settling stride ceil(retained/cap) keeps at least cap/2 draws when capped.
         if (maxDrawsPerChain && maxDrawsPerChain < std::max<unsigned long long>(16, 2ull * essPerChain))
             throw std::runtime_error("ConvergenceMaxDrawsPerChain must be at least 16 and at least twice ConvergenceESSPerChain.");
         if (hasSettlingSweeps && !staged)

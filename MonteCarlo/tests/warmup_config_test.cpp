@@ -51,7 +51,7 @@ int main()
                       "ConvergenceESSPerChain 0", "MCMCLag 1 2", "ConvergenceMaxDrawsPerChain 0",
                       "ConvergenceMaxDrawsPerChain 1e4", "ConvergenceMaxDrawsPerChain 1000"})
         reject({line});
-    // The cap must keep at least eight draws and at least the ESS target per chain,
+    // The settling cap must keep at least eight draws and at least the ESS target per chain,
     // whatever the order of the lines.
     check(!defaults.maxDrawsPerChain);
     HEPfitWarmupConfig capped;
