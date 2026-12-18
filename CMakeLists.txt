@@ -448,7 +448,9 @@ int main() {
 }" HEPFIT_BAT_HAS_STAGED_WARMUP)
 check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>
 int main() {
-    auto check = &BCEngineMCMC::SetConvergenceChecks;
+    // The draw cap is part of the API: an older signature disables the checks.
+    void (BCEngineMCMC::*check)(unsigned, unsigned, const std::string&, unsigned) =
+        &BCEngineMCMC::SetConvergenceChecks;
     (void)check;
 }" HEPFIT_BAT_HAS_CONVERGENCE_CHECKS)
 check_cxx_source_compiles("#include <BAT/BCEngineMCMC.h>

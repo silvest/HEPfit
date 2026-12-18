@@ -1,6 +1,7 @@
 #ifndef HEPFIT_WARMUP_CONFIG_H
 #define HEPFIT_WARMUP_CONFIG_H
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 #include <sstream>
@@ -14,6 +15,8 @@ struct HEPfitWarmupConfig {
     unsigned settlingSweeps = 1000;
     bool hasSettlingSweeps = false;
     unsigned convergenceWindow = 0, essPerChain = 100, lag = 1;
+    // 0 lets BAT choose 100 * essPerChain diagnosed draws per cold chain and phase.
+    unsigned maxDrawsPerChain = 0;
     bool hasESS = false;
     // Prerun-only reseeding of whole chains (PT: cold slots) stuck far below the others.
     bool chainReseed = false, hasChainReseedOptions = false;
@@ -29,7 +32,7 @@ struct HEPfitWarmupConfig {
         if (key != "PreRunPolicy" && key != "SettlingSweeps" && key != "SmoothAdaptation" &&
             key != "ChainReseed" && key != "ChainReseedThreshold" && key != "ChainReseedPatience" &&
             key != "ChainReseedMaxPerChain" && key != "ConvergenceWindow" &&
-            key != "ConvergenceESSPerChain" && key != "MCMCLag")
+            key != "ConvergenceESSPerChain" && key != "ConvergenceMaxDrawsPerChain" && key != "MCMCLag")
             return false;
         if (!(input >> value) || (input >> extra))
             throw std::runtime_error(key + " requires exactly one value.");
@@ -51,7 +54,8 @@ struct HEPfitWarmupConfig {
             chainReseedThreshold = threshold;
             hasChainReseedOptions = true;
         } else if (key == "ChainReseedPatience" || key == "ChainReseedMaxPerChain" ||
-                   key == "ConvergenceWindow" || key == "ConvergenceESSPerChain" || key == "MCMCLag") {
+                   key == "ConvergenceWindow" || key == "ConvergenceESSPerChain" ||
+                   key == "ConvergenceMaxDrawsPerChain" || key == "MCMCLag") {
             unsigned long count = 0;
             if (value.find_first_not_of("0123456789") == std::string::npos) {
                 try { count = std::stoul(value); } catch (const std::exception&) { count = 0; }
@@ -60,6 +64,7 @@ struct HEPfitWarmupConfig {
                 throw std::runtime_error("Invalid " + key + ": it must be a positive integer.");
             if (key == "ConvergenceWindow") convergenceWindow = static_cast<unsigned>(count);
             else if (key == "MCMCLag") lag = static_cast<unsigned>(count);
+            else if (key == "ConvergenceMaxDrawsPerChain") maxDrawsPerChain = static_cast<unsigned>(count);
             else if (key == "ConvergenceESSPerChain") {
                 essPerChain = static_cast<unsigned>(count);
                 hasESS = true;
@@ -91,6 +96,11 @@ struct HEPfitWarmupConfig {
     {
         if (hasESS && !convergenceWindow)
             throw std::runtime_error("ConvergenceESSPerChain requires a positive ConvergenceWindow.");
+        if (maxDrawsPerChain && !convergenceWindow)
+            throw std::runtime_error("ConvergenceMaxDrawsPerChain requires a positive ConvergenceWindow.");
+        // Thinning to stride ceil(retained/cap) keeps more than cap/2 draws per chain.
+        if (maxDrawsPerChain && maxDrawsPerChain < std::max<unsigned long long>(16, 2ull * essPerChain))
+            throw std::runtime_error("ConvergenceMaxDrawsPerChain must be at least 16 and at least twice ConvergenceESSPerChain.");
         if (hasSettlingSweeps && !staged)
             throw std::runtime_error("SettlingSweeps requires PreRunPolicy staged.");
         if (hasChainReseedOptions && !chainReseed)

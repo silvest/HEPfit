@@ -48,8 +48,25 @@ int main()
     reject({"ConvergenceESSPerChain 100"});
     for (auto line : {"ConvergenceWindow 0", "ConvergenceWindow -1", "ConvergenceWindow 4.5",
                       "ConvergenceWindow 2147483648", "MCMCLag 0", "MCMCLag nan",
-                      "ConvergenceESSPerChain 0", "MCMCLag 1 2"})
+                      "ConvergenceESSPerChain 0", "MCMCLag 1 2", "ConvergenceMaxDrawsPerChain 0",
+                      "ConvergenceMaxDrawsPerChain 1e4", "ConvergenceMaxDrawsPerChain 1000"})
         reject({line});
+    // The cap must keep at least eight draws and at least the ESS target per chain,
+    // whatever the order of the lines.
+    check(!defaults.maxDrawsPerChain);
+    HEPfitWarmupConfig capped;
+    check(capped.ParseLine("ConvergenceMaxDrawsPerChain 240"));
+    check(capped.ParseLine("ConvergenceESSPerChain 120"));
+    check(capped.ParseLine("ConvergenceWindow 90"));
+    capped.Validate();
+    check(capped.maxDrawsPerChain == 240);
+    reject({"ConvergenceMaxDrawsPerChain 239", "ConvergenceESSPerChain 120", "ConvergenceWindow 90"});
+    reject({"ConvergenceWindow 90", "ConvergenceESSPerChain 4", "ConvergenceMaxDrawsPerChain 15"});
+    HEPfitWarmupConfig smallest;
+    smallest.ParseLine("ConvergenceWindow 90");
+    smallest.ParseLine("ConvergenceESSPerChain 4");
+    smallest.ParseLine("ConvergenceMaxDrawsPerChain 16");
+    smallest.Validate();
     check(!defaults.chainReseed && defaults.chainReseedThreshold == 2. &&
           defaults.chainReseedPatience == 3 && defaults.chainReseedMaxPerChain == 1);
     defaults.ValidateReseed(1, true); // disabled: nothing to check

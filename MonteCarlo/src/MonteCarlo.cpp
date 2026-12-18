@@ -1058,12 +1058,13 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
     if (warmup.lag != 1) MCEngine.SetNLag(warmup.lag);
     if (warmup.convergenceWindow) {
         MCEngine.SetConvergenceChecks(warmup.convergenceWindow, warmup.essPerChain,
-                                     OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv");
+                                     OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv",
+                                     warmup.maxDrawsPerChain);
         writechains = true;
     }
 #else
     if (warmup.convergenceWindow || warmup.lag != 1)
-        throw std::runtime_error("ConvergenceWindow and MCMCLag require an updated bat_MPI. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+        throw std::runtime_error("ConvergenceWindow, ConvergenceMaxDrawsPerChain and MCMCLag require an updated bat_MPI. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
 #ifndef HEPFIT_BAT_HAS_CHAIN_RESEEDING
     if (warmup.chainReseed)

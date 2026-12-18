@@ -11,6 +11,13 @@ import uproot
 from test_pt_integration import model_config, run
 
 
+def layout(retained, cap):
+    # BAT keeps every stride-th retained draw, aligned so the last one is included.
+    stride = -(-retained // cap)
+    kept = retained // stride
+    return stride, kept, retained - kept*stride
+
+
 def rows(path):
     with path.open() as handle:
         return list(csv.DictReader(handle))
@@ -44,16 +51,20 @@ PrintTrianglePlot false
 HistogramBufferSize 0
 '''
     with tempfile.TemporaryDirectory(prefix='hepfit-rank-') as tmp:
-        for case, window, production in [('pass', 12000, 10003), ('short_prod', 12000, 16),
-                                          ('short_settling', 16, 10003)]:
+        # A cap of 1000 thins both phases (stride 6), with 3 leading production draws skipped.
+        for case, window, production, cap in [('pass', 12000, 10003, None), ('capped', 12000, 10003, 1000),
+                                               ('short_prod', 12000, 16, None), ('short_settling', 16, 10003, None)]:
             work = Path(tmp)/case
             work.mkdir()
             (work/'model.conf').write_text(model_config())
-            (work/'mc.conf').write_text(common + f'ConvergenceWindow {window}\nIterations {production}\n')
-            run(command, work, case == 'pass')
+            extra = f'ConvergenceMaxDrawsPerChain {cap}\n' if cap else ''
+            (work/'mc.conf').write_text(common + extra + f'ConvergenceWindow {window}\nIterations {production}\n')
+            run(command, work, case in ('pass', 'capped'))
             status = rows(work/'check_warmup_status.csv')[0]
             tests = rows(work/'check_convergence.csv')
-            assert tests[0]['phase'] == 'settling' and int(tests[0]['draws_per_chain']) == window//2
+            stride, kept, _ = layout(window//2, cap or 10000)
+            assert tests[0]['phase'] == 'settling' and int(tests[0]['draws_per_chain']) == kept
+            assert int(tests[0]['stride']) == stride == (6 if cap else 1)
             assert status['settling_check_assessed'] == '1'
             if case == 'short_settling':
                 assert len(tests) == 1 and status['stop_reason'] == 'settling_check_failed'
@@ -63,19 +74,26 @@ HistogramBufferSize 0
             assert status['settling_check_passed'] == '1' and tests[0]['passed'] == '1'
             assert status['posterior_convergence_assessed'] == '1'
             assert len(tests) == 2 and tests[1]['phase'] == 'production'
-            assert int(tests[1]['draws_per_chain']) == production//2
-            assert tests[1]['passed'] == status['posterior_convergence_passed'] == str(int(case == 'pass'))
+            stride, kept, offset = layout(production//2, cap or 10000)
+            assert int(tests[1]['draws_per_chain']) == kept and int(tests[1]['stride']) == stride
+            passed = case in ('pass', 'capped')
+            assert tests[1]['passed'] == status['posterior_convergence_passed'] == str(int(passed))
             result = (work/'MonteCarlo_results.txt').read_text()
-            assert 'Posterior convergence (production): ' + ('passed' if case == 'pass' else 'FAILED') in result
+            assert 'Posterior convergence (production): ' + ('passed' if passed else 'FAILED') in result
             with uproot.open(work/'check.root') as root:
                 arr = root['StandardModel_mcmc'].arrays(['mtop', 'Chain', 'Phase'], library='np')
                 assert np.all(arr['Phase'] == 1)
                 x = np.stack([arr['mtop'][arr['Chain'] == c] for c in range(4)])
+            # Thinning affects only the diagnostic buffer: the ROOT tree keeps every retained draw.
             assert x.shape == (4, production//2)
-            if case == 'pass':
-                expected = [az.rhat(x), az.ess(x, method='bulk'), az.ess(x, method='tail')]
+            if passed:
+                diagnosed = x[:, offset + stride - 1::stride]
+                assert diagnosed.shape == (4, kept)
+                expected = [az.rhat(diagnosed), az.ess(diagnosed, method='bulk'),
+                            az.ess(diagnosed, method='tail')]
                 actual = [float(tests[1][k]) for k in ('rhat', 'ess_bulk', 'ess_tail')]
                 np.testing.assert_allclose(actual, expected, rtol=1e-8)
+            if case == 'pass':
                 # The previous verdict belongs to the previous ROOT tree. A bad
                 # restart must preserve both, and an unchecked replacement must
                 # not inherit that verdict.
@@ -93,7 +111,7 @@ HistogramBufferSize 0
                 summary = (work/'MonteCarlo_results.txt').read_text()
                 assert 'Posterior convergence (production): not assessed' in summary
                 assert 'Convergence reached:' not in summary
-            else:
+            elif not passed:
                 assert not (work/'Observables/Statistics.txt').exists()
 
 

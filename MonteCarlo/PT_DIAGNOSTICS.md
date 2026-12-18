@@ -165,8 +165,8 @@ regional and transport diagnostics when assessing uncertainties or multiple mode
 ### Checking fixed-proposal settling and production
 
 Rebuild HEPfit with `BAT_INSTALL=OFF` against bat_MPI with rank diagnostics.
-For example, the following configuration checks 50,000 draws per cold chain
-in each phase.
+For example, the following configuration retains 50,000 draws per cold chain
+in each phase and diagnoses at most 10,000 of them.
 
 ```text
 NChains 4
@@ -175,6 +175,7 @@ PrerunMaxIter 100000
 SettlingSweeps 120000
 ConvergenceWindow 100000
 ConvergenceESSPerChain 100
+ConvergenceMaxDrawsPerChain 10000
 Iterations 100000
 MCMCLag 2
 ```
@@ -182,11 +183,21 @@ MCMCLag 2
 A positive `ConvergenceWindow` enables both checks and forces chain output.
 The window is the final number of sweeps within `SettlingSweeps`, or within
 `ProposalWarmup` on a fixed reload. It adds no sweeps. Production always
-starts with fresh counters and uses all retained draws. `MCMCLag` defaults
-to 1 and sets the spacing of samples used for both checks and for the
-production ROOT trees and histograms. Keep at least eight draws per chain in
-each phase. The memory for the larger buffer is approximately 8 bytes per
-retained value per free parameter per cold chain, plus single-parameter workspace.
+starts with fresh counters. `MCMCLag` defaults to 1 and sets the spacing of
+samples used for both checks and for the production ROOT trees and histograms.
+Keep at least eight draws per chain in each phase.
+
+`ConvergenceMaxDrawsPerChain` caps the draws diagnosed per cold chain in each
+phase (default 100 times `ConvergenceESSPerChain`). A longer phase is thinned
+to every `stride`-th retained draw, `stride = ceil(retained / cap)`, aligned so
+that the last draw is included; between half the cap and the cap remain.
+Thinning cannot raise a stationary chain's true ESS, so a pass on the subsample
+implies the ESS threshold for all retained draws. The ROOT trees, histograms
+and statistics keep every retained draw. The cap must be at least 16 and at
+least twice `ConvergenceESSPerChain`. The buffer needs about 8 bytes per
+diagnosed draw per free parameter per cold chain, plus single-parameter
+workspace: with the default cap, 150 free parameters and 20 cold chains take
+about 240 MB regardless of `Iterations`. The log states the actual size.
 
 For each free parameter the larger of rank-normalized and folded split R-hat
 must be below 1.01. Bulk ESS and tail ESS must each reach the number of cold
@@ -195,6 +206,8 @@ diagnostic fails. At least two cold chains are required. The threshold is
 independent of `RValueForConvergence`, which controls legacy adaptation.
 
 Inspect `<prefix>_convergence.csv` for one row per free parameter and phase.
+Its `draws_per_chain` column counts the diagnosed draws and `stride` the
+thinning; the ESS values refer to the diagnosed draws.
 In `<prefix>_warmup_status.csv`, read `settling_check_assessed` and
 `settling_check_passed` separately from `posterior_convergence_assessed`
 and `posterior_convergence_passed`. Failed settling stops before production
