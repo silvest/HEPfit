@@ -758,7 +758,10 @@ agree. Check the status of each parameter before using the expansion.
 - `1` means the curvature was resolved. Its gradient element may still be `nan`.
 - `2` means the second difference was below roundoff or model noise. The
   curvature it allows would change the log posterior by less than 0.01 across
-  the prior range. The diagonal and gradient elements are zero.
+  the prior range. Both step sizes and the roundoff floor must pass this
+  check. The diagonal is zero. The gradient is estimated independently and can
+  be nonzero or `nan`. For the gradient tolerance the curvature uncertainty
+  replaces the unresolved curvature.
 - `3` means a derivative could not be resolved, for example near a prior
   boundary. Discard the affected gradient component and Hessian row and column.
   Zero placeholders there give no information about curvature. HEPfit skips

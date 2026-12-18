@@ -510,7 +510,7 @@ public:
      * @brief The gradient of Function_h() at the point of the last call to
      * computeHessian(). With checkExpansion, successive central differences
      * are extrapolated at decreasing steps independently of the Hessian.
-     * @return the gradient. Entries with status 3 are unusable. With status 1,
+     * @return the gradient. Entries with status 3 are unusable. With status 1 or 2,
      * a component that does not settle above the model noise is NaN.
      */
     const std::vector<double>& getHessianGradient() const

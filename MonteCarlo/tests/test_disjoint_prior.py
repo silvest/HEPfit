@@ -311,7 +311,33 @@ def check_hessian_derivatives(analysis, work, hessian_settings):
     (work / 'points.csv').write_text('label,delR0l\nweak,0.1\n')
     run(command, work)
     flat, = read_hessians(output)[1]
-    assert flat['status'] == [2] and flat['gradient'][0] == 0 and flat['hessian'][0, 0] == 0, flat
+    assert flat['status'] == [2] and flat['hessian'][0, 0] == 0, flat
+    np.testing.assert_allclose(flat['gradient'], [-0.1 / 5.8e6**2], atol=1e-12)
+
+    # A broad displaced Gaussian is effectively linear on [-2, 2].
+    (work / 'model.conf').write_text(weak.replace(mw, 'Observable slope delR0l slope -3 3 MCMC weight 1e9 1e8 0'))
+    (work / 'points.csv').write_text('label,delR0l\nlinear,0\n')
+    run(command, work)
+    linear, = read_hessians(output)[1]
+    assert linear['status'] == [2] and linear['hessian'][0, 0] == 0, linear
+    np.testing.assert_allclose(linear['gradient'], [1e-7], rtol=1e-4)
+
+    # A large constant masks a unit curvature at all four offsets near zero.
+    edge = fixed.replace('ModelParameter delR0l 0 0 0', 'ModelParameter delR0l 0.5 0 0.5')
+    (work / 'model.conf').write_text(edge.replace(mw, 'Observable offset mtop offset 100 180 MCMC weight 118 1 0')
+                                     + 'Observable edge delR0l edge -1 2 MCMC weight 0 1 0\n')
+    (work / 'points.csv').write_text('label,delR0l\nedge,4e-8\n')
+    run(command, work)
+    boundary, = read_hessians(output)[1]
+    assert boundary['status'] == [3], boundary
+
+    # At x=0, -(x^2-0.5)^2/2 has equal values at 0 and +/-1 but not +/-2.
+    (work / 'mc.conf').write_text(hessian_settings + 'AdaptiveHessianStep false\nHessianRelativeStep 1\n')
+    (work / 'model.conf').write_text(square.replace(mw, 'Observable sq delMw*delMw sq -1 5 MCMC weight 0.5 1 0'))
+    (work / 'points.csv').write_text('label,delMw\ncancel,0\n')
+    run(command, work)
+    cancel, = read_hessians(output)[1]
+    assert cancel['status'] == [3] and cancel['step'][0] == 1, cancel
 
 
 def jump_rows(path):
