@@ -26,6 +26,7 @@
 #include <mpi.h>
 #endif
 #include <TF1.h>
+#include <TNamed.h>
 #include <TTree.h>
 #include <TROOT.h>
 #include <TPaveText.h>
@@ -1243,6 +1244,40 @@ void MonteCarloEngine::PrintHistogram(std::string& OutFile, const std::string Ou
     }
     if (noLegend) gStyle->SetOptStat("emrn");
 }
+
+#if defined(BAT_HAS_FULL_PRODUCTION_CONVERGENCE) && BAT_HAS_FULL_PRODUCTION_CONVERGENCE
+bool MonteCarloEngine::WriteFailedProductionHistograms()
+{
+    TFile* file = GetOutputFile();
+    if (!file || !file->IsWritable()) return false;
+    TNamed status("fit_status", "production_check_failed");
+    if (file->WriteTObject(&status) <= 0) return false;
+    TDirectory* directory = file->mkdir("failed_production", "Rejected production - diagnostics only");
+    if (!directory) return false;
+#if defined(BAT_HAS_TARGET_CONVERGENCE) && BAT_HAS_TARGET_CONVERGENCE
+    TNamed decision("production_decision", GetPreRunStatus().production_decision.c_str());
+    if (directory->WriteTObject(&decision) <= 0) return false;
+#endif
+    // PrintHistogram would also evaluate observables at the mode and make
+    // inference plots. Serialize only what was already filled in production.
+    bool complete = true;
+    const auto save = [&](TH1* hist) {
+        if (!hist) return;
+        // A short run can finish before ROOT sets automatic axis limits.
+        if (hist->GetBufferLength() > 0) hist->BufferEmpty(1);
+        if (directory->WriteTObject(hist) <= 0) complete = false;
+    };
+    for (auto& item : Histo1D) save(item.second.GetHistogram());
+    for (auto& item : Histo2D) save(item.second.GetHistogram());
+    for (unsigned i = 0; i < GetNVariables(); ++i) {
+        if (MarginalizedHistogramExists(i)) save(GetMarginalizedHistogram(i));
+        for (unsigned j = 0; j < GetNVariables(); ++j)
+            if (MarginalizedHistogramExists(i, j)) save(GetMarginalizedHistogram(i, j));
+    }
+    file->Flush();
+    return complete && !file->TestBit(TFile::kWriteError);
+}
+#endif
 
 void MonteCarloEngine::PrepareOutput(const std::string& filename, bool writeChains,
                                      const std::vector<std::string>& staleDiagnostics)

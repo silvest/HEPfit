@@ -246,6 +246,10 @@ public:
     void PrepareOutput(const std::string& filename, bool writeChains,
                        const std::vector<std::string>& staleDiagnostics);
     void InitializeMarkovChainTree(bool replacetree = false, bool replacefile = false) override;
+#if defined(BAT_HAS_FULL_PRODUCTION_CONVERGENCE) && BAT_HAS_FULL_PRODUCTION_CONVERGENCE
+    /// Save rejected draws' histograms separately from standard fit products.
+    bool WriteFailedProductionHistograms();
+#endif
 
     /**
      * @brief A method to add the observable values and weights to the chain information.
