@@ -555,13 +555,21 @@ void MonteCarlo::Run(const int rank) {
             }
 #endif
             if (reject) {
+                bool saved = false;
+                try {
+                    saved = MCEngine.WriteFailedProductionHistograms();
+                } catch (const std::exception& error) {
+                    BCLog::OutError(std::string("Cannot save rejected production histograms: ") + error.what());
+                }
                 MCEngine.CloseOutputFile();
                 BCLog::CloseLog();
                 BCLog::OpenLog(("MonteCarlo_results" + JobTag + ".txt").c_str(), BCLog::summary, BCLog::nothing);
                 MCEngine.PrintSummary();
                 BCLog::CloseLog();
                 throw std::runtime_error("Production convergence checks failed: do not use this fit for inference. See " +
-                                         OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv" +
+                                         OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv. " +
+                                         (saved ? "Diagnostic histograms are in " + OutFile + " under failed_production/"
+                                                : "Failed to write all diagnostic histograms") +
                                          (writechains ? ". The ROOT chain is kept for diagnosis only."
                                                       : ". Set WriteChain true to keep the chain for diagnosis."));
             }
@@ -1070,10 +1078,15 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
 #ifdef HEPFIT_BAT_HAS_CONVERGENCE_CHECKS
     // The cap limits the settling sample. BAT checks all retained production
     // draws from the ROOT tree or its own storage when WriteChain is false.
-    if (warmup.convergenceWindow)
+    if (warmup.convergenceWindow) {
+#if !defined(BAT_HAS_FAILED_SETTLING_OUTPUT) || !BAT_HAS_FAILED_SETTLING_OUTPUT
+        std::cerr << "WARNING: This BAT build cannot save failed settling draws. "
+                  << "Rebuild with bat_MPI supporting failed-settling-output to retain them." << std::endl;
+#endif
         MCEngine.SetConvergenceChecks(warmup.convergenceWindow, warmup.essPerChain,
                                      OutFile.substr(0, OutFile.size() - 5) + "_convergence.csv",
                                      warmup.maxDrawsPerChain);
+    }
     if (!warmup.targets.empty()) {
 #if defined(BAT_HAS_TARGET_CONVERGENCE) && BAT_HAS_TARGET_CONVERGENCE
         std::vector<std::string> freeNames;

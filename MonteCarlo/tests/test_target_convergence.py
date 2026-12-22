@@ -22,6 +22,7 @@ def main():
     parser.add_argument('--analysis', required=True)
     parser.add_argument('--mpiexec', default='mpirun')
     parser.add_argument('--mpi-flags', default='')
+    parser.add_argument('--legacy-settling', action='store_true')
     args = parser.parse_args()
     command = [args.mpiexec, '-n', '3', *filter(None, args.mpi_flags.split(';')),
                str(Path(args.analysis).resolve()), 'model.conf', 'mc.conf', '--rootfile', 'check']
@@ -89,6 +90,21 @@ HistogramBufferSize 4096
             if case == 'extension':
                 log = (work/'log.txt').read_text()
                 assert 'Check 1 took' in log and 'Check 2 took' in log
+            assert not (work/'check_failed_settling.root').exists()
+            if not passed:
+                assert status['production_accepted'] == '0'
+                with uproot.open(work/'check.root') as root:
+                    assert 'mtop' not in root and 'Mw' not in root
+                    assert root['fit_status'].member('fTitle') == 'production_check_failed'
+                    diagnostic = root['failed_production']
+                    assert diagnostic['production_decision'].member('fTitle') == status['production_decision']
+                    hist = diagnostic['mtop']
+                    assert hist.values(flow=True).sum() == root['StandardModel_mcmc'].num_entries
+                    if case == 'exhausted':
+                        np.testing.assert_array_equal(hist.axis().edges(), original_edges)
+                        np.testing.assert_array_equal(hist.values(flow=True), counts)
+                    if case == 'empty_axis':
+                        assert hist.values().sum() == 0  # all draws in overflow
             if case in ('clip', 'empty_axis'):
                 assert production['clipped'] == '1' and status['production_decision'] == 'review_range'
                 assert not (work/'Observables/Statistics.txt').exists()
@@ -108,6 +124,7 @@ HistogramBufferSize 4096
                 # Automatic ROOT limits come from a buffer larger than the first
                 # checkpoint. Looking at it must leave the final histogram intact.
                 with uproot.open(work/'check.root') as root:
+                    assert 'fit_status' not in root and 'failed_production' not in root
                     hist = root['mtop']
                     edges = hist.axis().edges()
                     assert len(edges) == int(production['axis_bins']) + 1
@@ -148,8 +165,8 @@ HistogramBufferSize 4096
             if case != 'success':
                 config += 'ConvergenceESSPerChain 100000\n'
             mc.write_text(config)
-            args = launch + ['--output', str(output), '--', *command[:-4]]
-            run(args, tmp, case == 'success')
+            launch_args = launch + ['--output', str(output), '--', *command[:-4]]
+            run(launch_args, tmp, case == 'success')
             original = output/'attempt-00'
             retry = output/'attempt-01'
             status, = rows(original/'MCout_warmup_status.csv')
@@ -162,15 +179,21 @@ HistogramBufferSize 4096
                 again, = rows(retry/'MCout_warmup_status.csv')
                 assert again['proposal_loaded'] == '1' and again['adaptation_sweeps'] == '1200'
                 assert (retry/'fit_proposal.txt').is_file()
+                if case == 'retune' and not args.legacy_settling:
+                    assert not (original/'MCout.root').exists()
+                    with uproot.open(original/'MCout_failed_settling.root') as root:
+                        assert root['failed_settling'].num_entries == 4*8
                 if case == 'production_retune':
                     for directory in (original, retry):
                         with uproot.open(directory/'MCout.root') as root:
                             tree = root['StandardModel_mcmc']
                             assert tree.num_entries == 4*8
                             assert tree['Iteration'].array(library='np').max() == 16
+                            # The run is shorter than ROOT's axis buffer.
+                            assert root['failed_production/mtop'].values().sum() == 4*8
             if case == 'success':
                 assert (output/'accepted'/'Observables/Statistics.txt').is_file()
-                run(args, tmp, False)  # refuses to overwrite an existing result
+                run(launch_args, tmp, False)  # refuses to overwrite an existing result
 
 if __name__ == '__main__':
     main()

@@ -111,8 +111,8 @@ produces an error before sampling.
 
 The staged policy ignores the legacy minimum-prerun and early-stop gates.
 Acceptance estimates and legacy R values remain available as tuning information.
-Covariance and scale adaptation stop before settling; settling samples are excluded
-from chains, histograms and posterior diagnostics. `Iterations` still counts only
+Covariance and scale adaptation stop before settling. Settling samples are excluded
+from production chains, histograms and posterior diagnostics. `Iterations` still counts only
 production sweeps. Completion of warmup does not certify posterior convergence.
 
 Smooth adaptation targets local acceptance 0.25, with gain 2 and decay 0.6.
@@ -192,7 +192,7 @@ bat_MPI versions.
 
 In this example the first 20,000 settling sweeps fall outside the window.
 The lag leaves 50,000 draws per cold chain in the window. BAT checks every
-fifth draw, including the last, then discards all settling draws. Production
+fifth draw, including the last. If settling passes, BAT discards the buffer. Production
 starts with fresh counters. BAT checks **all 50,000 retained production
 draws per cold chain**.
 
@@ -225,11 +225,33 @@ The `draws_per_chain` column counts the diagnosed draws. The `stride` column
 gives the sampling interval after the lag and is always 1 for production.
 In `<prefix>_warmup_status.csv`, read `settling_check_assessed` and
 `settling_check_passed` separately from `posterior_convergence_assessed`
-and `posterior_convergence_passed`. Failed settling stops before production
-and preserves any requested proposal. Failed production skips the standard
-inference products and keeps the diagnostic summary, any PT diagnostics
-and the ROOT chain when stored. Both failures give a nonzero exit status.
-Use a fresh output directory for each attempt.
+and `posterior_convergence_passed`. Both failures give a nonzero exit status
+and skip standard inference products. Use a fresh directory or prefix for
+each attempt. A later pass leaves previous failure files in place.
+
+**Failed settling.** HEPfit stops before opening the production ROOT file
+and preserves any requested proposal. With `failed-settling-output` in
+`bat-config --features`, BAT writes `<prefix>_failed_settling.root`, including
+when `WriteChain false` disables the production chain. The `fit_status` title
+is `settling_check_failed`. The `failed_settling` tree contains one row per
+checked draw per cold chain after lag and stride. `Chain` starts at zero.
+`Iteration` counts fixed-proposal settling sweeps starting at one. Each free
+BAT parameter, including nuisances, has a branch and a same-named 1D histogram
+of its finite draws. No likelihood or observable is reevaluated. For
+`Analysis/MonteCarlo_U2_target.conf`, this keeps sweeps 20,001 through
+120,000 for each of ten cold chains. An existing `<prefix>.root` may belong
+to a previous attempt.
+
+**Rejected production.** HEPfit keeps the chain when enabled, the diagnostic
+summary and any PT diagnostics. In `<prefix>.root`, the `fit_status` title is
+`production_check_failed`. The `failed_production/` directory holds the BAT
+marginals and HEPfit observable histograms, even for histogram-only runs.
+For example, read `failed_production/Cqq1_3333r_LNP` for the coefficient
+observable. Targeted fits also record `failed_production/production_decision`.
+Fits accepted with warnings retain their usual output layout.
+
+Use both kinds of failure output only for diagnosis. Exclude these draws
+from reported intervals and from subsequent attempts.
 
 PT streaming diagnostics distinguish `prerun` (adaptation), `warmup` (discarded
 fixed settling) and `production`. All use the existing prefix; the current BAT
