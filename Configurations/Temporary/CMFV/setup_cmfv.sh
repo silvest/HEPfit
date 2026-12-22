@@ -2,7 +2,7 @@
 # Assemble a run directory for the CMFV fit: the UTfit Winter27/Current configuration of this repository with the
 # model CMFV, plus the files of this directory.
 #   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm]
-#                                               [--epsprime] [--dE LO:HI]
+#                                               [--epsprime] [--dE LO:HI] [--dms-param] [--dmd-param] [--range NAME LO:HI ...]
 #   (default) all five shifts dS (Ftt), dX, dY, dZ, dC7 free, rare-decay measurements in the likelihood
 #   --zdom        Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance; dC is CMFV_dX, on the
 #                 overlap [-3, 1.5] of the dX, dY, dZ ranges; CMFV_dY and CMFV_dZ are fixed and ignored)
@@ -18,12 +18,12 @@
 #   --dms-param   Delta M_s parametrization (flag CMFV_DMsParametrization): the theory value of Delta M_s, CMFV_DMsTh,
 #                 is sampled (flat, measurement +- 50 sigma) and BBs1 is derived from it; BBs1 is fixed as a
 #                 parameter and its lattice prior is put on the derived value (Observable BBs1); the Jacobian is in
-#                 the model. Same posterior, without the Ftt - f_Bs^2 B_Bs degeneracy in the sampled coordinates.
+#                 the model. The derived Gaussian weight has no hard five-sigma cutoff.
 #   --dmd-param   Delta M_d parametrization (flag CMFV_DMdParametrization): the theory value of Delta M_d, CMFV_DMdTh,
 #                 is sampled (flat, measurement +- 50 sigma) and BBsoBBd is derived from it; BBsoBBd is fixed as a
 #                 parameter and its lattice prior is put on the derived value (Observable BBsoBBd); the Jacobian is in
-#                 the model. Same posterior, without the B_Bs/B_Bd - CKM degeneracy of Delta M_d in the sampled coordinates.
-#   --range NAME LO:HI  flat prior of the shift NAME (Ftt, CMFV_dX, ...) restricted to [LO, HI], applied last
+#                 the model. The derived Gaussian weight has no hard five-sigma cutoff.
+#   --range NAME LO:HI  set the flat prior of a free shift to [LO, HI] with finite LO < HI, applied last
 #                 (repeatable): one sign region of the free fit per run, e.g.
 #                 --range CMFV_dX -6:-2 --range CMFV_dY -3:-0.95 --range CMFV_dC7 -0.6:0.5
 #   --dE LO:HI    shift of the gluon-penguin function E free with a flat prior on [LO, HI] (CMFV_dE, default 0;
@@ -33,6 +33,25 @@ set -e
 HERE=$(cd $(dirname $0) && pwd); HF=$(cd $HERE/../../.. && pwd)
 OUT=$1; shift || true
 [ -n "$OUT" ] || { sed -n 2,10p $0; exit 1; }
+fail() { echo "$*" >&2; exit 1; }
+
+# Store the midpoint and half-width with enough digits to round-trip through HEPfit.
+flat_prior() {
+  local number='[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?'
+  [[ $1 =~ ^$number:$number$ ]] || return 1
+  LC_ALL=C awk -v lo="${1%:*}" -v hi="${1#*:}" -v allow_fixed="${2:-0}" 'BEGIN {
+    # A valid decimal such as 1e999 can overflow during conversion.
+    if (tolower(sprintf("%g %g", lo, hi)) ~ /inf|nan/) exit 1
+    # Presets and --dE also support a fixed value. --range always requires a free shift.
+    if (allow_fixed && lo == hi) { printf "%.17g 0. 0", lo; exit }
+    # Halve first to avoid overflow. Both endpoints must remain distinct from the midpoint.
+    mid = lo / 2 + hi / 2
+    half = hi / 2 - lo / 2
+    if (!(lo < mid && mid < hi && mid - half < mid && mid < mid + half)) exit 1
+    printf "%.17g 0. %.17g", mid, half
+  }'
+}
+
 ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0; DMDP=0; RANGES=()
 while [ $# -gt 0 ]; do
   a=$1
@@ -40,8 +59,16 @@ while [ $# -gt 0 ]; do
     --epsprime) EPSP=1 ;;
     --dms-param) DMSP=1 ;;
     --dmd-param) DMDP=1 ;;
-    --range) [[ $3 =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--range NAME LO:HI"; exit 1; }; RANGES+=("$2 $3"); shift 2 ;;
-    --dE) DE=$2; shift; [[ $DE =~ ^-?[0-9.]+:-?[0-9.]+$ ]] || { echo "--dE LO:HI"; exit 1; } ;;
+    --range)
+      [ $# -ge 3 ] || fail "usage: --range NAME LO:HI"
+      case $2 in
+        Ftt|CMFV_dX|CMFV_dY|CMFV_dZ|CMFV_dC7|CMFV_dE) ;;
+        *) fail "--range: unknown CMFV shift '$2'" ;;
+      esac
+      prior=$(flat_prior "$3") || fail "--range $2: expected finite LO:HI with LO < HI, got '$3'"
+      RANGES+=("$2 $prior")
+      shift 2 ;;
+    --dE) DE=$(flat_prior "$2" 1) || fail "--dE: expected finite LO:HI with LO <= HI"; shift ;;
     --zdom) ZDOM=1 ;;
     --smlike) SMLIKE=1 ;;
     --predictions) PRED=1 ;;
@@ -51,7 +78,19 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-mkdir -p $OUT && cp -r $HF/Configurations/Temporary/UTFit/Winter27/Current/. $OUT/ && cd $OUT
+# Check the final mode before touching the run directory, regardless of option order.
+if [ "$DMSP" = 1 ] && [ "$SM" = 1 ]; then fail "--dms-param needs Ftt free (not with --sm)"; fi
+for r in "${RANGES[@]}"; do
+  n=${r%% *}
+  [ "$SM" = 0 ] || fail "--range $n: all shifts are fixed by --sm"
+  case $n in
+    CMFV_dY|CMFV_dZ) [ "$ZDOM" = 0 ] || fail "--range $n: use CMFV_dX for the common shift with --zdom" ;;
+    CMFV_dE) [[ -n $DE && ${DE##* } != 0 ]] || fail "--range CMFV_dE requires a free shift with --dE" ;;
+  esac
+done
+mkdir -p "$OUT"
+cp -r "$HF/Configurations/Temporary/UTFit/Winter27/Current/." "$OUT/"
+cd "$OUT"
 rm -f generateConf.sh run_*.sh submit_job*.sh NPDF2.conf NPWC*.conf UTfit_NP.conf
 cp $HERE/*.conf .
 # B -> K(*) form factors: the dedicated B -> K nu nu configuration when available (cubic DM expansion)
@@ -71,8 +110,16 @@ if [ $PRED = 1 ]; then
   mv Observables_CMFV_predictions.conf Observables_CMFV.conf
   sed -i -E '/^ModelParameter\s+CMFV_r_/d' CMFV.conf
 else rm -f Observables_CMFV_predictions.conf; fi
-# flat prior on [lo, hi]: "ModelParameter name ave 0. errf"
-setflat() { awk -v lo=$2 -v hi=$3 'BEGIN{printf "%g %g\n", (lo + hi) / 2, (hi - lo) / 2}' | { read a f; sed -i -E "s/^(ModelParameter\s+$1\s+).*/\1$a     0.   $f/" CMFV.conf; }; }
+# Only preset names and the literal shift names validated above reach this replacement.
+set_prior() {
+  grep -qE "^ModelParameter\s+$1\s" CMFV.conf || fail "Missing shift $1 in CMFV.conf"
+  sed -i -E "s/^(ModelParameter\s+$1\s+).*/\1$2/" CMFV.conf
+}
+setflat() {
+  local prior
+  prior=$(flat_prior "$2:$3" 1)
+  set_prior "$1" "$prior"
+}
 if [ $ZDOM = 1 ]; then
   setflat CMFV_dX -3 1.5; setflat CMFV_dY 0 0; setflat CMFV_dZ 0 0
   echo "ModelFlag       CMFV_ZPenguinDominance  true" >> CMFV.conf
@@ -83,15 +130,12 @@ fi
 if [ $SMLIKE = 1 ]; then setflat CMFV_dC7 -0.6 0.5; fi
 if [ -n "$DE" ]; then
   grep -qE '^ModelParameter\s+CMFV_dE\s' CMFV.conf || sed -i -E '/^ModelParameter\s+CMFV_dC7\s/a ModelParameter  CMFV_dE     0.     0.   0.' CMFV.conf
-  setflat CMFV_dE ${DE%%:*} ${DE##*:}
+  set_prior CMFV_dE "$DE"
 fi
 for r in "${RANGES[@]}"; do
-  n=${r%% *}; v=${r#* }
-  grep -qE "^ModelParameter\s+$n\s" CMFV.conf || { echo "--range: $n is not a parameter of CMFV.conf"; exit 1; }
-  setflat $n ${v%%:*} ${v##*:}
+  set_prior "${r%% *}" "${r#* }"
 done
 if [ $DMSP = 1 ]; then
-  [ $SM = 1 ] && { echo "--dms-param needs Ftt free (not with --sm)"; exit 1; }
   read B EB <<< "$(awk '$1=="ModelParameter" && $2=="BBs1" {print $3, $4}' UTfit.conf)"
   read M EM <<< "$(awk '$1=="Observable" && $2=="Dms" {for (i=1; i<=NF; i++) if ($i=="weight") print $(i+1), $(i+2)}' UTfit.conf)"
   [ -n "$B" ] && [ -n "$EB" ] && [ -n "$M" ] && [ -n "$EM" ] || { echo "--dms-param: BBs1 or Dms not found in UTfit.conf"; exit 1; }
