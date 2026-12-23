@@ -632,6 +632,19 @@ public:
      * @return a boolean that is true if the execution is successful
      */
     virtual bool PostUpdate();
+
+    /**
+     * @brief The logarithm of a factor multiplying the prior of the sampled parameters, added to the log-likelihood
+     * by MonteCarloEngine.
+     * @details For models whose sampled parameters are a change of variables of their physical parameters, this
+     * is the log of the Jacobian, so that the prior on the physical parameters is the one given in the
+     * configuration (e.g. CMFV with the flag CMFV_DMsParametrization). Zero by default.
+     * @return the log of the prior factor at the current point
+     */
+    virtual double getLogPriorCorrection() const
+    {
+        return 0.;
+    }
     
     const int getIterationNo() const
     {

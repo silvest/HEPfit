@@ -673,6 +673,8 @@ double MonteCarloEngine::ComputeLogLikelihood(const std::vector<double>& paramet
         }
     }
     CGOBeingComputed = NULL;
+    // prior factor of a model whose sampled parameters are a change of variables (log-Jacobian; zero by default)
+    logprob += Mod->getLogPriorCorrection();
     if (!std::isfinite(logprob) || !Mod->isQCDsuccess() || !Mod->isSMSuccess()) {
         NumOfDiscardedEvents++;
 #ifdef _MCDEBUG
