@@ -91,3 +91,14 @@ its per-observable weights do not include the Jacobian.
 
 Run `python3 Configurations/Temporary/UTFit/test_setup_mixing.py` from the repository root. The test
 generates every subset, checks the priors and measurements, and exercises the CMFV aliases without a build.
+
+With an MPI-enabled analysis executable, NumPy and uproot, run the following end-to-end check.
+
+```sh
+python3 Configurations/Temporary/UTFit/test_mixing_chains.py --analysis build/Analysis/analysis
+```
+
+It fixes the unrelated inputs and compares the stored log posterior at each sample against the six
+Gaussian densities and the analytic Jacobian. It covers classic and transformed SM fits and a signed
+NPDF2 fit. Enable `HEPFIT_BUILD_MODEL_TESTS` at CMake configuration time and run
+`ctest -R HEPfit_mixingCoordinates` in the build directory to test the complex interference solutions.
