@@ -33,8 +33,8 @@ ModelParameter::ModelParameter(std::string name_in, double central, Intervals in
       flatIntervals(std::move(intervals))
 {
     const std::string context = "ModelParameter " + name + " flat_intervals: ";
-    if (flatIntervals.size() < 2)
-        throw std::runtime_error(context + "expected at least two intervals");
+    if (flatIntervals.empty())
+        throw std::runtime_error(context + "expected at least one interval");
     bool containsCentral = false;
     for (const auto& interval : flatIntervals) {
         if (!std::isfinite(interval.first) || !std::isfinite(interval.second) || interval.first >= interval.second)

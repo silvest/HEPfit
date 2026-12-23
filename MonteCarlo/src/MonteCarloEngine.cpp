@@ -361,14 +361,16 @@ void MonteCarloEngine::DefineParameters() {
             } else
                 DPars[it->getname()] = 0.;
             BCParameter& parameter = GetParameter(k);
-            if (!it->getFlatIntervals().empty()) {
+            if (it->getFlatIntervals().size() == 1) {
+                parameter.SetPriorConstant();
+            } else if (it->getFlatIntervals().size() > 1) {
 #if HEPFIT_BAT_HAS_DISJOINT_FLAT_PRIOR
                 setPrior(parameter, std::make_unique<BCDisjointFlatPrior>(it->getFlatIntervals()), 0);
                 // A random point in the bounding range can have vanishingly little chance
                 // of landing in the support. An explicit MCMCInitialPosition overrides this.
                 SetInitialPositionScheme(BCEngineMCMC::kInitRandomPrior);
 #else
-                throw std::runtime_error("flat_intervals requires bat_MPI with BCDisjointFlatPrior support. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+                throw std::runtime_error("Multiple flat_intervals require bat_MPI with BCDisjointFlatPrior support. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
             } else if (it->geterrf() == 0.)
                 setPrior(parameter, std::make_unique<BCGaussianPrior>(it->getave(), it->geterrg()), 0);
