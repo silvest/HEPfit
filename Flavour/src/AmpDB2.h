@@ -12,6 +12,7 @@ class StandardModel;
 #include "StandardModel.h"
 #include "OrderScheme.h"
 #include "gslpp.h"
+#include <utility>
 
 /**
  * @addtogroup Flavour
@@ -62,6 +63,10 @@ public:
 
     /// Phase of M21 from the full matching, including the phenomenological Bd or Bs phase.
     static double mixingPhase(const StandardModel& model, QCD::meson meson);
+
+    /// Full NLO coefficients (a,b) of M21 = a B1 + b, before the 2 C_B factor.
+    /// Use meson = 0 for Bd and 1 for Bs.
+    static std::pair<gslpp::complex, gslpp::complex> mixingTerms(const StandardModel& model, int meson);
 
     enum mass_schemes {pole, MSbar, PS, only1overmb, MSbar_partialNNLO, PS_partialNNLO, MSbar_partialN3LO, PS_partialN3LO}; //mass schemes
     enum quark {d,s};   /*quark index i used for $B_i$*/

@@ -59,11 +59,7 @@ bool myModel::Update(const std::map<std::string, double>& DPars)
 
     if (UpdateError) return (false);
 
-    if(!PostUpdate()) return (false);
-
-    return (true);
-
-    return (true);
+    return PostUpdate() && updateMixingParameters();
 }
 
 /* Postupdate method to update whatever is needed after the model parameters are updated */

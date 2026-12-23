@@ -384,6 +384,18 @@ void MonteCarloEngine::DefineParameters() {
         }
 
     }
+    // DPars holds the names of the varied inputs after resolving correlated groups.
+    // A derived bag must have a fixed placeholder, otherwise its prior is counted twice.
+    const auto checkMixingInput = [&](bool enabled, const std::string& bag, const std::string& coordinate) {
+        if (enabled && DPars.count(bag))
+            throw std::runtime_error("Fix ModelParameter " + bag + " when sampling " + coordinate
+                                     + " and put its lattice constraint on the derived observable");
+        if (!enabled && (DPars.count(coordinate) || DPars.count("CMFV_" + coordinate)))
+            throw std::runtime_error("Cannot vary " + coordinate + " without its mixing parametrization flag");
+    };
+    checkMixingInput(Mod->getFlagDMsParametrization(), "BBs1", "DMsTh");
+    checkMixingInput(Mod->getFlagDMdParametrization(), "BBsoBBd", "DMdTh");
+    checkMixingInput(Mod->getFlagEpsilonKParametrization(), "BK1", "EpsilonKTh");
     if (unknownParameters.size() > 0 && rank == 0) {
         std::cout << "\n" << std::endl;
         for (std::vector<std::string>::iterator it = unknownParameters.begin(); it != unknownParameters.end(); it++)

@@ -184,9 +184,7 @@ bool GeneralSUSY::Update(const std::map<std::string, double>& DPars)
     
     if (UpdateError) return (false);
     
-    if(!PostUpdate()) return (false);
-    
-    return (true);
+    return PostUpdate() && updateMixingParameters();
 }
 
 bool GeneralSUSY::PostUpdate()

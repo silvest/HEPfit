@@ -11,7 +11,7 @@
 class StandardModel;
 #include "gslpp.h"
 #include "OrderScheme.h"
-#include "gslpp.h"
+#include <utility>
 
 
 /**
@@ -42,6 +42,9 @@ protected:
     * @param[in] order the %QCD order of the computation
     */
     gslpp::complex AmpDK(orders order);
+
+    /// Full NLO coefficients (a,b) of AmpDK = a BK1 + b.
+    static std::pair<gslpp::complex, gslpp::complex> kaonMixingTerms(const StandardModel& model);
     
     /**
     * 

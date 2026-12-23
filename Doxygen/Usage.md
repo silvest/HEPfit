@@ -88,6 +88,19 @@ Each line has to be written as follows:
       ModelFlag <name> <value>
 ~~~~~~~~~~~~~~~~   
 
+   The independent model flags `DMsParametrization`, `DMdParametrization`
+   and `EpsilonKParametrization` enable the sampled mixing coordinates
+   `DMsTh`, `DMdTh` and `EpsilonKTh`. They default to false. Fix the
+   corresponding inputs `BBs1`, `BBsoBBd` and `BK1` and apply their lattice
+   constraints to the derived observables. Keep each experimental constraint
+   on the physical prediction once. HEPfit supplies the inverse Jacobian.
+
+   For either B coordinate set `FlagCsi false`. With only Q1, the coordinate
+   equals the mass difference. With interfering operators it is a signed
+   projection and the sampling range must cover both signs. The example
+   `Configurations/Temporary/UTFit/setup_mixing.sh` generates these inputs
+   with `--signed` and restores the original bag inputs with `--classic`.
+
 3. __A model parameter__ is given in the format:
 ~~~~~~~~~~~~~~~~
     %ModelParameter <name> <central value> <Gaussian error> <flat error>

@@ -641,10 +641,13 @@ public:
      * configuration (e.g. CMFV with the flag CMFV_DMsParametrization). Zero by default.
      * @return the log of the prior factor at the current point
      */
-    virtual double getLogPriorCorrection() const
-    {
-        return 0.;
-    }
+    virtual double getLogPriorCorrection() const { return mixingLogJacobian; }
+
+    /// Sample the signed component of the B mixing amplitude along the Q1 contribution.
+    bool getFlagDMsParametrization() const { return FlagDMsParametrization; }
+    bool getFlagDMdParametrization() const { return FlagDMdParametrization; }
+    /// Sample the signed prediction for epsilon_K and derive BK1.
+    bool getFlagEpsilonKParametrization() const { return FlagEpsilonKParametrization; }
     
     const int getIterationNo() const
     {
@@ -3500,6 +3503,11 @@ virtual const double getmq(const QCD::quark q, const double mu) const
 
     ////////////////////////////////////////////////////////////////////////
 protected:
+    /// Run after the complete virtual PostUpdate, including model-specific matching.
+    bool updateMixingParameters();
+
+    // CMFV exposes the same two coordinates under its original parameter names.
+    double DMsTh = 0., DMdTh = 0.;
 
     /// SM one-loop H -> gamma gamma form factor, with tauW = 4 M_W^2 / m_H^2.
     gslpp::complex hGammaGammaFormFactor(const double tauW) const;
@@ -3852,6 +3860,11 @@ protected:
     /* END: REMOVE FROM THE PACKAGE */
     ////////////////////////////////////////////////////////////////////////    
 private:
+    bool FlagDMsParametrization = false;
+    bool FlagDMdParametrization = false;
+    bool FlagEpsilonKParametrization = false;
+    double EpsilonKTh = 0.;
+    double mixingLogJacobian = 0.;
     EWSMcache* myEWSMcache; ///< A pointer to an object of type EWSMcache.
     EWSMOneLoopEW* myOneLoopEW; ///< A pointer to an object of type EWSMOneLoopEW.
     EWSMTwoLoopQCD* myTwoLoopQCD; ///< A pointer to an object of type EWSMTwoLoopQCD.

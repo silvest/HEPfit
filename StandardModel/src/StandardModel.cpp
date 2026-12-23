@@ -5,12 +5,15 @@
  * For the licensing terms see doc/COPYING.
  */
 
+#include <cmath>
 #include <iostream>
 #include <math.h>
 #include <stdlib.h>
 #include <stdexcept>
 #include <gsl/gsl_sf_zeta.h>
 #include "StandardModel.h"
+#include "AmpDB2.h"
+#include "EpsilonK.h"
 #include "EWSMcache.h"
 #include "EWSMOneLoopEW.h"
 #include "EWSMTwoLoopQCD.h"
@@ -115,6 +118,9 @@ SMM(*this), SMFlavour(*this), Ye(3, 3, 0.)
     leptons[MU] = Particle("MU", 0., 0., 0., -1., -.5);
     leptons[TAU] = Particle("TAU", 0., 0., 0., -1., -.5);
 
+    ModelParamMap.insert(std::make_pair("DMsTh", std::cref(DMsTh)));
+    ModelParamMap.insert(std::make_pair("DMdTh", std::cref(DMdTh)));
+    ModelParamMap.insert(std::make_pair("EpsilonKTh", std::cref(EpsilonKTh)));
     ModelParamMap.insert(std::make_pair("Mz", std::cref(Mz)));
     ModelParamMap.insert(std::make_pair("AlsMz", std::cref(AlsMz)));
     ModelParamMap.insert(std::make_pair("GF", std::cref(GF)));
@@ -225,7 +231,63 @@ bool StandardModel::PreUpdate()
 
 bool StandardModel::Update(const std::map<std::string, double>& DPars)
 {
-    return QCD::Update(DPars);
+    // Let the most-derived PostUpdate finish updating the matching coefficients first.
+    return QCD::Update(DPars) && updateMixingParameters();
+}
+
+bool StandardModel::updateMixingParameters()
+{
+    mixingLogJacobian = 0.;
+    if (!FlagDMsParametrization && !FlagDMdParametrization && !FlagEpsilonKParametrization)
+        return true;
+
+    double logJac = 0.;
+    const auto positive = [](double x) { return x > 0. && std::isfinite(x); };
+    // M21 = a B + b. Project onto a, so the coordinate is signed and invertible
+    // even when destructive interference gives two bags at the same Delta M.
+    // For Q1 alone this is just Delta M. The likelihood always uses 2 C |M21|.
+    const auto invertB = [&](int meson, double C, double u, double& bag) {
+        const auto terms = AmpDB2::mixingTerms(*this, meson);
+        const auto& a = terms.first;
+        const auto& b = terms.second;
+        const double norm = std::hypot(a.real(), a.imag());
+        const double slope = 2. * C * norm;
+        if (!positive(slope)) return false;
+        const double projection = (a.real() / norm) * b.real() + (a.imag() / norm) * b.imag();
+        bag = (u - 2. * C * projection) / slope;
+        logJac -= std::log(slope);
+        return positive(bag);
+    };
+
+    double bs = 0., bd = 0., bk = 0.;
+    if (FlagDMsParametrization || FlagDMdParametrization) {
+        bs = getBBs().getBpars()(0);
+        if (FlagDMsParametrization && !invertB(1, getCBs(), DMsTh, bs)) return false;
+        if (!positive(bs)) return false;
+        if (FlagDMdParametrization) {
+            if (!invertB(0, getCBd(), DMdTh, bd)) return false;
+            // The original input is r = BBs1/BBd1. At fixed BBs1, |dr/dBBd1| = r/BBd1.
+            const double r = bs / bd;
+            if (!positive(r)) return false;
+            logJac += std::log(r) - std::log(bd);
+        } else if (!positive(getBBsoBBdCurrent()) || !positive(bs / getBBsoBBdCurrent()))
+            return false;
+    }
+    if (FlagEpsilonKParametrization) {
+        const auto terms = EpsilonK::mixingTerms(*this);
+        if (!positive(std::abs(terms.first))) return false;
+        bk = (EpsilonKTh - terms.second) / terms.first;
+        if (!positive(bk)) return false;
+        logJac -= std::log(std::abs(terms.first));
+    }
+
+    // Commit together, so a failed inversion cannot leave partially derived bags.
+    if (!isQCDsuccess() || !isSMSuccess() || !std::isfinite(logJac)) return false;
+    if (FlagDMsParametrization) setBBs1Derived(bs);
+    if (FlagDMdParametrization) setBBd1Derived(bd);
+    if (FlagEpsilonKParametrization) setBK1Derived(bk);
+    mixingLogJacobian = logJac;
+    return true;
 }
 
 bool StandardModel::PostUpdate()
@@ -270,7 +332,13 @@ bool StandardModel::PostUpdate()
 
 void StandardModel::setParameter(const std::string name, const double& value)
 {
-    if (name.compare("Mz") == 0) {
+    if (name == "DMsTh")
+        DMsTh = value;
+    else if (name == "DMdTh")
+        DMdTh = value;
+    else if (name == "EpsilonKTh")
+        EpsilonKTh = value;
+    else if (name.compare("Mz") == 0) {
         Mz = value;
         QCD::setParameter("MAls", value);
     } else if (name.compare("AlsMz") == 0) {
@@ -360,6 +428,25 @@ void StandardModel::setParameter(const std::string name, const double& value)
 
 bool StandardModel::CheckParameters(const std::map<std::string, double>& DPars)
 {
+    const auto requireCoordinate = [&](const std::string& name) {
+        const std::string alias = "CMFV_" + name;
+        const bool legacy = isModelParam(alias) && DPars.count(alias);
+        if (legacy && DPars.count(name))
+            throw std::runtime_error("Specify only one of " + name + " and " + alias);
+        if (!legacy && !DPars.count(name))
+            throw std::runtime_error("Missing mixing coordinate ModelParameter " + name);
+    };
+    if (FlagDMsParametrization || FlagDMdParametrization) {
+        if (usesCsi())
+            throw std::runtime_error("B mixing coordinates require ModelFlag FlagCsi false (BBs1 and BBsoBBd inputs)");
+        if (FlagDMsParametrization) requireCoordinate("DMsTh");
+        if (FlagDMdParametrization) requireCoordinate("DMdTh");
+        initializeBParameter("BBs");
+    }
+    if (FlagEpsilonKParametrization) {
+        requireCoordinate("EpsilonKTh");
+        addParameters(EpsilonK(*this).getParametersForObservable());
+    }
     for (std::string name : SMvars) {
         if (!FlagWolfenstein) {
             if (name == "lambda")
@@ -454,7 +541,17 @@ void StandardModel::computeYukawas()
 bool StandardModel::setFlag(const std::string name, const bool value)
 {
     bool res = false;
-    if (name.compare("CacheInStandardModel") == 0) {
+    // NPbase forwards flags to its SM reference. Only the full model is fitted.
+    if (name == "DMsParametrization") {
+        FlagDMsParametrization = value && !isSliced;
+        return true;
+    } else if (name == "DMdParametrization") {
+        FlagDMdParametrization = value && !isSliced;
+        return true;
+    } else if (name == "EpsilonKParametrization") {
+        FlagEpsilonKParametrization = value && !isSliced;
+        return true;
+    } else if (name.compare("CacheInStandardModel") == 0) {
         setFlagCacheInStandardModel(value);
         res = true;
     } else if (name.compare("CacheInEWSMcache") == 0) {
