@@ -46,9 +46,11 @@ bool GeneralTHDMZ2::Update(const std::map<std::string, double>& DPars)
 {
     if (!PreUpdate()) return (false);
 
-    // Run the two model updates in NPbase::Update, deferring the mixing
-    // inversion until the second pass has imposed all Z2 relations below.
-    if (!trueSM.Update(DPars) || !QCD::Update(DPars)) return (false);
+    {
+        // Invert the mixing amplitudes only once the second pass has imposed all Z2 relations below.
+        const DeferMixingUpdate defer(*this);
+        if (!GeneralTHDM::Update(DPars)) return (false);
+    }
 
     UpdateError = false;
 

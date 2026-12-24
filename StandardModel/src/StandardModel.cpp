@@ -215,7 +215,9 @@ bool StandardModel::Init(const std::map<std::string, double>& DPars)
     myDPars["MAls"] = myDPars.at("Mz");
     if (FlagFixMuwMut)
         myDPars["mut"] = myDPars.at("muw") * 163. / 80.4 ;
-    return (QCD::Init(myDPars));
+    if (!QCD::Init(myDPars)) return (false);
+    requireMixingUpdate();
+    return (true);
 }
 
 bool StandardModel::PreUpdate()
@@ -235,9 +237,21 @@ bool StandardModel::Update(const std::map<std::string, double>& DPars)
     return QCD::Update(DPars) && updateMixingParameters();
 }
 
+void StandardModel::requireMixingUpdate() const
+{
+    if ((FlagDMsParametrization || FlagDMdParametrization || FlagEpsilonKParametrization)
+            && mixingIterationNo != iterationNo)
+        throw std::logic_error("The model " + getModelName() + " does not derive the bag parameters from the sampled "
+                               "mixing coordinates: end its Update() with "
+                               "\"return PostUpdate() && updateMixingParameters();\"");
+}
+
 bool StandardModel::updateMixingParameters()
 {
+    if (mixingUpdateDeferred) return true;
+    mixingIterationNo = iterationNo;
     mixingLogJacobian = 0.;
+    DMsInterference = DMdInterference = false;
     if (!FlagDMsParametrization && !FlagDMdParametrization && !FlagEpsilonKParametrization)
         return true;
 
@@ -246,7 +260,7 @@ bool StandardModel::updateMixingParameters()
     // M21 = a B + b. Project onto a, so the coordinate is signed and invertible
     // even when destructive interference gives two bags at the same Delta M.
     // For Q1 alone this is just Delta M. The likelihood always uses 2 C |M21|.
-    const auto invertB = [&](int meson, double C, double u, double& bag) {
+    const auto invertB = [&](QCD::meson meson, double C, double u, double& bag, bool& interference) {
         const auto terms = AmpDB2::mixingTerms(*this, meson);
         const auto& a = terms.first;
         const auto& b = terms.second;
@@ -256,16 +270,18 @@ bool StandardModel::updateMixingParameters()
         const double projection = (a.real() / norm) * b.real() + (a.imag() / norm) * b.imag();
         bag = (u - 2. * C * projection) / slope;
         logJac -= std::log(slope);
+        // Above rounding, operators other than Q1 contribute.
+        interference = std::hypot(b.real(), b.imag()) > 1.e-10 * norm * std::abs(bag);
         return positive(bag);
     };
 
     double bs = 0., bd = 0., bk = 0.;
     if (FlagDMsParametrization || FlagDMdParametrization) {
         bs = getBBs().getBpars()(0);
-        if (FlagDMsParametrization && !invertB(1, getCBs(), DMsTh, bs)) return false;
+        if (FlagDMsParametrization && !invertB(QCD::B_S, getCBs(), DMsTh, bs, DMsInterference)) return false;
         if (!positive(bs)) return false;
         if (FlagDMdParametrization) {
-            if (!invertB(0, getCBd(), DMdTh, bd)) return false;
+            if (!invertB(QCD::B_D, getCBd(), DMdTh, bd, DMdInterference)) return false;
             // The original input is r = BBs1/BBd1. At fixed BBs1, |dr/dBBd1| = r/BBd1.
             const double r = bs / bd;
             if (!positive(r)) return false;

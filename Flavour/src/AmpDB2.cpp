@@ -249,12 +249,12 @@ gslpp::complex AmpDB2::M21_Bs(const StandardModel& mySM, orders order)
     return bMixingAmplitude(mySM, true, order);
 }
 
-std::pair<gslpp::complex, gslpp::complex> AmpDB2::mixingTerms(const StandardModel& model, int meson)
+std::pair<gslpp::complex, gslpp::complex> AmpDB2::mixingTerms(const StandardModel& model, QCD::meson meson)
 {
-    if (meson != 0 && meson != 1)
-        throw std::invalid_argument("AmpDB2::mixingTerms requires 0 (Bd) or 1 (Bs)");
+    if (meson != QCD::B_D && meson != QCD::B_S)
+        throw std::invalid_argument("AmpDB2::mixingTerms requires Bd or Bs");
     gslpp::complex slope;
-    const auto offset = bMixingAmplitude(model, meson == 1, FULLNLO, &slope);
+    const auto offset = bMixingAmplitude(model, meson == QCD::B_S, FULLNLO, &slope);
     return {slope, offset};
 }
 

@@ -5,9 +5,11 @@
 #include "DmBs.h"
 #include "EpsilonK.h"
 #include "FlavourWilsonCoefficient_DF2.h"
+#include "GeneralTHDMZ2.h"
 #include "NPDF2.h"
 #include "SUSYMassInsertion.h"
 #include <cmath>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -103,6 +105,101 @@ void roundTrip(Inputs p, int flags, const std::string& prefix = "")
     equal(converted.getLogPriorCorrection(), std::log(jacobian), "log Jacobian");
 }
 
+// A model with its own Update() that does not derive the bags has to be refused, not fitted with the placeholders.
+struct ForgetfulModel : StandardModel {
+    bool deriveBags = false;
+    bool Update(const Inputs& p) override
+    {
+        if (!PreUpdate()) return false;
+        for (const auto& x : p) setParameter(x.first, x.second);
+        return PostUpdate() && (!deriveBags || updateMixingParameters());
+    }
+};
+
+void missingUpdate(Inputs p)
+{
+    p["DMsTh"] = 17.;
+    p["DMdTh"] = .5;
+    p["EpsilonKTh"] = 2.2e-3;
+    const auto refused = [](const auto& call) {
+        try {
+            call();
+        } catch (const std::logic_error& e) {
+            return std::string(e.what()).find("updateMixingParameters") != std::string::npos;
+        }
+        return false;
+    };
+    ForgetfulModel unused;
+    init(unused, p); // no flag, nothing to derive
+    equal(unused.getLogPriorCorrection(), 0., "Jacobian without flags");
+    for (int flag : {Bs, Bd, K}) {
+        ForgetfulModel model;
+        require(refused([&] { init(model, p, flag); }), "missing mixing update not detected at Init");
+    }
+    // Also when only a later update misses the call.
+    ForgetfulModel model;
+    model.deriveBags = true;
+    init(model, p, Bs | Bd | K);
+    require(std::isfinite(model.getLogPriorCorrection()), "Jacobian after a complete update");
+    model.deriveBags = false;
+    require(model.Update(p), "incomplete update");
+    require(refused([&] { model.getLogPriorCorrection(); }), "stale Jacobian returned");
+}
+
+// The Yukawas of the Z2 model are final only after its second pass, and Q2 interferes with Q1.
+void twoHiggsDoublets(Inputs p)
+{
+    struct Model : GeneralTHDMZ2 {
+        Model()
+        {
+            require(setFlag("CPconservation", true), "CPconservation");
+            require(setFlag("ATHDMflag", true), "ATHDMflag");
+            require(setFlagStr("modelType", "type2"), "modelType");
+            require(setFlagStr("RGEorder", "LO"), "RGEorder");
+        }
+    };
+    setenv("HEPFITTABS", ".", 0); // THDM/tabs of the repository
+    for (const auto& name : GeneralTHDM::GeneralTHDMvars) p[name] = 0.;
+    p["mHp2"] = p["mH2sq"] = p["mH3sq"] = 600. * 600.;
+    p["Q_GTHDM"] = 3.;
+    p["bma"] = M_PI / 2.;
+    p["m12_2"] = 1.5e5;
+    p["logtb"] = 1.;
+    Model classic, converted;
+    init(classic, p);
+    const auto coordinates = [&] {
+        double jacobian = 1.;
+        for (auto meson : {QCD::B_S, QCD::B_D}) {
+            const auto terms = AmpDB2::mixingTerms(classic, meson);
+            const auto& a = terms.first;
+            const bool strange = meson == QCD::B_S;
+            const double bag = (strange ? classic.getBBs() : classic.getBBd()).getBpars()(0);
+            const double u = 2. * (a.conjugate() * (a * bag + terms.second)).real() / a.abs();
+            jacobian *= (strange ? 1. : p.at("BBsoBBd") / bag) / (2. * a.abs());
+            p[strange ? "DMsTh" : "DMdTh"] = u;
+        }
+        return jacobian;
+    };
+    coordinates();
+    init(converted, p, Bs | Bd);
+    for (double logtb : {-.2, 1.3}) {
+        p["logtb"] = logtb;
+        require(classic.Update(p), "classic THDM update");
+        const double jacobian = coordinates();
+        // Fixed inputs are not passed again in a fit.
+        auto varied = p;
+        varied.erase("BBs1");
+        varied.erase("BBsoBBd");
+        require(converted.Update(varied), "THDM update");
+        require(converted.hasDMsInterference(), "Q2 of the THDM not reported");
+        for (auto bag : {"BBs1", "BBsoBBd"})
+            equal(converted.getModelParam(bag), classic.getModelParam(bag), std::string("THDM ") + bag);
+        equal(DmBs(converted).computeThValue(), DmBs(classic).computeThValue(), "THDM Delta Ms");
+        equal(DmBd(converted).computeThValue(), DmBd(classic).computeThValue(), "THDM Delta Md");
+        equal(converted.getLogPriorCorrection(), std::log(jacobian), "THDM log Jacobian");
+    }
+}
+
 void interference(Inputs p)
 {
     using Model = FlavourWilsonCoefficient_DF2;
@@ -135,6 +232,7 @@ void interference(Inputs p)
     for (double delta : {-.03, .03, 0.}) {
         p["DMsTh"] = 2. * a.abs() * delta;
         require(converted.Update(p), "signed projection update");
+        require(converted.hasDMsInterference(), "interference not reported");
         equal(converted.getModelParam("BBs1"), centre + delta, "signed branch");
         equal(converted.getModelParam("BK1"), bk, "affine kaon inversion");
         equal(DmBs(converted).computeThValue(), 2. * a.abs() * std::hypot(delta, .1), "interfering mass");
@@ -147,6 +245,7 @@ void interference(Inputs p)
     p["DMsTh"] = 2. * sm.abs();
     p["EpsilonKTh"] = k * bk;
     require(converted.Update(p), "switch off Q4");
+    require(!converted.hasDMsInterference(), "interference reported with Q1 alone");
     equal(converted.getModelParam("BBs1"), centre, "BBs1 after matching update");
     equal(converted.getModelParam("BK1"), bk, "BK1 after matching update");
     p["EpsilonKTh"] = -k * bk;
@@ -176,6 +275,8 @@ int main()
         cmfv["CMFV_muNP"] = 4.8;
         roundTrip<CMFV>(cmfv, Bs | Bd, "CMFV_");
         interference(p);
+        missingUpdate(p);
+        twoHiggsDoublets(p);
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
