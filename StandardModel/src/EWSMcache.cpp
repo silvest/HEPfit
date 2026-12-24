@@ -13,11 +13,7 @@
 #include "EWSMcache.h"
 
 EWSMcache::EWSMcache(const StandardModel& SM_i)
-: SM(SM_i), PV(true),
-  // DeltaAlphaLepton enters Mw and the mixing coefficients at the very first
-  // update. Reused storage can otherwise look like a hit for the same masses.
-  logMZtoME_cache{}, logMZtoMMU_cache{}, logMZtoMTAU_cache{},
-  Bf_Mz2_Mz2_mf2_mf2_cache{}, Bf_Mz2_0_mf2_mf2_cache{}
+: SM(SM_i), PV(true)
 {
     FlagDebug = false;
     FlagCacheInEWSMcache = true; // use caches in the current class
@@ -38,13 +34,6 @@ EWSMcache::EWSMcache(const StandardModel& SM_i)
     B4 = -1.76280008707377;
     //double Li4_1_2 = ??;
     //B4 = 16.0*Li4_1_2 - 4.0*zeta2*log2*log2 + 2.0/3.0*pow(log2,4.0) - 13.0/2.0*zeta4;
-
-    // Initializations of the cache
-    for (int i = 0; i < 12; ++i) {
-        mf_atMz_cache[i] = 0.0;
-        for (int j = 0; j < StandardModel::NumSMParamsForEWPO; ++j)
-            mf_atMz_params_cache[i][j] = 0.0;
-    }
 }
 
 

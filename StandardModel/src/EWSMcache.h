@@ -901,90 +901,93 @@ private:
 
 
     ////////////////////////////////////////////////////////////////////////     
+    // Every cache starts from zero: a lookup reads the stored parameters before the
+    // first value is saved, and the masses it compares them with are not zero.
+
     // Caches for double variables
     // The size of the caches are equal to the number of relevant parameters
     // plus one. 
 
     /* Logarithms */
-    mutable double logMZtoME_cache[3]; ///< A cache of @f$\ln (M_Z/m_e)@f$.
-    mutable double logMZtoMMU_cache[3]; ///< A cache of @f$\ln (M_Z/m_\mu)@f$.
-    mutable double logMZtoMTAU_cache[3]; ///< A cache of @f$\ln (M_Z/m_\tau)@f$.
-    mutable double logMZtoMTOP_cache[3]; ///< A cache of @f$\ln (M_Z/m_t)@f$.
-    mutable double logMTOPtoMH_cache[3]; ///< A cache of @f$\ln (m_t/m_h)@f$.
-    mutable double log_cW2_cache[3]; ///< A cache of @f$\ln c_W^2@f$.
+    mutable double logMZtoME_cache[3] = {}; ///< A cache of @f$\ln (M_Z/m_e)@f$.
+    mutable double logMZtoMMU_cache[3] = {}; ///< A cache of @f$\ln (M_Z/m_\mu)@f$.
+    mutable double logMZtoMTAU_cache[3] = {}; ///< A cache of @f$\ln (M_Z/m_\tau)@f$.
+    mutable double logMZtoMTOP_cache[3] = {}; ///< A cache of @f$\ln (M_Z/m_t)@f$.
+    mutable double logMTOPtoMH_cache[3] = {}; ///< A cache of @f$\ln (m_t/m_h)@f$.
+    mutable double log_cW2_cache[3] = {}; ///< A cache of @f$\ln c_W^2@f$.
 
     /* Dilogarithm and Trilogarithm for two-loop QCD corrections */
-    mutable double Li2_MW2toMTOP2_cache[3]; ///< A cache of @f$\mathrm{Li}_2(M_W^2/m_t^2)@f$.
-    mutable double Li3_MW2toMTOP2_cache[3]; ///< A cache of @f$\mathrm{Li}_3(M_W^2/m_t^2)@f$.
-    mutable double Li3_for_F1_cache[3]; ///< A cache of @f$\mathrm{Li}_3(-M_W^2/m_t^2/(1-M_W^2/m_t^2))@f$.
+    mutable double Li2_MW2toMTOP2_cache[3] = {}; ///< A cache of @f$\mathrm{Li}_2(M_W^2/m_t^2)@f$.
+    mutable double Li3_MW2toMTOP2_cache[3] = {}; ///< A cache of @f$\mathrm{Li}_3(M_W^2/m_t^2)@f$.
+    mutable double Li3_for_F1_cache[3] = {}; ///< A cache of @f$\mathrm{Li}_3(-M_W^2/m_t^2/(1-M_W^2/m_t^2))@f$.
 
     /* One-loop functions */
-    mutable double A0_Mz2_Mw2_cache[3]; ///< A cache of a PV function.
-    mutable double A0_Mz2_mh2_cache[3]; ///< A cache of a PV function.
-    mutable double A0_Mw2_Mz2_cache[3]; ///< A cache of a PV function.
-    mutable double A0_Mw2_mh2_cache[3]; ///< A cache of a PV function.
-    mutable double A0_Mz2_Mz2_cache[2]; ///< A cache of a PV function.
-    mutable double A0_Mw2_Mw2_cache[2]; ///< A cache of a PV function.
+    mutable double A0_Mz2_Mw2_cache[3] = {}; ///< A cache of a PV function.
+    mutable double A0_Mz2_mh2_cache[3] = {}; ///< A cache of a PV function.
+    mutable double A0_Mw2_Mz2_cache[3] = {}; ///< A cache of a PV function.
+    mutable double A0_Mw2_mh2_cache[3] = {}; ///< A cache of a PV function.
+    mutable double A0_Mz2_Mz2_cache[2] = {}; ///< A cache of a PV function.
+    mutable double A0_Mw2_Mw2_cache[2] = {}; ///< A cache of a PV function.
 
     /**
      * @brief A cache array of a set of SM parameters, used together with #mf_atMz_cache
      */
-    mutable double mf_atMz_params_cache[12][StandardModel::NumSMParamsForEWPO];
-    mutable double mf_atMz_cache[12]; ///< A cache of the fermion masses at @f$\mu=M_Z@f$.
+    mutable double mf_atMz_params_cache[12][StandardModel::NumSMParamsForEWPO] = {};
+    mutable double mf_atMz_cache[12] = {}; ///< A cache of the fermion masses at @f$\mu=M_Z@f$.
 
     ////////////////////////////////////////////////////////////////////////     
     // Caches for complex variables
     // The size of the caches are equal to the number of relevant parameters
     // plus one. 
 
-    mutable double B0_Mz2_Mw2_mh2_Mw2_cache[5]; ///< A cache of a PV function.
-    mutable double B0_Mz2_0_mh2_Mw2_cache[5]; ///< A cache of a PV function.
-    mutable double B0_Mw2_Mz2_Mt2_Mt2_cache[5]; ///< A cache of a PV function.
-    mutable double B0_Mz2_Mz2_Mw2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mz2_Mz2_mh2_Mz2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mz2_Mw2_Mz2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mz2_Mw2_0_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mz2_0_Mz2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mz2_0_0_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mw2_Mz2_Mw2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mw2_Mw2_Mz2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mw2_Mw2_mh2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0_Mw2_Mw2_0_Mw2_cache[3]; ///< A cache of a PV function.
-    mutable double B0_Mz2_Mz2_mf2_mf2_cache[12][4]; ///< A cache of a PV function.
+    mutable double B0_Mz2_Mw2_mh2_Mw2_cache[5] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_0_mh2_Mw2_cache[5] = {}; ///< A cache of a PV function.
+    mutable double B0_Mw2_Mz2_Mt2_Mt2_cache[5] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_Mz2_Mw2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_Mz2_mh2_Mz2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_Mw2_Mz2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_Mw2_0_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_0_Mz2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_0_0_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mw2_Mz2_Mw2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mw2_Mw2_Mz2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mw2_Mw2_mh2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0_Mw2_Mw2_0_Mw2_cache[3] = {}; ///< A cache of a PV function.
+    mutable double B0_Mz2_Mz2_mf2_mf2_cache[12][4] = {}; ///< A cache of a PV function.
 
-    mutable double B0p_Mz2_0_mh2_Mw2_cache[5]; ///< A cache of a PV function.
-    mutable double B0p_Mz2_Mz2_mh2_Mz2_cache[4]; ///< A cache of a PV function.
-    mutable double B0p_Mz2_0_Mz2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0p_Mz2_Mz2_Mw2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0p_Mw2_Mw2_Mz2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0p_Mw2_Mw2_mh2_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double B0p_Mw2_Mw2_0_Mw2_cache[3]; ///< A cache of a PV function.
-    mutable double B0p_Mz2_Mz2_mf2_mf2_cache[12][4]; ///< A cache of a PV function.
+    mutable double B0p_Mz2_0_mh2_Mw2_cache[5] = {}; ///< A cache of a PV function.
+    mutable double B0p_Mz2_Mz2_mh2_Mz2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0p_Mz2_0_Mz2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0p_Mz2_Mz2_Mw2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0p_Mw2_Mw2_Mz2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0p_Mw2_Mw2_mh2_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double B0p_Mw2_Mw2_0_Mw2_cache[3] = {}; ///< A cache of a PV function.
+    mutable double B0p_Mz2_Mz2_mf2_mf2_cache[12][4] = {}; ///< A cache of a PV function.
 
-    mutable double B1_Mz2_0_mf2_mfprime2_cache[6][5]; ///< A cache of a PV function.
-    mutable double B1_Mz2_0_mfprime2_mf2_cache[6][5]; ///< A cache of a PV function.
-    mutable double B1_Mz2_Mw2_mf2_mfprime2_cache[6][6]; ///< A cache of a PV function.
-    mutable double B1_Mz2_Mw2_mfprime2_mf2_cache[6][6]; ///< A cache of a PV function.
+    mutable double B1_Mz2_0_mf2_mfprime2_cache[6][5] = {}; ///< A cache of a PV function.
+    mutable double B1_Mz2_0_mfprime2_mf2_cache[6][5] = {}; ///< A cache of a PV function.
+    mutable double B1_Mz2_Mw2_mf2_mfprime2_cache[6][6] = {}; ///< A cache of a PV function.
+    mutable double B1_Mz2_Mw2_mfprime2_mf2_cache[6][6] = {}; ///< A cache of a PV function.
 
-    mutable double B1p_Mw2_Mw2_mf2_mfprime2_cache[6][5]; ///< A cache of a PV function.
-    mutable double B1p_Mw2_Mw2_mfprime2_mf2_cache[6][5]; ///< A cache of a PV function.
+    mutable double B1p_Mw2_Mw2_mf2_mfprime2_cache[6][5] = {}; ///< A cache of a PV function.
+    mutable double B1p_Mw2_Mw2_mfprime2_mf2_cache[6][5] = {}; ///< A cache of a PV function.
 
-    mutable double Bf_Mz2_Mz2_mf2_mf2_cache[12][4]; ///< A cache of a PV function.
-    mutable double Bf_Mz2_0_mf2_mf2_cache[12][4]; ///< A cache of a PV function.
-    mutable double Bf_Mz2_Mw2_mfprime2_mf2_cache[6][6]; ///< A cache of a PV function.
-    mutable double Bf_Mz2_0_mfprime2_mf2_cache[6][5]; ///< A cache of a PV function.
-    mutable double Bf_Mw2_Mw2_mfprime2_mf2_cache[6][5]; ///< A cache of a PV function.
+    mutable double Bf_Mz2_Mz2_mf2_mf2_cache[12][4] = {}; ///< A cache of a PV function.
+    mutable double Bf_Mz2_0_mf2_mf2_cache[12][4] = {}; ///< A cache of a PV function.
+    mutable double Bf_Mz2_Mw2_mfprime2_mf2_cache[6][6] = {}; ///< A cache of a PV function.
+    mutable double Bf_Mz2_0_mfprime2_mf2_cache[6][5] = {}; ///< A cache of a PV function.
+    mutable double Bf_Mw2_Mw2_mfprime2_mf2_cache[6][5] = {}; ///< A cache of a PV function.
 
-    mutable double Bfp_Mz2_Mz2_mf2_mf2_cache[12][4]; ///< A cache of a PV function.
-    mutable double Bfp_Mw2_Mw2_mfprime2_mf2_cache[6][5]; ///< A cache of a PV function.
+    mutable double Bfp_Mz2_Mz2_mf2_mf2_cache[12][4] = {}; ///< A cache of a PV function.
+    mutable double Bfp_Mw2_Mw2_mfprime2_mf2_cache[6][5] = {}; ///< A cache of a PV function.
 
-    mutable double C0_Mz2_Mw2_Mt2_Mw2_cache[5]; ///< A cache of a PV function.
-    mutable double C0_Mz2_Mt2_Mw2_Mt2_cache[5]; ///< A cache of a PV function.
-    mutable double C0_Mz2_0_Mw2_0_cache[4]; ///< A cache of a PV function.
-    mutable double C0_Mz2_Mw2_0_Mw2_cache[4]; ///< A cache of a PV function.
-    mutable double C0_Mw2_Mw2_0_Mz2_cache[4]; ///< A cache of a PV function.
-    mutable double C0_Mw2_0_Mz2_0_cache[4]; ///< A cache of a PV function.
-    mutable double C0_Mz2_0_Mz2_0_cache[3]; ///< A cache of a PV function.
+    mutable double C0_Mz2_Mw2_Mt2_Mw2_cache[5] = {}; ///< A cache of a PV function.
+    mutable double C0_Mz2_Mt2_Mw2_Mt2_cache[5] = {}; ///< A cache of a PV function.
+    mutable double C0_Mz2_0_Mw2_0_cache[4] = {}; ///< A cache of a PV function.
+    mutable double C0_Mz2_Mw2_0_Mw2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double C0_Mw2_Mw2_0_Mz2_cache[4] = {}; ///< A cache of a PV function.
+    mutable double C0_Mw2_0_Mz2_0_cache[4] = {}; ///< A cache of a PV function.
+    mutable double C0_Mz2_0_Mz2_0_cache[3] = {}; ///< A cache of a PV function.
 
 
     ////////////////////////////////////////////////////////////////////////     
