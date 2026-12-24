@@ -61,6 +61,38 @@ def run(analysis, work, option):
     return result.stdout
 
 
+def check_kaon_support(weights, dk, classic, mixing):
+    # With all other SM inputs fixed the kaon factor separates and eps = dk * BK1.
+    # Integrate it independently of BAT's evidence estimators, using the actual
+    # sampling limits from the two runs. Common Gaussian constants cancel.
+    mean, sigma = weights["BK1"]
+    measured, error = weights["EpsilonK"]
+    lo, hi = classic["BK1"]
+    left, right = mixing["EpsilonKTh"]
+    assert left < dk * lo < dk * hi < right
+    width = right - left
+    nodes, coeffs = np.polynomial.legendre.leggauss(256)
+
+    def integrate(density, a, b):
+        x = (a + b) / 2 + nodes * (b - a) / 2
+        return (b - a) / 2 * np.dot(coeffs, density(x))
+
+    def density(bk):
+        return np.exp(-.5 * (((bk - mean) / sigma) ** 2 + ((dk * bk - measured) / error) ** 2))
+
+    def transformed(eps):
+        return density(eps / dk) / (dk * width)
+
+    original = integrate(density, lo, hi)
+    common = integrate(transformed, dk * lo, dk * hi)
+    full = integrate(transformed, left, right)
+    np.testing.assert_allclose(width * common, original, rtol=1.e-10, atol=0.)
+    # In this reduced fit the kaon likelihood pulls BK1 beyond the classic upper limit.
+    fraction = original / (width * full)
+    assert 0. < fraction < 1.e-8, fraction
+    print("fixed-SM kaon integral fraction within classic BK1 limits", fraction)
+
+
 def check(analysis, root):
     rows = [line.split() for line in INPUT.read_text().splitlines()]
     weights = {}
@@ -68,7 +100,8 @@ def check(analysis, root):
         weights[bag] = tuple(map(float, record(rows, "ModelParameter", bag)[2:4]))
         weights[obs] = tuple(map(float, record(rows, "Observable", obs)[8:10]))
 
-    constants = {}
+    log_constants = {}
+    bounds = {}
     for name, model, options in (("classic", "StandardModel", ["--classic"]),
                                  ("mixing", "StandardModel", []), ("signed", "NPDF2", ["--signed"])):
         work = root / name
@@ -86,6 +119,10 @@ def check(analysis, root):
         run(analysis, work, "mc.conf")
         with uproot.open(work / "MCout.root") as output:
             samples = output[model + "_mcmc"].arrays(library="np", how=dict)
+            parameters = output[model + "_parameters"].arrays(
+                ["name", "lower_limit", "upper_limit"], library="np")
+            limits = zip(parameters["lower_limit"], parameters["upper_limit"])
+            bounds[name] = dict(zip(parameters["name"], limits))
         if name == "classic":
             bs, ratio, bk = (samples[k] for k in ("BBs1", "BBsoBBd", "BK1"))
             ms, md, eps = ds * bs, dd * bs / ratio, dk * bk
@@ -95,6 +132,8 @@ def check(analysis, root):
             slope = dk * samples.get("CepsK", 1.)
             bs, ratio, bk = ms / ds, ms * dd / (md * ds), eps / slope
             jac = np.log(ratio / (md * ds * np.abs(slope)))
+            if name == "mixing":
+                assert np.any(bk > bounds["classic"]["BK1"][1]), "derived BK1 tail was cut off"
         values = dict(Dms=ms, Dmd=md, EpsilonK=eps, BBs1=bs, BBsoBBd=ratio, BK1=bk)
         expected = jac - .5 * sum(((values[k] - mean) / sigma) ** 2 for k, (mean, sigma) in weights.items())
         # All normalization constants are independent of the sampled point.
@@ -103,18 +142,14 @@ def check(analysis, root):
         assert all(np.ptp(x) > 0. for x in values.values()), name + " did not move"
         np.testing.assert_allclose(residual, residual[0], atol=1.e-8, rtol=0.)
         print(name, "log posterior residual spread", np.ptp(residual))
-        # Undo the normalized flat priors: each one shifts ln Z by minus the logarithm of its width.
-        widths = 0.
-        for line in (work / "model.conf").read_text().splitlines():
-            fields = line.split()
-            if fields[0] == "ModelParameter" and fields[1] in {"DMsTh", "DMdTh", "EpsilonKTh", "CepsK"}:
-                if fields[3] == "flat_intervals":
-                    widths += np.log(float(fields[5]) - float(fields[4]))
-                elif float(fields[4]) > 0.:
-                    widths += np.log(2. * float(fields[4]))
-        constants[name] = residual[0] + widths
-        np.testing.assert_allclose(constants[name], constants["classic"], atol=1.e-6, rtol=0.,
-                                   err_msg=name + " prior normalization")
+        # Compare pointwise log densities after removing the flat prior factors.
+        # These fits use one interval per flat prior. Their integrals can still differ.
+        log_widths = sum(np.log(hi - lo) for key, (lo, hi) in bounds[name].items()
+                         if key in {"DMsTh", "DMdTh", "EpsilonKTh", "CepsK"})
+        log_constants[name] = residual[0] + log_widths
+        np.testing.assert_allclose(log_constants[name], log_constants["classic"], atol=1.e-6, rtol=0.,
+                                   err_msg=name + " log density constant")
+    check_kaon_support(weights, dk, bounds["classic"], bounds["mixing"])
 
 
 if __name__ == "__main__":

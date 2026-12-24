@@ -93,20 +93,25 @@ its per-observable weights do not include the Jacobian.
 
 ## Evidences and Bayes factors
 
-Each sampled coordinate has a normalized flat prior, which is absent from the classic fit. With ranges of
-width `R_i` for the enabled coordinates the evidences are related by
+Each sampled coordinate has a normalized flat prior of width `R_i`. After changing variables, these
+priors shift the log density by `−Σ_i ln R_i` wherever both fits have support. **Only when the fits
+integrate over the same physical region** does this give the evidence relation
 
 `ln Z(mixing) = ln Z(classic) − Σ_i ln R_i`
 
-up to the truncation of the lattice priors and of the coordinates. The width is 100σ by default and
-2 (M + 50σ) for a B coordinate with `--signed`. For Δm_s this is 0.6 against 36.1, a difference of 4.1 in
-ln Z, and for Δm_d 0.19 against 1.20, a difference of 1.8. These terms depend on the numerical sampling
-ranges and have no physical meaning.
+The relation is approximate if the excluded regions carry negligible integrated weight. In the classic
+fit BAT limits each Gaussian lattice input to ±5σ. The derived lattice weights intentionally retain
+their Gaussian tails, subject to positivity and the chosen mixing ranges. Adding `Σ_i ln R_i` removes
+the flat prior factors but cannot recover weight excluded by either fit. For example, with the other SM
+inputs fixed in the test below, the classic `BK1` range contains only about `9.4 × 10⁻¹²` of the kaon
+integral in the mixing fit. This fraction is specific to those fixed inputs.
 
-A Bayes factor between two models is therefore meaningful only if both runs use the same coordinates and
-ranges. Generate the Standard Model reference with `--signed` too when the new-physics fit needs it: the
-negative values are rejected there and the width cancels in the ratio. Otherwise add Σ_i ln R_i to each
-ln Z before comparing.
+For Bayes factors use the same coordinates and ranges in both models so the width factors cancel.
+Generate the SM reference with `--signed` too when the new-physics fit needs it. The SM rejects negative
+values. The width is 100σ by default and 2 (M + 50σ) for a signed B coordinate. For Δm_s the change
+from 0.6 to 36.1 shifts the log density by about −4.1, and for Δm_d the change from 0.19 to 1.20 shifts
+it by about −1.8. Check that the ranges cover the relevant support in each model, for example by
+widening them and comparing the width-corrected evidences.
 
 ## Models with their own Update()
 
@@ -127,5 +132,8 @@ python3 Configurations/Temporary/UTFit/test_mixing_chains.py --analysis build/An
 
 It fixes the unrelated inputs and compares the stored log posterior at each sample against the six
 Gaussian densities and the analytic Jacobian. It covers classic and transformed SM fits and a signed
-NPDF2 fit. Enable `HEPFIT_BUILD_MODEL_TESTS` at CMake configuration time and run
+NPDF2 fit. It also integrates the fixed-input SM kaon factor by quadrature on the common and full
+sampling ranges. The test does not run BAT's evidence estimators.
+
+Enable `HEPFIT_BUILD_MODEL_TESTS` at CMake configuration time and run
 `ctest -R HEPfit_mixingCoordinates` in the build directory to test the complex interference solutions.

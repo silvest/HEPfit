@@ -102,9 +102,13 @@ Each line has to be written as follows:
    with `--signed` and restores the original bag inputs with `--classic`.
    HEPfit warns if other operators contribute and the range excludes a sign.
 
-   The flat prior of each coordinate contributes minus the logarithm of the width
-   of its range to the logarithm of the evidence. Compare evidences only between
-   runs with the same coordinates and ranges.
+   The normalized flat prior of each coordinate subtracts the logarithm of its
+   range width from the log density. This gives the full shift in log evidence
+   only for matching physical support, up to negligible contributions from any
+   omitted regions. Derived Gaussian lattice weights retain tails beyond the
+   classic five-sigma input limits. A width correction cannot restore excluded
+   weight. For Bayes factors use the same coordinates and ranges in both runs
+   and check that each range covers the relevant region in each model.
 
 3. __A model parameter__ is given in the format:
 ~~~~~~~~~~~~~~~~
