@@ -58,6 +58,10 @@ The broad signed range can slow exploration. Keep the factorized warmup in the s
 proposals. Check that the chains move, then check occupation of both signs, convergence and
 effective sample sizes before interpreting the fit.
 
+A run without `--signed` in which other operators contribute prints a warning once per rank and
+coordinate. The range of the coordinate then excludes part of the points that reproduce the measured mass
+difference. Generate the run again with `--signed`.
+
 For models with different CKM conventions, apply the three flags to the model's own inputs.
 For example, the `NPSMEFTd6General` family requires Wolfenstein inputs. The Winter27 template
 uses `V_ud`, `V_cb`, `V_ub` and `gamma` and is specific to the models listed above.
@@ -86,6 +90,29 @@ Hot chains and evidence normalizations can differ. The mass and kaon ranges are 
 The sampler rejects singular inversions and nonpositive derived bag parameters. Use `--classic` for
 random prior event generation with `analysis --noMC --it N`. That mode stops on an invalid draw and
 its per-observable weights do not include the Jacobian.
+
+## Evidences and Bayes factors
+
+Each sampled coordinate has a normalized flat prior, which is absent from the classic fit. With ranges of
+width `R_i` for the enabled coordinates the evidences are related by
+
+`ln Z(mixing) = ln Z(classic) − Σ_i ln R_i`
+
+up to the truncation of the lattice priors and of the coordinates. The width is 100σ by default and
+2 (M + 50σ) for a B coordinate with `--signed`. For Δm_s this is 0.6 against 36.1, a difference of 4.1 in
+ln Z, and for Δm_d 0.19 against 1.20, a difference of 1.8. These terms depend on the numerical sampling
+ranges and have no physical meaning.
+
+A Bayes factor between two models is therefore meaningful only if both runs use the same coordinates and
+ranges. Generate the Standard Model reference with `--signed` too when the new-physics fit needs it: the
+negative values are rejected there and the width cancels in the ratio. Otherwise add Σ_i ln R_i to each
+ln Z before comparing.
+
+## Models with their own Update()
+
+A model whose `Update()` does not call `StandardModel::Update()` has to end it with
+`return PostUpdate() && updateMixingParameters();`. Without this call the coordinate would be sampled with no
+effect while the bag parameter keeps its fixed value. `Init()` throws in this case if one of the flags is on.
 
 ## Configuration tests
 

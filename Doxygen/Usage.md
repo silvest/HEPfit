@@ -100,6 +100,11 @@ Each line has to be written as follows:
    projection and the sampling range must cover both signs. The example
    `Configurations/Temporary/UTFit/setup_mixing.sh` generates these inputs
    with `--signed` and restores the original bag inputs with `--classic`.
+   HEPfit warns if other operators contribute and the range excludes a sign.
+
+   The flat prior of each coordinate contributes minus the logarithm of the width
+   of its range to the logarithm of the evidence. Compare evidences only between
+   runs with the same coordinates and ranges.
 
 3. __A model parameter__ is given in the format:
 ~~~~~~~~~~~~~~~~

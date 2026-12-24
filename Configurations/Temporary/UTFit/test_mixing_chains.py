@@ -68,6 +68,7 @@ def check(analysis, root):
         weights[bag] = tuple(map(float, record(rows, "ModelParameter", bag)[2:4]))
         weights[obs] = tuple(map(float, record(rows, "Observable", obs)[8:10]))
 
+    constants = {}
     for name, model, options in (("classic", "StandardModel", ["--classic"]),
                                  ("mixing", "StandardModel", []), ("signed", "NPDF2", ["--signed"])):
         work = root / name
@@ -102,6 +103,18 @@ def check(analysis, root):
         assert all(np.ptp(x) > 0. for x in values.values()), name + " did not move"
         np.testing.assert_allclose(residual, residual[0], atol=1.e-8, rtol=0.)
         print(name, "log posterior residual spread", np.ptp(residual))
+        # Undo the normalized flat priors: each one shifts ln Z by minus the logarithm of its width.
+        widths = 0.
+        for line in (work / "model.conf").read_text().splitlines():
+            fields = line.split()
+            if fields[0] == "ModelParameter" and fields[1] in {"DMsTh", "DMdTh", "EpsilonKTh", "CepsK"}:
+                if fields[3] == "flat_intervals":
+                    widths += np.log(float(fields[5]) - float(fields[4]))
+                elif float(fields[4]) > 0.:
+                    widths += np.log(2. * float(fields[4]))
+        constants[name] = residual[0] + widths
+        np.testing.assert_allclose(constants[name], constants["classic"], atol=1.e-6, rtol=0.,
+                                   err_msg=name + " prior normalization")
 
 
 if __name__ == "__main__":
