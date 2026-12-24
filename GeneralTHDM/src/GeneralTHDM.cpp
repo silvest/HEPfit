@@ -156,17 +156,17 @@ bool GeneralTHDM::Update(const std::map<std::string, double>& DPars)
 
 bool GeneralTHDM::PostUpdate()
 {
+    // StandardModelMatching calls the virtual Mw() during NPbase::PostUpdate().
+    // Its oblique corrections need the current Higgs mass and rotation already.
+    mH1 = mHl;
+    mH1sq = mH1 * mH1;
+    myGTHDMcache->updateRotation();
     trueSM.setComputemt(true);
     if(!NPbase::PostUpdate()) return (false);
 
-    
     if(flag_CPconservation){
         mu2=mHp2-lambda3/(2*v()*v());
-        
-        mH1=mHl;
-                
-        mH1sq=mH1*mH1;
-        
+
         lambda1 = (mH1sq+mH2sq*tanalpha1*tanalpha1)/(v()*v()*(1+tanalpha1*tanalpha1));
     
         lambda4 = (mH1sq+mH3sq-2*mHp2+(mH2sq-mH1sq)/(1+tanalpha1*tanalpha1))/(v()*v());

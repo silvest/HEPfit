@@ -146,7 +146,7 @@ void missingUpdate(Inputs p)
     require(refused([&] { model.getLogPriorCorrection(); }), "stale Jacobian returned");
 }
 
-// The Yukawas of the Z2 model are final only after its second pass, and Q2 interferes with Q1.
+// The Z2 Yukawas must be current when inverting the interfering Q1 and Q2 amplitudes.
 void twoHiggsDoublets(Inputs p)
 {
     struct Model : GeneralTHDMZ2 {
@@ -182,15 +182,24 @@ void twoHiggsDoublets(Inputs p)
     };
     coordinates();
     init(converted, p, Bs | Bd);
+    const auto checkMatching = [&] {
+        // Matching caches Mw during PostUpdate, before the mixing inversion.
+        const auto& top = converted.getQuarks(QCD::TOP);
+        const double mt = converted.Mrun(converted.getMut(), top.getMass_scale(), top.getMass(), QCD::TOP, FULLNNLO);
+        equal(converted.getMatching().x_t(converted.getMut()), std::pow(mt / converted.Mw(), 2), "THDM matching x_t");
+    };
+    checkMatching();
     for (double logtb : {-.2, 1.3}) {
         p["logtb"] = logtb;
         require(classic.Update(p), "classic THDM update");
         const double jacobian = coordinates();
-        // Fixed inputs are not passed again in a fit.
-        auto varied = p;
-        varied.erase("BBs1");
-        varied.erase("BBsoBBd");
+        // The fit does not resend fixed inputs such as m12_2 and bma.
+        const Inputs varied{{"logtb", logtb}, {"DMsTh", p.at("DMsTh")}, {"DMdTh", p.at("DMdTh")}};
         require(converted.Update(varied), "THDM update");
+        equal(converted.getNu_11().real(), 1. / std::pow(10., logtb), "THDM up Yukawa");
+        equal(converted.getNd_11().real(), -std::pow(10., logtb), "THDM down Yukawa");
+        equal(converted.getlambda1_Z2(), classic.getlambda1_Z2(), "THDM lambda1");
+        equal(converted.getlambda3_Z2(), classic.getlambda3_Z2(), "THDM lambda3");
         require(converted.hasDMsInterference(), "Q2 of the THDM not reported");
         for (auto bag : {"BBs1", "BBsoBBd"})
             equal(converted.getModelParam(bag), classic.getModelParam(bag), std::string("THDM ") + bag);
@@ -198,6 +207,22 @@ void twoHiggsDoublets(Inputs p)
         equal(DmBd(converted).computeThValue(), DmBd(classic).computeThValue(), "THDM Delta Md");
         equal(converted.getLogPriorCorrection(), std::log(jacobian), "THDM log Jacobian");
     }
+    require(converted.Update({{"m12_2", 1.4e5}}), "varied m12_2 update");
+    equal(converted.getm12sq_Z2(), 1.4e5, "varied m12_2");
+    const Inputs angles{{"bma", 1.3}, {"mHl", 125.5}};
+    require(converted.Update(angles), "THDM mixing angle update");
+    checkMatching();
+    const double bs = converted.getModelParam("BBs1");
+    require(converted.Update(angles), "repeated THDM mixing angle update");
+    equal(converted.getModelParam("BBs1"), bs, "THDM BBs1 on repeated update");
+
+    // In the decoupling limit m12_2 is derived at every point, even at initialization.
+    Model decoupled;
+    require(decoupled.setFlag("Decoupling", true), "Decoupling");
+    p.erase("m12_2");
+    init(decoupled, p, Bs | Bd);
+    require(decoupled.Update({{"logtb", 0.}}), "decoupling update");
+    equal(decoupled.getm12sq_Z2(), p.at("mH2sq") / 2., "decoupling m12_2 at tan(beta) = 1");
 }
 
 void interference(Inputs p)

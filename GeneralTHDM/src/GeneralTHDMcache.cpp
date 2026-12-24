@@ -11303,6 +11303,28 @@ void GeneralTHDMcache::runGeneralTHDMparameters(std::string RGEorder)
 }
 
 
+void GeneralTHDMcache::updateRotation()
+{
+    cosa1=myGTHDM->getcosalpha1();
+    sina1=myGTHDM->getsinalpha1();
+    tana1=myGTHDM->gettanalpha1();
+
+    cosa2=myGTHDM->getcosalpha2();
+    sina2=myGTHDM->getsinalpha2();
+    cosa3=myGTHDM->getcosalpha3();
+    sina3=myGTHDM->getsinalpha3();
+
+    Rij_GTHDM.assign(0, 0, cosa1*cosa2);
+    Rij_GTHDM.assign(0, 1, sina1*cosa2);
+    Rij_GTHDM.assign(0, 2, -sina2);
+    Rij_GTHDM.assign(1, 0, cosa1*sina2*sina3 - sina1*cosa3);
+    Rij_GTHDM.assign(1, 1, sina1*sina2*sina3 + cosa1*cosa3);
+    Rij_GTHDM.assign(1, 2, cosa2*sina3);
+    Rij_GTHDM.assign(2, 0, cosa1*sina2*cosa3 + sina1*sina3);
+    Rij_GTHDM.assign(2, 1, sina1*sina2*cosa3 - cosa1*sina3);
+    Rij_GTHDM.assign(2, 2, cosa2*cosa3);
+}
+
 //////// Here we update and define the values of the constants and parameters!!!!
 double GeneralTHDMcache::updateCache()
 {      
@@ -11351,15 +11373,6 @@ double GeneralTHDMcache::updateCache()
         return std::numeric_limits<double>::quiet_NaN();
 
 
-    cosa1=myGTHDM->getcosalpha1();
-    sina1=myGTHDM->getsinalpha1();
-    tana1=myGTHDM->gettanalpha1();
-    
-    cosa2=myGTHDM->getcosalpha2();
-    sina2=myGTHDM->getsinalpha2();
-    cosa3=myGTHDM->getcosalpha3();
-    sina3=myGTHDM->getsinalpha3();
-    
     lambda1 = myGTHDM->getlambda1();   
     lambda2 = myGTHDM->getlambda2();    
     lambda3 = myGTHDM->getlambda3();    
@@ -11369,16 +11382,6 @@ double GeneralTHDMcache::updateCache()
     Relambda6=myGTHDM->getRelambda6();
     Imlambda6=myGTHDM->getImlambda6();
     Relambda7=myGTHDM->getRelambda7();
-    
-    Rij_GTHDM.assign(0, 0, cosa1*cosa2);
-    Rij_GTHDM.assign(0, 1, sina1*cosa2);
-    Rij_GTHDM.assign(0, 2, -sina2);
-    Rij_GTHDM.assign(1, 0, cosa1*sina2*sina3 - sina1*cosa3);
-    Rij_GTHDM.assign(1, 1, sina1*sina2*sina3 + cosa1*cosa3);
-    Rij_GTHDM.assign(1, 2, cosa2*sina3);
-    Rij_GTHDM.assign(2, 0, cosa1*sina2*cosa3 + sina1*sina3);
-    Rij_GTHDM.assign(2, 1, sina1*sina2*cosa3 - cosa1*sina3);
-    Rij_GTHDM.assign(2, 2, cosa2*cosa3);
     
     //What about the case "Heavy case" in which the SM is Higgs is not the light one, for the g-2
     //in that case the \pi/2 phase is included so that the angles are still small perturbations but

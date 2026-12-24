@@ -3522,22 +3522,6 @@ protected:
      */
     bool updateMixingParameters();
 
-    /// Skip updateMixingParameters() in the scope of this object, for a model that calls the Update() of its base
-    /// class before its own parameters are final.
-    class DeferMixingUpdate {
-    public:
-        explicit DeferMixingUpdate(StandardModel& model) : deferred(model.mixingUpdateDeferred), previous(deferred)
-        {
-            deferred = true;
-        }
-        ~DeferMixingUpdate() { deferred = previous; }
-        DeferMixingUpdate(const DeferMixingUpdate&) = delete;
-        DeferMixingUpdate& operator=(const DeferMixingUpdate&) = delete;
-    private:
-        bool& deferred;
-        const bool previous;
-    };
-
     // CMFV exposes the same two coordinates under its original parameter names.
     double DMsTh = 0., DMdTh = 0.;
 
@@ -3899,7 +3883,6 @@ private:
     double mixingLogJacobian = 0.;
     bool DMsInterference = false;
     bool DMdInterference = false;
-    bool mixingUpdateDeferred = false;
     int mixingIterationNo = -1; ///< The value of iterationNo at the last call of updateMixingParameters().
 
     /// Throw if a mixing parametrization is enabled and updateMixingParameters() was not called after the last PostUpdate.

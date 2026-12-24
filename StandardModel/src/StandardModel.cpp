@@ -248,7 +248,6 @@ void StandardModel::requireMixingUpdate() const
 
 bool StandardModel::updateMixingParameters()
 {
-    if (mixingUpdateDeferred) return true;
     mixingIterationNo = iterationNo;
     mixingLogJacobian = 0.;
     DMsInterference = DMdInterference = false;
