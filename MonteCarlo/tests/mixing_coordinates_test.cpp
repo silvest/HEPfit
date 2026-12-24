@@ -8,6 +8,13 @@
 #include "GeneralTHDMZ2.h"
 #include "NPDF2.h"
 #include "SUSYMassInsertion.h"
+#ifndef HEPFIT_NOMCMC
+#include "MonteCarloEngine.h"
+#include <boost/io/ios_state.hpp>
+#ifdef _MPI
+#include <mpi.h>
+#endif
+#endif
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
@@ -254,6 +261,28 @@ void interference(Inputs p)
     p["BK1"] = .51;
     p["DMsTh"] = 0.;
     init(converted, p, Bs | K);
+#ifndef HEPFIT_NOMCMC
+    // Both signs are physical here. Check the warning at evaluation time, including
+    // asymmetric ranges and a zero endpoint that still excludes one branch.
+    const auto warns = [&](double lo, double hi) {
+        const double u = hi <= 0. ? -.6 : .6;
+        std::vector<ModelParameter> pars;
+        pars.emplace_back("DMsTh", u, ModelParameter::Intervals{{lo, hi}});
+        boost::ptr_vector<Observable> obs;
+        std::vector<Observable2D> obs2;
+        std::vector<CorrelatedGaussianObservables> cgo;
+        std::vector<CorrelatedGaussianParameters> cgp;
+        std::ostringstream log;
+        boost::io::ios_rdbuf_saver redirect(std::cout, log.rdbuf());
+        MonteCarloEngine engine(pars, obs, obs2, cgo, cgp);
+        engine.Initialize(&converted);
+        require(std::isfinite(engine.LogLikelihood({u})), "signed range evaluation");
+        return log.str().find("DMsTh is a signed projection") != std::string::npos;
+    };
+    require(warns(-.8, -.4) && warns(.4, .8), "missing one-sided range warning");
+    require(warns(-.8, 0.) && warns(0., .8), "missing zero-endpoint warning");
+    require(!warns(-19., 20.) && !warns(-20., 19.), "spurious two-sided range warning");
+#endif
     for (double delta : {-.03, .03, 0.}) {
         p["DMsTh"] = 2. * a.abs() * delta;
         require(converted.Update(p), "signed projection update");
@@ -278,8 +307,12 @@ void interference(Inputs p)
 }
 }
 
-int main()
+int main(int argc, char** argv)
 {
+#if defined(_MPI) && !defined(HEPFIT_NOMCMC)
+    MPI_Init(&argc, &argv);
+#endif
+    int status = 0;
     try {
         const auto p = inputs();
         for (int mask = 1; mask <= 7; ++mask) roundTrip<StandardModel>(p, mask);
@@ -304,6 +337,10 @@ int main()
         twoHiggsDoublets(p);
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
-        return 1;
+        status = 1;
     }
+#if defined(_MPI) && !defined(HEPFIT_NOMCMC)
+    MPI_Finalize();
+#endif
+    return status;
 }

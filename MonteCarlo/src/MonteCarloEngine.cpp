@@ -400,7 +400,7 @@ void MonteCarloEngine::DefineParameters() {
         for (unsigned int i = 0; i < GetNParameters(); i++) {
             const BCParameter& par = GetParameter(i);
             if ((par.GetName() == coordinate || par.GetName() == "CMFV_" + coordinate)
-                    && par.GetLowerLimit() > -par.GetUpperLimit())
+                    && (par.GetLowerLimit() >= 0. || par.GetUpperLimit() <= 0.))
                 return par.GetName();
         }
         return "";
