@@ -28,12 +28,7 @@ public:
      */
     ~GeneralTHDMZ2();
 
-    /**
-     * @brief The post-update method for %GeneralTHDMZ2.
-     * @details This method runs all the procedures that are need to be executed
-     * after the model is successfully updated.
-     * @return a boolean that is true if the execution is successful
-     */
+    /// Initialize the underlying GeneralTHDM model.
     virtual bool InitializeModel();
 
     /**
@@ -42,20 +37,7 @@ public:
      */
     virtual bool PreUpdate();
 
-    /**
-     * @brief The update method for %GeneralTHDMZ2.
-     * @details This method updates all the model parameters with given DPars.
-     * @param[in] DPars a map of the parameters that are being updated in the Monte Carlo run
-     * @return a boolean that is true if the execution is successful
-     */
-    virtual bool Update(const std::map<std::string, double>& DPars);
-
-    /**
-     * @brief The post-update method for %GeneralTHDMZ2.
-     * @details This method runs all the procedures that are need to be executed
-     * after the model is successfully updated.
-     * @return a boolean that is true if the execution is successful
-     */
+    /// Impose the Z2 relations before updating the matching coefficients and caches.
     virtual bool PostUpdate();
 
     /**

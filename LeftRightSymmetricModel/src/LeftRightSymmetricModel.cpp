@@ -85,9 +85,7 @@ bool LeftRightSymmetricModel::Update(const std::map<std::string, double>& DPars)
     for (std::map<std::string, double>::const_iterator it = DPars.begin(); it != DPars.end(); it++)
         setParameter(it->first, it->second);
     if (UpdateError) return (false);
-    if(!PostUpdate()) return (false);
-
-    return (true);
+    return PostUpdate() && updateMixingParameters();
 }
 
 bool LeftRightSymmetricModel::PostUpdate()

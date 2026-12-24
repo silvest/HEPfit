@@ -88,6 +88,28 @@ Each line has to be written as follows:
       ModelFlag <name> <value>
 ~~~~~~~~~~~~~~~~   
 
+   The independent model flags `DMsParametrization`, `DMdParametrization`
+   and `EpsilonKParametrization` enable the sampled mixing coordinates
+   `DMsTh`, `DMdTh` and `EpsilonKTh`. They default to false. Fix the
+   corresponding inputs `BBs1`, `BBsoBBd` and `BK1` and apply their lattice
+   constraints to the derived observables. Keep each experimental constraint
+   on the physical prediction once. HEPfit supplies the inverse Jacobian.
+
+   For either B coordinate set `FlagCsi false`. With only Q1, the coordinate
+   equals the mass difference. With interfering operators it is a signed
+   projection and the sampling range must cover both signs. The example
+   `Configurations/Temporary/UTFit/setup_mixing.sh` generates these inputs
+   with `--signed` and restores the original bag inputs with `--classic`.
+   HEPfit warns if other operators contribute and the range excludes a sign.
+
+   The normalized flat prior of each coordinate subtracts the logarithm of its
+   range width from the log density. This gives the full shift in log evidence
+   only for matching physical support, up to negligible contributions from any
+   omitted regions. Derived Gaussian lattice weights retain tails beyond the
+   classic five-sigma input limits. A width correction cannot restore excluded
+   weight. For Bayes factors use the same coordinates and ranges in both runs
+   and check that each range covers the relevant region in each model.
+
 3. __A model parameter__ is given in the format:
 ~~~~~~~~~~~~~~~~
     %ModelParameter <name> <central value> <Gaussian error> <flat error>
@@ -95,9 +117,16 @@ Each line has to be written as follows:
     where all the parameters in a given model (see @ref PageModels) have
     to be listed in the configuration file.  
 
-    For a flat prior on two or more disjoint intervals, give the central value
-    followed by `flat_intervals` and the lower and upper limits of each interval.
-    For example, a fit of `mtop` can admit two separate ranges:
+    For a flat prior on an independent parameter, give the central value
+    followed by `flat_intervals` and one or more pairs of lower and upper limits.
+    A single pair lets the central value differ from the midpoint of the range.
+    For example, the following line specifies a uniform prior on [−2, 2] with
+    central value 1 for `CepsK`.
+~~~~~~~~~~~~~~~~
+    ModelParameter CepsK 1 flat_intervals -2 2
+~~~~~~~~~~~~~~~~
+    A single interval uses BAT's ordinary constant prior. It needs no special
+    support from bat_MPI. To restrict `mtop` to two separate ranges, use
 ~~~~~~~~~~~~~~~~
     ModelParameter mtop 163 flat_intervals 161 164 166 167
 ~~~~~~~~~~~~~~~~
@@ -110,9 +139,8 @@ Each line has to be written as follows:
     so chains step across the gaps and the prior is unchanged; this needs a
     bat_MPI providing `BAT_HAS_CONTIGUOUS_DISJOINT_PROPOSALS`. With an older
     bat_MPI, chains mostly stay in their starting intervals, with or without
-    parallel tempering, and HEPfit warns. This form applies to
-    independent model parameters. For MCMC, build HEPfit against a bat_MPI
-    installation providing `BCDisjointFlatPrior` (`BAT_INSTALL=OFF`).
+    parallel tempering, and HEPfit warns. MCMC with multiple intervals requires
+    a bat_MPI installation providing `BCDisjointFlatPrior` (`BAT_INSTALL=OFF`).
 
     For parallel tempering, use the same parameter line for the entire run.
     `MCMCInitialPosition RandomPrior` draws starting positions directly from
@@ -305,7 +333,7 @@ parameters and options are:
 * `Histogram2DType`: Sets the type of 2D histograms: 1001 -> Lego (default), 101 -> Filled, 1 -> Contour.
 
 * `MCMCInitialPosition` selects `Center`, `CentralValues`, `RandomPrior`, or `RandomUniform`.
-    Fits with a `flat_intervals` parameter default to `RandomPrior`. Other fits
+    Fits with a parameter on multiple disjoint intervals default to `RandomPrior`. Other fits
     default to `RandomUniform`. With `Center`, each `flat_intervals` parameter
     starts at its configured central value and the other parameters at the
     centre of their range. With `CentralValues`, every chain starts from the

@@ -14,13 +14,27 @@ EpsilonK::EpsilonK(const StandardModel& SM_i): ThObservable(SM_i), AmpDK2(SM_i)
     setParametersForObservable(make_vector<std::string>() << "DeltaMK" << "KbarEpsK" << "phiEpsK" << "DeltattEpsK");
 }
 
+namespace {
+double epsilonKFromImaginaryPart(const StandardModel& model, double imaginaryPart)
+{
+    return model.getCepsK() / model.getOptionalParameter("DeltaMK") * imaginaryPart
+            * model.getOptionalParameter("KbarEpsK") * 1.01 // Tarantino et al. 2021
+            * sin(model.getOptionalParameter("phiEpsK") * M_PI / 180.);
+}
+}
+
 double EpsilonK::computeThValue()
 {
+    const double imaginaryPart = AmpDK(FULLNLO).imag();
 #if SUSYFIT_DEBUG & 2
-    std::cout << "amplitude = " <<  AmpDK(FULLNLO).imag() << std::endl;
+    std::cout << "amplitude = " << imaginaryPart << std::endl;
 #endif
-    return(SM.getCepsK() / SM.getOptionalParameter("DeltaMK") * AmpDK(FULLNLO).imag() * SM.getOptionalParameter("KbarEpsK") * 
-            // Tarantino et al 2021
-            1.01 *
-            sin(SM.getOptionalParameter("phiEpsK") * M_PI / 180.));
+    return epsilonKFromImaginaryPart(SM, imaginaryPart);
+}
+
+std::pair<double, double> EpsilonK::mixingTerms(const StandardModel& model)
+{
+    const auto terms = kaonMixingTerms(model);
+    return {epsilonKFromImaginaryPart(model, terms.first.imag()),
+            epsilonKFromImaginaryPart(model, terms.second.imag())};
 }

@@ -183,93 +183,79 @@ gslpp::complex AmpDB2::RBd(orders order)
     }
 }
 
-gslpp::complex AmpDB2::M21_Bd(const StandardModel& mySM, orders order)
+namespace {
+// With a slope output, return just the Q2-Q5 contribution. Work on a local
+// copy of the matrix elements without changing the model's bag parameters.
+gslpp::complex bMixingAmplitude(const StandardModel& model, bool strange, orders order,
+                                gslpp::complex* slope = nullptr)
 {
-    if (mySM.getFlavour().getHDF2().getCoeffBd().getOrder() < getHighest(order))
-        throw std::runtime_error("DmBd::computeThValue(): requires cofficient of order not computed");
+    const auto& bag = strange ? model.getBBs() : model.getBBd();
+    const auto& meson = model.getMesons(strange ? QCD::B_S : QCD::B_D);
+    const auto q = strange ? QCD::STRANGE : QCD::DOWN;
+    const auto& flavour = model.getFlavour();
+    const auto& h = flavour.getHDF2();
+    if ((strange ? h.getCoeffBs().getOrder() : h.getCoeffBd().getOrder()) < getHighest(order))
+        throw std::runtime_error("B mixing requires a coefficient of order not computed");
+    if (order != FULLNLO && order != LO)
+        throw std::runtime_error("B mixing order not implemented");
 
-    gslpp::vector<gslpp::complex> **allcoeff = mySM.getFlavour().ComputeCoeffBd(
-        mySM.getBBd().getMu(),
-        mySM.getBBd().getScheme());
+    auto allcoeff = strange ? flavour.ComputeCoeffBs(bag.getMu(), bag.getScheme())
+                            : flavour.ComputeCoeffBd(bag.getMu(), bag.getScheme());
+    const auto& coeff = order == FULLNLO ? *allcoeff[LO] + *allcoeff[NLO] : *allcoeff[LO];
+    gslpp::vector<double> me(bag.getBpars());
+    const double MB = meson.getMass();
+    const double Mb = model.Mrun(bag.getMu(), model.getQuarks(QCD::BOTTOM).getMass_scale(),
+                                 model.getQuarks(QCD::BOTTOM).getMass(), QCD::BOTTOM, FULLNNLO);
+    const double Mq = model.Mrun(bag.getMu(), model.getQuarks(q).getMass_scale(),
+                                 model.getQuarks(q).getMass(), q, FULLNNLO);
+    const double KB = MB / (Mb + Mq) * MB / (Mb + Mq);
+    const double Fb = meson.getDecayconst();
 
-    gslpp::vector<double> me(mySM.getBBd().getBpars());
-    double MBd = mySM.getMesons(QCD::B_D).getMass();
-    double Mb = mySM.Mrun(mySM.getBBd().getMu(),
-                          mySM.getQuarks(QCD::BOTTOM).getMass_scale(),
-                          mySM.getQuarks(QCD::BOTTOM).getMass(), QCD::BOTTOM, FULLNNLO);
-    double Md = mySM.Mrun(mySM.getBBd().getMu(),
-                          mySM.getQuarks(QCD::DOWN).getMass_scale(),
-                          mySM.getQuarks(QCD::DOWN).getMass(), QCD::DOWN, FULLNNLO);
-    double KBd = MBd / (Mb + Md) * MBd / (Mb + Md);
-    double Fb = mySM.getMesons(QCD::B_D).getDecayconst();
-    me(0) *= 1. / 3. * MBd * Fb * Fb;
-    me(1) *= -5. / 24. * KBd * MBd * Fb * Fb;
-    me(2) *= 1. / 24. * KBd * MBd * Fb * Fb;
-    me(3) *= 1. / 4. * KBd * MBd * Fb * Fb;
-    me(4) *= 1. / 12. * KBd * MBd * Fb * Fb;
-
+    // Matrix elements as in hep-ph/9604387v2.
+    const double unitQ1 = 1. / 3. * MB * Fb * Fb;
+    if (slope) {
+        *slope = coeff(0) * unitQ1 / HCUT;
+        me(0) = 0.;
+    } else {
+        me(0) *= unitQ1;
+    }
+    me(1) *= -5. / 24. * KB * MB * Fb * Fb;
+    me(2) *= 1. / 24. * KB * MB * Fb * Fb;
+    me(3) *= 1. / 4. * KB * MB * Fb * Fb;
+    me(4) *= 1. / 12. * KB * MB * Fb * Fb;
 #if SUSYFIT_DEBUG & 1
-    std::cout << "Bd: me(0) = " << me(0) << std::endl;
+    std::cout << (strange ? "Bs" : "Bd") << ": me(0) = " << me(0) << std::endl;
 #endif
 #if SUSYFIT_DEBUG & 2
-    std::cout << "coefficient Bd: " << (*(allcoeff[LO]) + *(allcoeff[NLO]))(0) << std::endl;
-    std::cout << "M: " << me << std::endl;
-    std::cout << "mu : " << mySM.getBBd().getMu() << ", mut: " << mySM.getMut() << ", scheme: " << mySM.getBBd().getScheme() << ", B par.: " << mySM.getBBd().getBpars()(0) << std::endl;
-    std::cout << "U (mut): " << (mySM.getFlavour().getHDF2().getUDF2().Df2Evol(mySM.getBBd().getMu(), mySM.getMut(), LO)(0, 0) + mySM.getFlavour().getHDF2().getUDF2().Df2Evol(mySM.getBBd().getMu(), mySM.getMut(), NLO)(0, 0)) << std::endl;
-#endif
-
-    switch (order)
-    {
-    case FULLNLO:
-        return ((*(allcoeff[LO]) + *(allcoeff[NLO])) * me / HCUT);
-    case LO:
-        return ((*(allcoeff[LO])) * me / HCUT);
-    default:
-        throw std::runtime_error("AmpDB2::AmpBd(): order not implemented");
+    if (!strange) {
+        std::cout << "coefficient Bd: " << coeff(0) << std::endl;
+        std::cout << "M: " << me << std::endl;
+        std::cout << "mu : " << bag.getMu() << ", mut: " << model.getMut() << ", scheme: " << bag.getScheme() << ", B par.: " << bag.getBpars()(0) << std::endl;
+        std::cout << "U (mut): " << (h.getUDF2().Df2Evol(bag.getMu(), model.getMut(), LO)(0, 0)
+                                   + h.getUDF2().Df2Evol(bag.getMu(), model.getMut(), NLO)(0, 0)) << std::endl;
     }
+#endif
+    return coeff * me / HCUT;
+}
+}
+
+gslpp::complex AmpDB2::M21_Bd(const StandardModel& mySM, orders order)
+{
+    return bMixingAmplitude(mySM, false, order);
 }
 
 gslpp::complex AmpDB2::M21_Bs(const StandardModel& mySM, orders order)
 {
-    if (mySM.getFlavour().getHDF2().getCoeffBs().getOrder() < getHighest(order))
-        throw std::runtime_error("DmBd::computeThValue(): requires cofficient of order not computed");
+    return bMixingAmplitude(mySM, true, order);
+}
 
-    // Wilson coefficients in same mass scale and scheme as B parameters
-    gslpp::vector<gslpp::complex> **allcoeff = mySM.getFlavour().ComputeCoeffBs(
-        mySM.getBBs().getMu(),
-        mySM.getBBs().getScheme());
-
-    gslpp::vector<double> me(mySM.getBBs().getBpars());
-    double MBs = mySM.getMesons(QCD::B_S).getMass();
-    double Mb = mySM.Mrun(mySM.getBBs().getMu(),
-                          mySM.getQuarks(QCD::BOTTOM).getMass_scale(),
-                          mySM.getQuarks(QCD::BOTTOM).getMass(), QCD::BOTTOM, FULLNNLO);
-    double Ms = mySM.Mrun(mySM.getBBs().getMu(),
-                          mySM.getQuarks(QCD::STRANGE).getMass_scale(),
-                          mySM.getQuarks(QCD::STRANGE).getMass(), QCD::STRANGE, FULLNNLO);
-    double KBs = MBs / (Mb + Ms) * MBs / (Mb + Ms);
-    double Fbs = mySM.getMesons(QCD::B_S).getDecayconst();
-
-    // matrix elements as in hep-ph/9604387v2 with KBs independent terms in 4 and 5
-    // differ by factor of 2 to arXiv:1602.03560v2 etc.
-    me(0) *= 1. / 3. * MBs * Fbs * Fbs;
-    me(1) *= -5. / 24. * KBs * MBs * Fbs * Fbs;
-    me(2) *= 1. / 24. * KBs * MBs * Fbs * Fbs;
-    me(3) *= 1. / 4. * KBs * MBs * Fbs * Fbs;
-    me(4) *= 1. / 12. * KBs * MBs * Fbs * Fbs;
-#if SUSYFIT_DEBUG & 1
-    std::cout << "Bs: me(0) = " << me(0) << std::endl;
-#endif
-
-    switch (order)
-    {
-    case FULLNLO:
-        return ((*(allcoeff[LO]) + *(allcoeff[NLO])) * me / HCUT);
-    case LO:
-        return ((*(allcoeff[LO])) * me / HCUT);
-    default:
-        throw std::runtime_error("AmpDB2::AmpBs(): order not implemented");
-    }
+std::pair<gslpp::complex, gslpp::complex> AmpDB2::mixingTerms(const StandardModel& model, QCD::meson meson)
+{
+    if (meson != QCD::B_D && meson != QCD::B_S)
+        throw std::invalid_argument("AmpDB2::mixingTerms requires Bd or Bs");
+    gslpp::complex slope;
+    const auto offset = bMixingAmplitude(model, meson == QCD::B_S, FULLNLO, &slope);
+    return {slope, offset};
 }
 
 /*******************************************************************************

@@ -118,33 +118,12 @@ public:
     double getmuNP() const { return muNP; }
 
 
-    /** @return true with the flag CMFV_DMsParametrization: BBs1 derived from the sampled CMFV_DMsTh */
-    bool getFlagDMsParametrization() const { return FlagDMsParametrization; }
-
-    /** @return true with the flag CMFV_DMdParametrization: BBsoBBd derived from the sampled CMFV_DMdTh */
-    bool getFlagDMdParametrization() const { return FlagDMdParametrization; }
-
     /**
      * @brief Model flags: CMFV_ZPenguinDominance (default false), dX = dY = dZ = dC given by CMFV_dX;
      * CMFV_DMsParametrization (default false), BBs1 derived from the sampled theory value of Delta M_s;
      * CMFV_DMdParametrization (default false), BBsoBBd derived from the sampled theory value of Delta M_d.
      */
     virtual bool setFlag(const std::string name, const bool value);
-
-    /**
-     * @brief With CMFV_DMsParametrization, derives BBs1 (and the leading BBd) from CMFV_DMsTh after the update;
-     * then, with CMFV_DMdParametrization, the leading BBd (and BBsoBBd) from CMFV_DMdTh.
-     */
-    virtual bool PostUpdate();
-
-    /**
-     * @brief The log of the Jacobian of the Delta M_s and Delta M_d parametrizations at the current point:
-     * -ln D with CMFV_DMsParametrization, plus ln(BBsoBBd/CMFV_DMdTh) with CMFV_DMdParametrization (zero otherwise).
-     */
-    virtual double getLogPriorCorrection() const
-    {
-        return logPriorCorrection;
-    }
 
 protected:
 
@@ -157,11 +136,6 @@ private:
     bool FlagZPenguinDominance = false; ///< Z0-penguin dominance: dY and dZ follow dX
     double r_bsg = 1., r_bsll = 1., r_Bmumu = 1.; ///< theory-uncertainty factors (optional parameters)
     double dE = 0.; ///< shift of the gluon-penguin function E (optional parameter CMFV_dE)
-    bool FlagDMsParametrization = false; ///< BBs1 derived from the sampled theory value of Delta M_s
-    double DMsTh = 0.; ///< theory value of Delta M_s (optional parameter CMFV_DMsTh, with CMFV_DMsParametrization)
-    bool FlagDMdParametrization = false; ///< BBsoBBd derived from the sampled theory value of Delta M_d
-    double DMdTh = 0.; ///< theory value of Delta M_d (optional parameter CMFV_DMdTh, with CMFV_DMdParametrization)
-    double logPriorCorrection = 0.; ///< log-Jacobian of the Delta M_s and Delta M_d parametrizations at the current point
 
 };
 

@@ -31,6 +31,12 @@ static void reject(const std::string& fields)
 
 int main()
 {
+    const ModelParameter single = parse("CepsK 1 flat_intervals -2 2 # independent central value");
+    check(single.getFlatIntervals() == ModelParameter::Intervals{{-2, 2}});
+    check(single.getave() == 1 && single.getmin() == -2 && single.getmax() == 2);
+    check(!single.IsFixed() && !single.IsCorrelated());
+    check(!parse("x -1 flat_intervals -1 1").IsFixed());
+
     const ModelParameter parameter = parse("x 1 flat_intervals 10 13 -2 -1 0 1 # three components");
     const ModelParameter::Intervals expected{{-2, -1}, {0, 1}, {10, 13}};
     check(parameter.getFlatIntervals() == expected);
@@ -39,7 +45,9 @@ int main()
     check(!parse("x -2 flat_intervals -2 -1 3 9").IsFixed());
 
     reject("x 0 flat_intervals");
-    reject("x 0 flat_intervals -1 1");
+    reject("x 2 flat_intervals -1 1");
+    reject("x 0 flat_intervals 0 0");
+    reject("x 0 flat_intervals 1 -1");
     reject("x 0 flat_intervals -1 1 2");
     try {
         parse("x 0 flat_intervals -1 1 2");

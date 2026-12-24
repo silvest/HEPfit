@@ -1024,6 +1024,10 @@ protected:
     /** @return the current value of BBsoBBd (after setBBd1Derived(), the derived one) */
     double getBBsoBBdCurrent() const;
 
+    /// The mass-difference parametrizations require BBs1 and BBsoBBd as inputs.
+    bool usesCsi() const { return FlagCsi; }
+    void setBK1Derived(double bk1) { BParameterMap.at("BK").setBpars(0, bk1); }
+
     /**
      * @brief A method to set the value of a parameter of %QCD.
      * @param[in] name name of a model parameter

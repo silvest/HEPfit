@@ -134,6 +134,17 @@ PrintTrianglePlot false
         result = run(command, work)
         assert warning not in result.stdout, result.stdout
 
+        # A single interval is an ordinary flat prior, even with an off-centre
+        # starting value. It also permits a logit proposal on the full range.
+        (work / 'model.conf').write_text(model_config(mtop_prior='flat_intervals 162 166'))
+        transform = 'ProposalTransform logit mtop\n' if args.expect_proposal_transforms else ''
+        (work / 'mc.conf').write_text(transform + settings)
+        run(command, work)
+        with uproot.open(work / 'MCout.root') as output:
+            samples = output['StandardModel_mcmc'].arrays(library='np')
+        np.testing.assert_allclose(samples['LogPrior'], -np.log(4.))
+        assert np.all((samples['mtop'] >= 162) & (samples['mtop'] <= 166))
+
 
 def read_hessians(path):
     """Parse HessianPointsResults.txt: parameters (name, lower, upper, kind, intervals) and points."""
