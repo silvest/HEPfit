@@ -1246,7 +1246,7 @@ void MonteCarlo::ParseMCMCConfig(std::string file)
         const BCParameter& par = MCEngine.GetParameter(index);
         const auto model = std::find_if(ModPars.begin(), ModPars.end(),
                                         [&](const ModelParameter& p) { return p.getname() == t.first; });
-        if (model != ModPars.end() && !model->getFlatIntervals().empty())
+        if (model != ModPars.end() && model->getFlatIntervals().size() > 1)
             throw std::runtime_error("ProposalTransform: " + t.first + " has a flat_intervals prior, whose "
                                      "proposals step in its gap-free coordinate.");
         if (!t.second && par.GetLowerLimit() < 0.)
@@ -1521,10 +1521,10 @@ void MonteCarlo::RunHessianPoints()
                 const BCParameter& par = MCEngine.GetParameter(i);
                 const ModelParameter& input = MCEngine.getVariedParameter(i);
                 out << quoteHessianLabel(par.GetName()) << ' ' << par.GetLowerLimit() << ' ' << par.GetUpperLimit();
-                if (!input.getFlatIntervals().empty()) {
+                if (input.getFlatIntervals().size() > 1) {
                     out << " INTERVALS " << input.getFlatIntervals().size();
                     for (const auto& interval : input.getFlatIntervals()) out << ' ' << interval.first << ' ' << interval.second;
-                } else if (input.geterrf() != 0. && input.geterrg() == 0.)
+                } else if (input.getFlatIntervals().size() == 1 || (input.geterrf() != 0. && input.geterrg() == 0.))
                     out << " FLAT";
                 else
                     out << " OTHER";

@@ -811,6 +811,10 @@ private:
     unsigned int checkHessianAxes(const std::vector<double>& point, bool adaptive,
             std::vector<double>& step, std::vector<double>& values, std::vector<double>& extrapolated);
     double distanceToPriorBoundary(unsigned i, double x) const;
+    /// Warn once per coordinate if operators other than Q1 contribute to B mixing and the range sampled does not
+    /// include both signs of the amplitude.
+    void checkMixingRange();
+    std::string oneSidedDMs, oneSidedDMd; ///< Varied B mixing coordinates with such a range, until the warning is given.
     std::vector<const ModelParameter*> variedParameters; ///< Parameters in BAT coordinate order.
     std::vector<std::vector<unsigned long> > flatIntervalVisits; ///< Main-run samples in each interval of a disjoint flat prior, per parameter.
     std::vector<unsigned> disjointParameters() const; ///< Varied parameters with a disjoint flat prior.

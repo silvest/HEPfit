@@ -744,7 +744,12 @@ number of consecutive flagged checks). The warmup status adds `chain_reseeding`,
 
 ## Optional interval jumps (sign flips) for `flat_intervals` priors
 
-Local moves of a `flat_intervals` parameter step in the gap-free coordinate, so
+A single interval, as in `ModelParameter CepsK 1 flat_intervals -2 2`, uses
+BAT's ordinary constant prior on [−2, 2] and keeps 1 as the configured central
+value. It requires no disjoint-prior support and allows the usual proposal
+transforms. Interval jumps and gap filling apply only to multiple intervals.
+
+Local moves of a parameter with multiple intervals step in the gap-free coordinate, so
 they cross from one interval to another only through the joint of the two
 (|c| at its lower bound for a sign-gap prior `-1.5 -0.5 0.5 1.5`). When the
 likelihood is small there, chains keep their sign sectors at every temperature,
@@ -887,7 +892,7 @@ unchanged: every sample, histogram and statistic stays in x. The multivariate
 proposal learns its covariance in t. logit moves both limits to infinity, so no
 step of that parameter leaves its range, and a posterior pressed against a limit
 is sampled with ordinary steps; log turns a product of positive parameters into a
-sum. Each parameter is listed once; `flat_intervals` parameters (which step in
+sum. Each parameter is listed once. Parameters with multiple intervals (which step in
 their gap-free coordinate) cannot be transformed. A proposal cache written by
 `SaveProposal` records the transforms (cache version 5) and is loaded only by a
 run with the same ones. `RunMinuitOnly` and `ComputeHessianOnly` reject

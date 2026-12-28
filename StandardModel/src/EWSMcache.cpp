@@ -34,13 +34,6 @@ EWSMcache::EWSMcache(const StandardModel& SM_i)
     B4 = -1.76280008707377;
     //double Li4_1_2 = ??;
     //B4 = 16.0*Li4_1_2 - 4.0*zeta2*log2*log2 + 2.0/3.0*pow(log2,4.0) - 13.0/2.0*zeta4;
-
-    // Initializations of the cache
-    for (int i = 0; i < 12; ++i) {
-        mf_atMz_cache[i] = 0.0;
-        for (int j = 0; j < StandardModel::NumSMParamsForEWPO; ++j)
-            mf_atMz_params_cache[i][j] = 0.0;
-    }
 }
 
 

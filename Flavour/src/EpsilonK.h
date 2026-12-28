@@ -10,6 +10,7 @@
 
 #include "ThObservable.h"
 #include "AmpDK2.h"
+#include <utility>
 
 /**
  * @class EpsilonK
@@ -39,6 +40,9 @@ public:
      * @return theoretical value of @f$\epsilon_K@f$ 
      */
     double computeThValue();
+
+    /// Full NLO coefficients (a,b) of epsilon_K = a BK1 + b, including all prefactors.
+    static std::pair<double, double> mixingTerms(const StandardModel& model);
     
 };
 

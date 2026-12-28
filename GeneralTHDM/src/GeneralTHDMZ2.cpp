@@ -42,33 +42,67 @@ bool GeneralTHDMZ2::PreUpdate()
     return (true);
 }
 
-bool GeneralTHDMZ2::Update(const std::map<std::string, double>& DPars)
-{
-    if (!PreUpdate()) return (false);
-
-    if (!GeneralTHDM::Update(DPars)) return (false);
-
-    UpdateError = false;
-
-    for (std::map<std::string, double>::const_iterator it = DPars.begin(); it != DPars.end(); it++)
-        setParameter(it->first, it->second);
-
-    // With the flag Decoupling m12_2 is not an input, but the Z2 relations still have to be set
-    // once logtb, bma and the masses have been updated
-    if (flag_decoupling) setParameter("m12_2", 0.);
-
-    if (UpdateError) return (false);
-
-    if (!PostUpdate()) return (false);
-
-    return (true);
-}
-
 bool GeneralTHDMZ2::PostUpdate()
 {
-    if (!GeneralTHDM::PostUpdate()) return (false);
+    // All masses and angles are now set, including inputs held fixed during a fit.
+    // Impose the Z2 relations before GeneralTHDM updates its matching and caches.
+    cos2bmbma = cos(2.*(beta-bma));
+    sin2bmbma = sin(2.*(beta-bma));
+    mh_2 = getMHl() * getMHl(); // GeneralTHDM sets mH1sq from mHl in its PostUpdate below.
+    mH_2 = getmH2sq();
+    mA_2 = getmH3sq();
+    mHp_2 = getmHp2();
+    vev = GeneralTHDM::v();
 
-    return (true);
+    // With the flag Decoupling the input value is ignored and m12_2 is fixed such that
+    // M2aux = mH^2, the mass of the heavy CP-even scalar
+    if (flag_decoupling)
+        m12_2 = mH_2*cosb*sinb;
+    M2aux = m12_2/cosb/sinb;
+
+    // Fix alpha1 in Higgs basis of Z2-symmetric model (cross-checked against 1509.06060)
+    GeneralTHDM::setParameter("alpha1", M_PI/2. - bma);
+
+    // Fix lambda2 in Higgs basis of Z2-symmetric model
+    GeneralTHDM::setParameter("lambda2", (-8.*M2aux + 5.*(mh_2+mH_2) + (-8.*M2aux + 3.*(mh_2+mH_2))*cos4b
+    + (mh_2-mH_2)*(3.+5.*cos4b)*cos2bma + 4.*(mh_2-mH_2)*sin4b*sin2bma)/4./vev/vev/sin2b/sin2b);
+
+    // Fix lambda3 in Higgs basis of Z2-symmetric model
+    GeneralTHDM::setParameter("lambda3", (-4.*M2aux + mh_2 + mH_2 + 4.*mHp_2
+    - (mh_2-mH_2)*(cos2bma-2.*cos2b*sin2bma/sin2b))/2./vev/vev);
+
+    // Fix lambda7 in Higgs basis of Z2-symmetric model
+    GeneralTHDM::setParameter("Relambda7", (2.* cos2b * (-2.*M2aux + mh_2 + mH_2 + (mh_2-mH_2)*cos2bma)
+    + (mh_2-mH_2)*sin2bma*sin2b)/2./vev/vev/sin2b);
+
+    // Fix sigma_u,d,l in Higgs basis of Z2-symmetric model
+    if (flag_model == "type1") {
+        GeneralTHDM::setParameter("Nu_11r", 1./tanb);
+        GeneralTHDM::setParameter("Nd_11r", 1./tanb);
+        GeneralTHDM::setParameter("Nl_11r", 1./tanb);
+    }
+    else if (flag_model == "type2") {
+        GeneralTHDM::setParameter("Nu_11r", 1./tanb);
+        GeneralTHDM::setParameter("Nd_11r", -tanb);
+        GeneralTHDM::setParameter("Nl_11r", -tanb);
+    }
+    else if (flag_model == "typeX") {
+        GeneralTHDM::setParameter("Nu_11r", 1./tanb);
+        GeneralTHDM::setParameter("Nd_11r", 1./tanb);
+        GeneralTHDM::setParameter("Nl_11r", -tanb);
+    }
+    else if (flag_model == "typeY") {
+        GeneralTHDM::setParameter("Nu_11r", 1./tanb);
+        GeneralTHDM::setParameter("Nd_11r", -tanb);
+        GeneralTHDM::setParameter("Nl_11r", 1./tanb);
+    }
+    else if (flag_model == "inert") {
+        GeneralTHDM::setParameter("Nu_11r", 0.);
+        GeneralTHDM::setParameter("Nd_11r", 0.);
+        GeneralTHDM::setParameter("Nl_11r", 0.);
+    }
+
+    return !UpdateError && GeneralTHDM::PostUpdate();
 }
 
 void GeneralTHDMZ2::setParameter(const std::string name, const double& value)
@@ -91,65 +125,9 @@ void GeneralTHDMZ2::setParameter(const std::string name, const double& value)
         cosbma = cos(bma);
         cos2bma = cos(2.*bma);
         sin2bma = sin(2.*bma);
-        cos2bmbma = cos(2.*(beta-bma));
-        sin2bmbma = sin(2.*(beta-bma));
     }
     else if (name.compare("m12_2") == 0) {
-        mh_2 = getmH1sq();
-        mH_2 = getmH2sq();
-        mA_2 = getmH3sq();
-        mHp_2 = getmHp2();
-        vev = GeneralTHDM::v();
-
-        // With the flag Decoupling the input value is ignored and m12_2 is fixed such that
-        // M2aux = mH^2, the mass of the heavy CP-even scalar
-        if (flag_decoupling)
-            m12_2 = mH_2*cosb*sinb;
-        else
-            m12_2 = value;
-        M2aux = m12_2/cosb/sinb;
-
-        // Fix alpha1 in Higgs basis of Z2-symmetric model (cross-checked against 1509.06060)
-        GeneralTHDM::setParameter("alpha1", M_PI/2. - bma);
-
-        // Fix lambda2 in Higgs basis of Z2-symmetric model
-        GeneralTHDM::setParameter("lambda2", (-8.*M2aux + 5.*(mh_2+mH_2) + (-8.*M2aux + 3.*(mh_2+mH_2))*cos4b
-        + (mh_2-mH_2)*(3.+5.*cos4b)*cos2bma + 4.*(mh_2-mH_2)*sin4b*sin2bma)/4./vev/vev/sin2b/sin2b);
-
-        // Fix lambda3 in Higgs basis of Z2-symmetric model
-        GeneralTHDM::setParameter("lambda3", (-4.*M2aux + mh_2 + mH_2 + 4.*mHp_2
-        - (mh_2-mH_2)*(cos2bma-2.*cos2b*sin2bma/sin2b))/2./vev/vev);
-
-        // Fix lambda7 in Higgs basis of Z2-symmetric model
-        GeneralTHDM::setParameter("Relambda7", (2.* cos2b * (-2.*M2aux + mh_2 + mH_2 + (mh_2-mH_2)*cos2bma)
-        + (mh_2-mH_2)*sin2bma*sin2b)/2./vev/vev/sin2b);
-
-        // Fix sigma_u,d,l in Higgs basis of Z2-symmetric model
-        if (flag_model == "type1") {
-            GeneralTHDM::setParameter("Nu_11r", 1./tanb);
-            GeneralTHDM::setParameter("Nd_11r", 1./tanb);
-            GeneralTHDM::setParameter("Nl_11r", 1./tanb);
-        }
-        else if (flag_model == "type2") {
-            GeneralTHDM::setParameter("Nu_11r", 1./tanb);
-            GeneralTHDM::setParameter("Nd_11r", -tanb);
-            GeneralTHDM::setParameter("Nl_11r", -tanb);
-        }
-        else if (flag_model == "typeX") {
-            GeneralTHDM::setParameter("Nu_11r", 1./tanb);
-            GeneralTHDM::setParameter("Nd_11r", 1./tanb);
-            GeneralTHDM::setParameter("Nl_11r", -tanb);
-        }
-        else if (flag_model == "typeY") {
-            GeneralTHDM::setParameter("Nu_11r", 1./tanb);
-            GeneralTHDM::setParameter("Nd_11r", -tanb);
-            GeneralTHDM::setParameter("Nl_11r", 1./tanb);
-        }
-        else if (flag_model == "inert") {
-            GeneralTHDM::setParameter("Nu_11r", 0.);
-            GeneralTHDM::setParameter("Nd_11r", 0.);
-            GeneralTHDM::setParameter("Nl_11r", 0.);
-        }
+        m12_2 = value;
     }
     else if (name.compare("alpha1") == 0) {
     }

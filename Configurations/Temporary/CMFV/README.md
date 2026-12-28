@@ -23,7 +23,7 @@ eps'/eps is off by default; with `--epsprime` it enters the likelihood, and the 
 ## Run directories
 
 ```sh
-Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm] [--epsprime] [--dE LO:HI] [--dms-param] [--dmd-param] [--range NAME LO:HI ...]
+Configurations/Temporary/CMFV/setup_cmfv.sh <dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm] [--epsprime] [--dE LO:HI] [--dms-param] [--dmd-param] [--epsilonk-param] [--range NAME LO:HI ...]
 cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 ```
 
@@ -40,6 +40,7 @@ cd <dir> && mpirun -n <N> analysis StandardModel.conf MonteCarlo_PT.conf
 | `--dE LO:HI` | shift of the gluon-penguin function E (`CMFV_dE`, flat on [LO, HI]; E0(x_t) ≈ 0.26 in the SM); it enters only K → ππ. eps'/eps then constrains mainly dE + 4.86 dZ (±1.26 in dE per sigma), so dE follows dZ: use a range that contains the image of the dZ range, e.g. `--dE -30:30`, so that the prior contains the 3 sigma range of the posterior |
 | `--dms-param` | Sample `CMFV_DMsTh` uniformly within 50 σ of the measured ΔM_s. With `CMFV_DMsParametrization` enabled, the model derives `BBs1 = CMFV_DMsTh / ΔM_s(BBs1 = 1)`. The Jacobian is `1 / ΔM_s(BBs1 = 1)`. |
 | `--dmd-param` | Sample `CMFV_DMdTh` uniformly within 50 σ of the measured ΔM_d. With `CMFV_DMdParametrization` enabled, the model derives `BBd1 = CMFV_DMdTh / ΔM_d(BBd1 = 1)` and `BBsoBBd = BBs1 / BBd1`. The Jacobian at fixed `BBs1` is `BBsoBBd / CMFV_DMdTh`. Both flags can be combined. |
+| `--epsilonk-param` | Sample `EpsilonKTh` uniformly within 50 σ of the measured ε_K, derive `BK1` and give it the lattice weight. This works independently of the two mass options. |
 | `--range NAME LO:HI` | Set the flat prior for a free shift after applying the presets. Use finite endpoints with `LO < HI`. Repeat the option to select one sign region of the fit. |
 
 Use the exact shift names `Ftt`, `CMFV_dX`, `CMFV_dY`, `CMFV_dZ`, `CMFV_dC7`, or `CMFV_dE` (when free with `--dE`).
@@ -54,11 +55,13 @@ Configurations/Temporary/CMFV/setup_cmfv.sh run-sign \
 ### Lattice weights and parallel tempering
 
 Sampling the mass differences removes narrow correlations involving `Ftt`, the bag parameters and the CKM inputs.
-For each enabled flag the setup fixes the original bag input and applies its Gaussian lattice weight to the derived
-observable. The five-sigma bounds on the original BAT parameters are numerical sampling limits. The derived
+All three mixing options can also be used with `--sm` when `Ftt` is fixed at zero. The existing
+`CMFV_DMsTh`, `CMFV_DMdTh` and corresponding flags remain aliases for the
+[shared mixing coordinates](../UTFit/README.md). For each enabled flag the setup fixes the original bag
+input and applies its Gaussian lattice weight to the derived observable. The five-sigma bounds on the original BAT parameters are numerical sampling limits. The derived
 weights extend beyond those limits. Within the common ranges, the two cold posterior densities agree up to a
 constant after accounting for the Jacobian. In a restricted fit, check the fraction of cold samples outside the
-old limits of [0.650, 1.040] for `BBs1` and [0.910, 1.120] for `BBsoBBd`.
+old limits of [0.650, 1.040] for `BBs1`, [0.910, 1.120] for `BBsoBBd` and [0.517, 0.557] for `BK1`.
 
 HEPfit adds the Gaussian weights and the log-Jacobian from `getLogPriorCorrection()` to the log-likelihood.
 At temperature T, BAT divides these contributions by T along with the measurement terms. Hot replicas therefore

@@ -1090,6 +1090,8 @@ public:
 
     ////////////////////////////////////////////////////////////////////////////
     
+    /// Refresh the neutral scalar rotation before electroweak matching evaluates Mw().
+    void updateRotation();
     double updateCache();
  
     

@@ -2,7 +2,7 @@
 # Assemble a run directory for the CMFV fit: the UTfit Winter27/Current configuration of this repository with the
 # model CMFV, plus the files of this directory.
 #   Configurations/Temporary/CMFV/setup_cmfv.sh <output dir> [--zdom] [--smlike] [--predictions] [--fix-irrelevant] [--sm]
-#                                               [--epsprime] [--dE LO:HI] [--dms-param] [--dmd-param] [--range NAME LO:HI ...]
+#                                               [--epsprime] [--dE LO:HI] [--dms-param] [--dmd-param] [--epsilonk-param] [--range NAME LO:HI ...]
 #   (default) all five shifts dS (Ftt), dX, dY, dZ, dC7 free, rare-decay measurements in the likelihood
 #   --zdom        Z0-penguin dominance, dX = dY = dZ = dC (flag CMFV_ZPenguinDominance; dC is CMFV_dX, on the
 #                 overlap [-3, 1.5] of the dX, dY, dZ ranges; CMFV_dY and CMFV_dZ are fixed and ignored)
@@ -23,6 +23,7 @@
 #                 is sampled (flat, measurement +- 50 sigma) and BBsoBBd is derived from it; BBsoBBd is fixed as a
 #                 parameter and its lattice prior is put on the derived value (Observable BBsoBBd); the Jacobian is in
 #                 the model. The derived Gaussian weight has no hard five-sigma cutoff.
+#   --epsilonk-param   sample EpsilonKTh and place the Gaussian lattice weight on the derived BK1.
 #   --range NAME LO:HI  set the flat prior of a free shift to [LO, HI] with finite LO < HI, applied last
 #                 (repeatable): one sign region of the free fit per run, e.g.
 #                 --range CMFV_dX -6:-2 --range CMFV_dY -3:-0.95 --range CMFV_dC7 -0.6:0.5
@@ -52,13 +53,14 @@ flat_prior() {
   }'
 }
 
-ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0; DMDP=0; RANGES=()
+ZDOM=0; SMLIKE=0; PRED=0; FIXIRR=0; SM=0; EPSP=0; DE=""; DMSP=0; DMDP=0; EPSKP=0; RANGES=()
 while [ $# -gt 0 ]; do
   a=$1
   case $a in
     --epsprime) EPSP=1 ;;
     --dms-param) DMSP=1 ;;
     --dmd-param) DMDP=1 ;;
+    --epsilonk-param) EPSKP=1 ;;
     --range)
       [ $# -ge 3 ] || fail "usage: --range NAME LO:HI"
       case $2 in
@@ -79,7 +81,6 @@ while [ $# -gt 0 ]; do
   shift
 done
 # Check the final mode before touching the run directory, regardless of option order.
-if [ "$DMSP" = 1 ] && [ "$SM" = 1 ]; then fail "--dms-param needs Ftt free (not with --sm)"; fi
 for r in "${RANGES[@]}"; do
   n=${r%% *}
   [ "$SM" = 0 ] || fail "--range $n: all shifts are fixed by --sm"
@@ -135,25 +136,10 @@ fi
 for r in "${RANGES[@]}"; do
   set_prior "${r%% *}" "${r#* }"
 done
-if [ $DMSP = 1 ]; then
-  read B EB <<< "$(awk '$1=="ModelParameter" && $2=="BBs1" {print $3, $4}' UTfit.conf)"
-  read M EM <<< "$(awk '$1=="Observable" && $2=="Dms" {for (i=1; i<=NF; i++) if ($i=="weight") print $(i+1), $(i+2)}' UTfit.conf)"
-  [ -n "$B" ] && [ -n "$EB" ] && [ -n "$M" ] && [ -n "$EM" ] || { echo "--dms-param: BBs1 or Dms not found in UTfit.conf"; exit 1; }
-  sed -i -E "s/^(ModelParameter\s+BBs1\s+)\S+\s+\S+\s+\S+/\1$B   0.   0./" UTfit.conf
-  sed -i -E "s/^(Observable\s+BBs1\s+BBs1\s+.*)noMCMC\s+noweight.*/\1MCMC weight $B  $EB  0./" UTfit.conf
-  grep -E '^Observable\s+BBs1\s' UTfit.conf | grep -qw MCMC || { echo "--dms-param: failed to put the BBs1 prior on the derived value"; exit 1; }
-  echo "ModelFlag       CMFV_DMsParametrization true" >> CMFV.conf
-  echo "ModelParameter  CMFV_DMsTh  $M  0.  $(awk -v e=$EM 'BEGIN{print 50 * e}')" >> CMFV.conf
-fi
-if [ $DMDP = 1 ]; then
-  read B EB <<< "$(awk '$1=="ModelParameter" && $2=="BBsoBBd" {print $3, $4}' UTfit.conf)"
-  read M EM <<< "$(awk '$1=="Observable" && $2=="Dmd" {for (i=1; i<=NF; i++) if ($i=="weight") print $(i+1), $(i+2)}' UTfit.conf)"
-  [ -n "$B" ] && [ -n "$EB" ] && [ -n "$M" ] && [ -n "$EM" ] || { echo "--dmd-param: BBsoBBd or Dmd not found in UTfit.conf"; exit 1; }
-  sed -i -E "s/^(ModelParameter\s+BBsoBBd\s+)\S+\s+\S+\s+\S+/\1$B   0.   0./" UTfit.conf
-  sed -i -E "s/^(Observable\s+BBsoBBd\s+BBsoBBd\s+.*)noMCMC\s+noweight.*/\1MCMC weight $B  $EB  0./" UTfit.conf
-  grep -E '^Observable\s+BBsoBBd\s' UTfit.conf | grep -qw MCMC || { echo "--dmd-param: failed to put the BBsoBBd prior on the derived value"; exit 1; }
-  echo "ModelFlag       CMFV_DMdParametrization true" >> CMFV.conf
-  echo "ModelParameter  CMFV_DMdTh  $M  0.  $(awk -v e=$EM 'BEGIN{print 50 * e}')" >> CMFV.conf
+if (( DMSP || DMDP || EPSKP )); then
+  LC_ALL=C awk -v dms="$DMSP" -v dmd="$DMDP" -v eps="$EPSKP" -v cmfv=1 \
+    -f "$HERE/../UTFit/mixing_inputs.awk" UTfit.conf > UTfit.new
+  mv UTfit.new UTfit.conf
 fi
 if [ $SM = 1 ]; then
   for p in Ftt CMFV_dX CMFV_dY CMFV_dZ CMFV_dC7; do setflat $p 0 0; done

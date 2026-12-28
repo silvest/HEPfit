@@ -361,14 +361,16 @@ void MonteCarloEngine::DefineParameters() {
             } else
                 DPars[it->getname()] = 0.;
             BCParameter& parameter = GetParameter(k);
-            if (!it->getFlatIntervals().empty()) {
+            if (it->getFlatIntervals().size() == 1) {
+                parameter.SetPriorConstant();
+            } else if (it->getFlatIntervals().size() > 1) {
 #if HEPFIT_BAT_HAS_DISJOINT_FLAT_PRIOR
                 setPrior(parameter, std::make_unique<BCDisjointFlatPrior>(it->getFlatIntervals()), 0);
                 // A random point in the bounding range can have vanishingly little chance
                 // of landing in the support. An explicit MCMCInitialPosition overrides this.
                 SetInitialPositionScheme(BCEngineMCMC::kInitRandomPrior);
 #else
-                throw std::runtime_error("flat_intervals requires bat_MPI with BCDisjointFlatPrior support. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
+                throw std::runtime_error("Multiple flat_intervals require bat_MPI with BCDisjointFlatPrior support. Rebuild HEPfit against it with BAT_INSTALL=OFF.");
 #endif
             } else if (it->geterrf() == 0.)
                 setPrior(parameter, std::make_unique<BCGaussianPrior>(it->getave(), it->geterrg()), 0);
@@ -382,6 +384,29 @@ void MonteCarloEngine::DefineParameters() {
         }
 
     }
+    // DPars holds the names of the varied inputs after resolving correlated groups.
+    // A derived bag must have a fixed placeholder, otherwise its prior is counted twice.
+    const auto checkMixingInput = [&](bool enabled, const std::string& bag, const std::string& coordinate) {
+        if (enabled && DPars.count(bag))
+            throw std::runtime_error("Fix ModelParameter " + bag + " when sampling " + coordinate
+                                     + " and put its lattice constraint on the derived observable");
+        if (!enabled && (DPars.count(coordinate) || DPars.count("CMFV_" + coordinate)))
+            throw std::runtime_error("Cannot vary " + coordinate + " without its mixing parametrization flag");
+    };
+    checkMixingInput(Mod->getFlagDMsParametrization(), "BBs1", "DMsTh");
+    checkMixingInput(Mod->getFlagDMdParametrization(), "BBsoBBd", "DMdTh");
+    checkMixingInput(Mod->getFlagEpsilonKParametrization(), "BK1", "EpsilonKTh");
+    const auto oneSided = [&](const std::string& coordinate) -> std::string {
+        for (unsigned int i = 0; i < GetNParameters(); i++) {
+            const BCParameter& par = GetParameter(i);
+            if ((par.GetName() == coordinate || par.GetName() == "CMFV_" + coordinate)
+                    && (par.GetLowerLimit() >= 0. || par.GetUpperLimit() <= 0.))
+                return par.GetName();
+        }
+        return "";
+    };
+    oneSidedDMs = oneSided("DMsTh");
+    oneSidedDMd = oneSided("DMdTh");
     if (unknownParameters.size() > 0 && rank == 0) {
         std::cout << "\n" << std::endl;
         for (std::vector<std::string>::iterator it = unknownParameters.begin(); it != unknownParameters.end(); it++)
@@ -622,6 +647,25 @@ void MonteCarloEngine::rejectThrowingPoint(const std::string& message, bool inPr
     std::cout << out.str() << std::endl;
 }
 
+void MonteCarloEngine::checkMixingRange() {
+    const auto check = [&](std::string& coordinate, bool interference) {
+        if (coordinate.empty() || !interference) return;
+        std::ostringstream out;
+        out << "MonteCarloEngine: WARNING";
+#ifdef _MPI
+        out << " (rank " << rank << ")";
+#endif
+        out << ": operators other than Q1 contribute to B mixing, so " << coordinate << " is a signed projection of the "
+            << "amplitude and not the mass difference. Its range does not include both signs and can cut away part of "
+            << "the posterior. Use the range [-M, M], with M above the measured mass difference "
+            << "(option --signed of setup_mixing.sh).";
+        std::cout << out.str() << std::endl;
+        coordinate.clear();
+    };
+    check(oneSidedDMs, Mod->hasDMsInterference());
+    check(oneSidedDMd, Mod->hasDMdInterference());
+}
+
 double MonteCarloEngine::ComputeLogLikelihood(const std::vector<double>& parameters) {
     // This methods returns the logarithm of the conditional probability
     // p(data|parameters). This is where you have to define your model.
@@ -650,6 +694,7 @@ double MonteCarloEngine::ComputeLogLikelihood(const std::vector<double>& paramet
 #ifdef _MCDEBUG
     //std::cout << "event used in MC" << std::endl;
 #endif
+    checkMixingRange();
 
     for (boost::ptr_vector<Observable>::iterator it = Obs_ALL.begin(); it != Obs_ALL.end(); it++) {
         if (it->isTMCMC()) {

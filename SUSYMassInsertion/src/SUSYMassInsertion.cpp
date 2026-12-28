@@ -117,8 +117,7 @@ SUSYMassInsertion::~SUSYMassInsertion(){
 
 bool SUSYMassInsertion::InitializeModel()
 {
-    setModelInitialized(true);
-    return(true);
+    return StandardModel::InitializeModel();
 }
 
 ///////////////////////////////////////////////////////////////////////////
@@ -155,9 +154,7 @@ bool SUSYMassInsertion::Update(const std::map<std::string, double>& DPars)
     
     if (UpdateError) return (false);
     
-    if(!PostUpdate()) return (false);
-    
-    return (true);
+    return PostUpdate() && updateMixingParameters();
 }
 
 bool SUSYMassInsertion::PostUpdate()

@@ -640,11 +640,25 @@ public:
      * is the log of the Jacobian, so that the prior on the physical parameters is the one given in the
      * configuration (e.g. CMFV with the flag CMFV_DMsParametrization). Zero by default.
      * @return the log of the prior factor at the current point
+     * @throws std::logic_error if a mixing parametrization is enabled but the model did not derive the bag
+     * parameters in its last update
      */
     virtual double getLogPriorCorrection() const
     {
-        return 0.;
+        requireMixingUpdate();
+        return mixingLogJacobian;
     }
+
+    /// Sample the signed component of the B mixing amplitude along the Q1 contribution.
+    bool getFlagDMsParametrization() const { return FlagDMsParametrization; }
+    bool getFlagDMdParametrization() const { return FlagDMdParametrization; }
+    /// Sample the signed prediction for epsilon_K and derive BK1.
+    bool getFlagEpsilonKParametrization() const { return FlagEpsilonKParametrization; }
+
+    /// True if operators other than Q1 contribute to the B mixing amplitude inverted at the current point.
+    /// The coordinate can then be negative or smaller than the mass difference.
+    bool hasDMsInterference() const { return DMsInterference; }
+    bool hasDMdInterference() const { return DMdInterference; }
     
     const int getIterationNo() const
     {
@@ -3500,6 +3514,16 @@ virtual const double getmq(const QCD::quark q, const double mu) const
 
     ////////////////////////////////////////////////////////////////////////
 protected:
+    /**
+     * @brief Derive the bag parameters from the sampled mixing coordinates.
+     * @details Run after the complete virtual PostUpdate, including model-specific matching. A model whose Update()
+     * does not call StandardModel::Update() has to end it with `return PostUpdate() && updateMixingParameters();`.
+     * Init() throws if a mixing parametrization is enabled and this call is missing.
+     */
+    bool updateMixingParameters();
+
+    // CMFV exposes the same two coordinates under its original parameter names.
+    double DMsTh = 0., DMdTh = 0.;
 
     /// SM one-loop H -> gamma gamma form factor, with tauW = 4 M_W^2 / m_H^2.
     gslpp::complex hGammaGammaFormFactor(const double tauW) const;
@@ -3852,6 +3876,18 @@ protected:
     /* END: REMOVE FROM THE PACKAGE */
     ////////////////////////////////////////////////////////////////////////    
 private:
+    bool FlagDMsParametrization = false;
+    bool FlagDMdParametrization = false;
+    bool FlagEpsilonKParametrization = false;
+    double EpsilonKTh = 0.;
+    double mixingLogJacobian = 0.;
+    bool DMsInterference = false;
+    bool DMdInterference = false;
+    int mixingIterationNo = -1; ///< The value of iterationNo at the last call of updateMixingParameters().
+
+    /// Throw if a mixing parametrization is enabled and updateMixingParameters() was not called after the last PostUpdate.
+    void requireMixingUpdate() const;
+
     EWSMcache* myEWSMcache; ///< A pointer to an object of type EWSMcache.
     EWSMOneLoopEW* myOneLoopEW; ///< A pointer to an object of type EWSMOneLoopEW.
     EWSMTwoLoopQCD* myTwoLoopQCD; ///< A pointer to an object of type EWSMTwoLoopQCD.
