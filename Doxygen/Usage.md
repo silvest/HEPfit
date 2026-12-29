@@ -102,6 +102,21 @@ Each line has to be written as follows:
    with `--signed` and restores the original bag inputs with `--classic`.
    HEPfit warns if other operators contribute and the range excludes a sign.
 
+   The model flag `PmunuParametrization` works in the same way for the width
+   of the charged-pion decay into a muon and a neutrino. It is independent of
+   the mixing flags and defaults to false. Sample the width `PmunuTh`, in
+   inverse picoseconds, with a flat prior. HEPfit derives `fK` from it, using
+   `fKofP` and `delPl2em`, and includes the Jacobian `fK/(2 PmunuTh)`. Fix the
+   parameter `fK`, whose value is only a placeholder, and apply its lattice
+   constraint to the observable `fK`:
+~~~~~~~~~~~~~~~~
+      ModelFlag PmunuParametrization true
+      ModelParameter PmunuTh 3.8408e-5 0. 3.5e-7
+      ModelParameter fK 0.15611 0. 0.
+      Observable Pmunu Pmunu #Gamma(#pi#rightarrow#mu#nu) 1. -1. MCMC weight 3.8408e-5 0.0007e-5 0.
+      Observable fK fK f_{K} 1. -1. MCMC weight 0.15611 0.00021 0.
+~~~~~~~~~~~~~~~~
+
    The normalized flat prior of each coordinate subtracts the logarithm of its
    range width from the log density. This gives the full shift in log evidence
    only for matching physical support, up to negligible contributions from any

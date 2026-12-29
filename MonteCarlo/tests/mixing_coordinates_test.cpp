@@ -6,10 +6,13 @@
 #include "EpsilonK.h"
 #include "FlavourWilsonCoefficient_DF2.h"
 #include "GeneralTHDMZ2.h"
+#include "Kmunu_o_Pmunu.h"
 #include "NPDF2.h"
+#include "Pmunu.h"
 #include "SUSYMassInsertion.h"
 #ifndef HEPFIT_NOMCMC
 #include "MonteCarloEngine.h"
+#include "ParamObs.h"
 #include <boost/io/ios_state.hpp>
 #ifdef _MPI
 #include <mpi.h>
@@ -19,6 +22,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <map>
 #include <sstream>
 #include <stdexcept>
@@ -58,7 +62,7 @@ Inputs inputs()
     return p;
 }
 
-enum Coordinate { Bs = 1, Bd = 2, K = 4 };
+enum Coordinate { Bs = 1, Bd = 2, K = 4, Pion = 8 };
 
 void init(StandardModel& m, const Inputs& p, int flags = 0, const std::string& prefix = "")
 {
@@ -68,6 +72,9 @@ void init(StandardModel& m, const Inputs& p, int flags = 0, const std::string& p
     if (flags & Bs) require(m.setFlag(prefix + "DMsParametrization", true), "DMs flag");
     if (flags & Bd) require(m.setFlag(prefix + "DMdParametrization", true), "DMd flag");
     if (flags & K) require(m.setFlag("EpsilonKParametrization", true), "epsilon flag");
+    if (flags & Pion) require(m.setFlag("PmunuParametrization", true), "pion flag");
+    else if (p.count("fK")) m.addParameters(Pmunu(m).getParametersForObservable());
+    if (p.count("delKl2Pl2em")) m.addParameters(Kmunu_o_Pmunu(m).getParametersForObservable());
     DmBs ms(m);
     DmBd md(m);
     EpsilonK eps(m);
@@ -112,6 +119,126 @@ void roundTrip(Inputs p, int flags, const std::string& prefix = "")
     equal(converted.getLogPriorCorrection(), std::log(jacobian), "log Jacobian");
 }
 
+Inputs pionInputs(Inputs p)
+{
+    p["MPp"] = .13957039;
+    p["tPp"] = 2.6033e4;
+    p["FPp"] = .1302;
+    p["fK"] = .15611;
+    p["fKofP"] = 1.1966;
+    p["delPl2em"] = .0153;
+    p["delKl2Pl2em"] = -.0126;
+    return p;
+}
+
+template<class Model>
+void pionRoundTrip(Inputs p, int flags)
+{
+    p = pionInputs(p);
+    Model classic, converted;
+    init(classic, p);
+    if (flags & Bs) p["DMsTh"] = DmBs(classic).computeThValue();
+    if (flags & Bd) p["DMdTh"] = DmBd(classic).computeThValue();
+    if (flags & K) p["EpsilonKTh"] = EpsilonK(classic).computeThValue();
+    const double width = Pmunu(classic).computeThValue();
+    const double original = p.at("fK");
+    p["PmunuTh"] = width;
+    p["fK"] = .17; // deliberately different placeholder
+    init(converted, p, flags | Pion);
+    Model reference;
+    p["fK"] = original;
+    init(reference, p, flags);
+    const double otherJacobian = reference.getLogPriorCorrection();
+    const double& fK = converted.getModelParam("fK");
+    equal(fK, original, "derived fK");
+    equal(Pmunu(converted).computeThValue() / width, 1., "pion width");
+    equal(Kmunu_o_Pmunu(converted).computeThValue(), Kmunu_o_Pmunu(classic).computeThValue(), "unchanged K/pi");
+    equal(converted.getModelParam("FK"), p.at("FK"), "separate FK input");
+    equal(converted.getModelParam("FPp"), p.at("FPp"), "separate FPp input");
+    equal(converted.getLogPriorCorrection(), otherJacobian + std::log(original / (2. * width)), "combined Jacobian");
+
+    // Vary only the sampled inputs, as BAT does. Test the inverse derivative
+    // independently and check that ParamObs still sees the same map entry.
+    const double h = width * 1.e-5;
+    require(converted.Update({{"PmunuTh", width - h}}), "pion lower point");
+    const double low = fK;
+    require(converted.Update({{"PmunuTh", width + h}}), "pion upper point");
+    equal((fK - low) / (2. * h), original / (2. * width), "pion inverse derivative");
+    const Inputs changed{{"fKofP", 1.198}, {"delPl2em", .016}, {"V_ud", .9741}};
+    require(classic.Update(changed), "classic pion update");
+    require(converted.Update(changed), "new pion inputs");
+    const double expected = Pmunu(classic).computeThValue();
+    require(converted.Update({{"PmunuTh", expected}}), "new pion width");
+    equal(fK, original, "updated fK");
+    equal(Pmunu(converted).computeThValue() / expected, 1., "updated width");
+    equal(Kmunu_o_Pmunu(converted).computeThValue(), Kmunu_o_Pmunu(classic).computeThValue(), "updated K/pi");
+    for (double bad : {0., -width, std::numeric_limits<double>::quiet_NaN(), std::numeric_limits<double>::infinity()})
+        require(!converted.Update({{"PmunuTh", bad}}), "invalid pion width accepted");
+    require(!converted.Update({{"PmunuTh", width}, {"fKofP", 0.}}), "zero ratio accepted");
+    require(!converted.Update({{"fKofP", 1.1966}, {"delPl2em", -1.}}), "zero prefactor accepted");
+    require(converted.Update({{"PmunuTh", expected}, {"fKofP", 1.198}, {"delPl2em", .016}}), "pion recovery");
+    equal(fK, original, "fK after recovery");
+}
+
+void pionChecks(const Inputs& inputs)
+{
+    auto p = pionInputs(inputs);
+    StandardModel classic;
+    init(classic, p);
+    const double width = Pmunu(classic).computeThValue();
+    StandardModel missing;
+    bool caught = false;
+    try {
+        init(missing, p, Pion);
+    } catch (const std::runtime_error& e) {
+        caught = std::string(e.what()).find("PmunuTh") != std::string::npos;
+    }
+    require(caught, "missing PmunuTh went undetected");
+#ifndef HEPFIT_NOMCMC
+    StandardModel converted;
+    p["PmunuTh"] = width;
+    init(converted, p, Pion);
+    const double center = p.at("fK"), sigma = .00021;
+    const auto evaluate = [&](StandardModel& model, bool varyFK, double pull) {
+        std::vector<ModelParameter> pars;
+        pars.emplace_back("PmunuTh", width, 0., width * .02);
+        pars.emplace_back("fK", center, varyFK ? sigma : 0., 0.);
+        Pmunu pion(model);
+        ParamObs lattice(model, "fK");
+        boost::ptr_vector<Observable> obs;
+        obs.push_back(new Observable("Pmunu", "Pmunu", "width", true, 1., -1., &pion));
+        obs.push_back(new Observable("fK", "fK", "decay constant", true, 1., -1., &lattice));
+        for (auto& o : obs) {
+            o.setDistr("weight");
+            o.setAve(o.getThname() == "fK" ? center : width);
+            o.setErrg(o.getThname() == "fK" ? sigma : width * .001);
+        }
+        std::vector<Observable2D> obs2;
+        std::vector<CorrelatedGaussianObservables> cgo;
+        std::vector<CorrelatedGaussianParameters> cgp;
+        MonteCarloEngine engine(pars, obs, obs2, cgo, cgp);
+        engine.Initialize(&model);
+        const double fk = center + pull * sigma;
+        const double x = width * std::pow(fk / center, 2);
+        const double expected = obs[0].computeWeight(x) + obs[1].computeWeight(fk) + std::log(fk / (2. * x));
+        equal(engine.LogLikelihood({x}), expected, "pion likelihood with lattice weight and Jacobian");
+    };
+    // The derived fK keeps the Gaussian tails of its lattice weight beyond the five-sigma limits of a sampled input.
+    for (double pull : {-7., 1.5, 7.}) evaluate(converted, false, pull);
+    for (bool varyFK : {false, true}) {
+        caught = false;
+        try {
+            evaluate(varyFK ? converted : classic, varyFK, 0.);
+        } catch (const std::runtime_error& e) {
+            caught = std::string(e.what()).find("PmunuTh") != std::string::npos;
+        }
+        require(caught, "invalid pion parameter selection accepted");
+    }
+#else
+    (void)width;
+#endif
+}
+
 // A model with its own Update() that does not derive the bags has to be refused, not fitted with the placeholders.
 struct ForgetfulModel : StandardModel {
     bool deriveBags = false;
@@ -125,6 +252,8 @@ struct ForgetfulModel : StandardModel {
 
 void missingUpdate(Inputs p)
 {
+    p = pionInputs(p);
+    p["PmunuTh"] = 3.8408e-5;
     p["DMsTh"] = 17.;
     p["DMdTh"] = .5;
     p["EpsilonKTh"] = 2.2e-3;
@@ -139,7 +268,7 @@ void missingUpdate(Inputs p)
     ForgetfulModel unused;
     init(unused, p); // no flag, nothing to derive
     equal(unused.getLogPriorCorrection(), 0., "Jacobian without flags");
-    for (int flag : {Bs, Bd, K}) {
+    for (int flag : {Bs, Bd, K, Pion}) {
         ForgetfulModel model;
         require(refused([&] { init(model, p, flag); }), "missing mixing update not detected at Init");
     }
@@ -315,10 +444,14 @@ int main(int argc, char** argv)
     int status = 0;
     try {
         const auto p = inputs();
+        pionRoundTrip<StandardModel>(p, 0);
+        pionRoundTrip<StandardModel>(p, Bs | Bd | K);
+        pionChecks(p);
         for (int mask = 1; mask <= 7; ++mask) roundTrip<StandardModel>(p, mask);
         auto np = p;
         np.insert({{"CBs", 1.2}, {"CBd", .87}, {"CepsK", 1.15}, {"CDMK", 1.}, {"PhiBd", 0.}, {"PhiBs", 0.}});
         roundTrip<NPDF2>(np, Bs | Bd | K);
+        pionRoundTrip<NPDF2>(np, Bs | Bd | K);
         np["CepsK"] = -1.;
         roundTrip<NPDF2>(np, K);
         auto susy = p;

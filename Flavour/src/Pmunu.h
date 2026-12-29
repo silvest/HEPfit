@@ -42,18 +42,13 @@ public:
      * @brief arXiv:1605.07114
      * @return theoretical value of |\f$ \Gamma(\pi \rightarrow \lepton \nu) \f$|
      */
-    double computeThValue();
-    
-protected:
-    
-    
-private:
-    
+    double computeThValue() override;
 
-    
+    /// Width at a specified pion decay constant. The inverse uses fPi = 1 GeV.
+    static double width(const StandardModel& SM, double fPi);
 };
 
 
 
-#endif /* KMUNU_O_PMUNU_H */
+#endif /* PMUNU_H */
 

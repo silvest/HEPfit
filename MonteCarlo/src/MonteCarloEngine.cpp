@@ -385,17 +385,18 @@ void MonteCarloEngine::DefineParameters() {
 
     }
     // DPars holds the names of the varied inputs after resolving correlated groups.
-    // A derived bag must have a fixed placeholder, otherwise its prior is counted twice.
-    const auto checkMixingInput = [&](bool enabled, const std::string& bag, const std::string& coordinate) {
-        if (enabled && DPars.count(bag))
-            throw std::runtime_error("Fix ModelParameter " + bag + " when sampling " + coordinate
+    // A derived input must have a fixed placeholder, otherwise its prior is counted twice.
+    const auto checkDerivedInput = [&](bool enabled, const std::string& input, const std::string& coordinate) {
+        if (enabled && DPars.count(input))
+            throw std::runtime_error("Fix ModelParameter " + input + " when sampling " + coordinate
                                      + " and put its lattice constraint on the derived observable");
         if (!enabled && (DPars.count(coordinate) || DPars.count("CMFV_" + coordinate)))
-            throw std::runtime_error("Cannot vary " + coordinate + " without its mixing parametrization flag");
+            throw std::runtime_error("Cannot vary " + coordinate + " without its parametrization flag");
     };
-    checkMixingInput(Mod->getFlagDMsParametrization(), "BBs1", "DMsTh");
-    checkMixingInput(Mod->getFlagDMdParametrization(), "BBsoBBd", "DMdTh");
-    checkMixingInput(Mod->getFlagEpsilonKParametrization(), "BK1", "EpsilonKTh");
+    checkDerivedInput(Mod->getFlagDMsParametrization(), "BBs1", "DMsTh");
+    checkDerivedInput(Mod->getFlagDMdParametrization(), "BBsoBBd", "DMdTh");
+    checkDerivedInput(Mod->getFlagEpsilonKParametrization(), "BK1", "EpsilonKTh");
+    checkDerivedInput(Mod->getFlagPmunuParametrization(), "fK", "PmunuTh");
     const auto oneSided = [&](const std::string& coordinate) -> std::string {
         for (unsigned int i = 0; i < GetNParameters(); i++) {
             const BCParameter& par = GetParameter(i);

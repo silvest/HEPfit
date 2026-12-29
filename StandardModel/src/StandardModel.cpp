@@ -14,6 +14,7 @@
 #include "StandardModel.h"
 #include "AmpDB2.h"
 #include "EpsilonK.h"
+#include "Pmunu.h"
 #include "EWSMcache.h"
 #include "EWSMOneLoopEW.h"
 #include "EWSMTwoLoopQCD.h"
@@ -121,6 +122,7 @@ SMM(*this), SMFlavour(*this), Ye(3, 3, 0.)
     ModelParamMap.insert(std::make_pair("DMsTh", std::cref(DMsTh)));
     ModelParamMap.insert(std::make_pair("DMdTh", std::cref(DMdTh)));
     ModelParamMap.insert(std::make_pair("EpsilonKTh", std::cref(EpsilonKTh)));
+    ModelParamMap.insert(std::make_pair("PmunuTh", std::cref(PmunuTh)));
     ModelParamMap.insert(std::make_pair("Mz", std::cref(Mz)));
     ModelParamMap.insert(std::make_pair("AlsMz", std::cref(AlsMz)));
     ModelParamMap.insert(std::make_pair("GF", std::cref(GF)));
@@ -239,19 +241,18 @@ bool StandardModel::Update(const std::map<std::string, double>& DPars)
 
 void StandardModel::requireMixingUpdate() const
 {
-    if ((FlagDMsParametrization || FlagDMdParametrization || FlagEpsilonKParametrization)
-            && mixingIterationNo != iterationNo)
-        throw std::logic_error("The model " + getModelName() + " does not derive the bag parameters from the sampled "
-                               "mixing coordinates: end its Update() with "
+    if (usesDerivedInputs() && mixingIterationNo != iterationNo)
+        throw std::logic_error("The model " + getModelName() + " did not derive the inputs from the sampled "
+                               "coordinates. End its Update() with "
                                "\"return PostUpdate() && updateMixingParameters();\"");
 }
 
 bool StandardModel::updateMixingParameters()
 {
     mixingIterationNo = iterationNo;
-    mixingLogJacobian = 0.;
+    coordinateLogJacobian = 0.;
     DMsInterference = DMdInterference = false;
-    if (!FlagDMsParametrization && !FlagDMdParametrization && !FlagEpsilonKParametrization)
+    if (!usesDerivedInputs())
         return true;
 
     double logJac = 0.;
@@ -296,12 +297,26 @@ bool StandardModel::updateMixingParameters()
         logJac -= std::log(std::abs(terms.first));
     }
 
-    // Commit together, so a failed inversion cannot leave partially derived bags.
+    // Gamma_pi = a (fK / fKofP)^2. Evaluate a only after the full model's
+    // matching update, independently of the placeholder or previous fK.
+    double fK = 0.;
+    if (FlagPmunuParametrization) {
+        const double ratio = getOptionalParameter("fKofP");
+        if (!positive(PmunuTh) || !positive(ratio)) return false;
+        const double a = Pmunu::width(*this, 1.);
+        if (!positive(a)) return false;
+        fK = ratio * std::sqrt(PmunuTh / a);
+        if (!positive(fK)) return false;
+        logJac += std::log(fK) - std::log(2.) - std::log(PmunuTh);
+    }
+
+    // Commit all derived inputs together after every inversion has succeeded.
     if (!isQCDsuccess() || !isSMSuccess() || !std::isfinite(logJac)) return false;
     if (FlagDMsParametrization) setBBs1Derived(bs);
     if (FlagDMdParametrization) setBBd1Derived(bd);
     if (FlagEpsilonKParametrization) setBK1Derived(bk);
-    mixingLogJacobian = logJac;
+    if (FlagPmunuParametrization) setOptionalParameter("fK", fK);
+    coordinateLogJacobian = logJac;
     return true;
 }
 
@@ -353,6 +368,8 @@ void StandardModel::setParameter(const std::string name, const double& value)
         DMdTh = value;
     else if (name == "EpsilonKTh")
         EpsilonKTh = value;
+    else if (name == "PmunuTh")
+        PmunuTh = value;
     else if (name.compare("Mz") == 0) {
         Mz = value;
         QCD::setParameter("MAls", value);
@@ -449,7 +466,7 @@ bool StandardModel::CheckParameters(const std::map<std::string, double>& DPars)
         if (legacy && DPars.count(name))
             throw std::runtime_error("Specify only one of " + name + " and " + alias);
         if (!legacy && !DPars.count(name))
-            throw std::runtime_error("Missing mixing coordinate ModelParameter " + name);
+            throw std::runtime_error("Missing coordinate ModelParameter " + name);
     };
     if (FlagDMsParametrization || FlagDMdParametrization) {
         if (usesCsi())
@@ -461,6 +478,10 @@ bool StandardModel::CheckParameters(const std::map<std::string, double>& DPars)
     if (FlagEpsilonKParametrization) {
         requireCoordinate("EpsilonKTh");
         addParameters(EpsilonK(*this).getParametersForObservable());
+    }
+    if (FlagPmunuParametrization) {
+        requireCoordinate("PmunuTh");
+        addParameters(Pmunu(*this).getParametersForObservable());
     }
     for (std::string name : SMvars) {
         if (!FlagWolfenstein) {
@@ -565,6 +586,9 @@ bool StandardModel::setFlag(const std::string name, const bool value)
         return true;
     } else if (name == "EpsilonKParametrization") {
         FlagEpsilonKParametrization = value && !isSliced;
+        return true;
+    } else if (name == "PmunuParametrization") {
+        FlagPmunuParametrization = value && !isSliced;
         return true;
     } else if (name.compare("CacheInStandardModel") == 0) {
         setFlagCacheInStandardModel(value);
