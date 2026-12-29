@@ -102,13 +102,32 @@ Each line has to be written as follows:
    with `--signed` and restores the original bag inputs with `--classic`.
    HEPfit warns if other operators contribute and the range excludes a sign.
 
+   The model flag `PmunuParametrization` works in the same way for the width
+   of the charged-pion decay into a muon and a neutrino. It is independent of
+   the mixing flags and defaults to false. Sample the width `PmunuTh`, in
+   inverse picoseconds, with a flat prior. HEPfit derives `fK` from it, using
+   `fKofP` and `delPl2em`, and includes the Jacobian `fK/(2 PmunuTh)`. Fix the
+   parameter `fK`, whose value is only a placeholder, and apply its lattice
+   constraint to the observable `fK`:
+~~~~~~~~~~~~~~~~
+      ModelFlag PmunuParametrization true
+      ModelParameter PmunuTh 3.8408e-5 0. 3.5e-7
+      ModelParameter fK 0.15611 0. 0.
+      Observable Pmunu Pmunu #Gamma(#pi#rightarrow#mu#nu) 1. -1. MCMC weight 3.8408e-5 0.0007e-5 0.
+      Observable fK fK f_{K} 1. -1. MCMC weight 0.15611 0.00021 0.
+~~~~~~~~~~~~~~~~
+   If this constraint is purely Gaussian, HEPfit also rejects points where the
+   derived `fK` lies outside its five-sigma range, as it does when `fK` is
+   sampled directly.
+
    The normalized flat prior of each coordinate subtracts the logarithm of its
    range width from the log density. This gives the full shift in log evidence
    only for matching physical support, up to negligible contributions from any
-   omitted regions. Derived Gaussian lattice weights retain tails beyond the
-   classic five-sigma input limits. A width correction cannot restore excluded
-   weight. For Bayes factors use the same coordinates and ranges in both runs
-   and check that each range covers the relevant region in each model.
+   omitted regions. Derived Gaussian lattice weights, except the one on `fK`,
+   retain tails beyond the classic five-sigma input limits. A width correction
+   cannot restore excluded weight. For Bayes factors use the same coordinates
+   and ranges in both runs and check that each range covers the relevant region
+   in each model.
 
 3. __A model parameter__ is given in the format:
 ~~~~~~~~~~~~~~~~
