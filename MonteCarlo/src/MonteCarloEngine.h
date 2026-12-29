@@ -815,6 +815,7 @@ private:
     /// include both signs of the amplitude.
     void checkMixingRange();
     std::string oneSidedDMs, oneSidedDMd; ///< Varied B mixing coordinates with such a range, until the warning is given.
+    double fKMin = 0., fKMax = 0.; ///< Original lattice prior bounds when fK is derived from PmunuTh.
     std::vector<const ModelParameter*> variedParameters; ///< Parameters in BAT coordinate order.
     std::vector<std::vector<unsigned long> > flatIntervalVisits; ///< Main-run samples in each interval of a disjoint flat prior, per parameter.
     std::vector<unsigned> disjointParameters() const; ///< Varied parameters with a disjoint flat prior.

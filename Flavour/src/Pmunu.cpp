@@ -26,6 +26,11 @@ Pmunu::Pmunu(const StandardModel& SM_i)
 
 double Pmunu::computeThValue()
 {
+    return width(SM, SM.getOptionalParameter("fK") / SM.getOptionalParameter("fKofP"));
+}
+
+double Pmunu::width(const StandardModel& SM, double fP)
+{
     //The WC are written in the LEFT basis of arxiv:1709.04486 the expressions can be found in arxiv:1706.00410 and arxiv:1605.07114
     gslpp::vector<gslpp::complex> ** allcoeff_P_mu_nu = SM.getFlavour().ComputeCoeffdiujlknu(0,0,1,SM.getQuarks(QCD::UP).getMass_scale());
 
@@ -35,7 +40,6 @@ double Pmunu::computeThValue()
     double md = SM.getQuarks(QCD::DOWN).getMass();
     double mmu = SM.getLeptons(StandardModel::MU).getMass();
     
-    double fP = SM.getOptionalParameter("fK") / SM.getOptionalParameter("fKofP"); // this is the pion decay constant in the SU(2)-symmetric limit 
     double delPl2em = SM.getOptionalParameter("delPl2em"); //this is the non-perturbative EM + strong isospin violation correction to the decay rate
     
     // the V_LL coefficient includes the short-distance EW factor eta_EW = 1 + alpha/pi ln(M_Z/mu) (HeffDF1_diujlknu),
@@ -43,10 +47,6 @@ double Pmunu::computeThValue()
     double etaEW = 1. + SM.getAle() / M_PI * log(SM.getMz() / SM.getQuarks(QCD::UP).getMass_scale());
     double amp2 = ((*(allcoeff_P_mu_nu[LO]) + *(allcoeff_P_mu_nu[NLO]))(0) / etaEW -(*(allcoeff_P_mu_nu[LO]) + *(allcoeff_P_mu_nu[NLO]))(1) - mP * mP / (md+mu) / mmu * ((*(allcoeff_P_mu_nu[LO]) + *(allcoeff_P_mu_nu[NLO]))(2) - (*(allcoeff_P_mu_nu[LO]) + *(allcoeff_P_mu_nu[NLO]))(3))).abs2();
     
-    //double WCnum = 1.0;
-    //double WCden = 1.0;
-   
-    //return 1.;
     return 1. / (64. * M_PI) * mmu * mmu * mP * (1-mmu*mmu/mP/mP) * (1-mmu*mmu/mP/mP) * fP * fP * (1+delPl2em) * amp2 / HCUT;
 
 }
