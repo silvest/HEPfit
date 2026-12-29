@@ -65,16 +65,9 @@
     <itemPath>Flavour.conf</itemPath>
     <itemPath>FlavourWC.conf</itemPath>
     <itemPath>GeneralSUSY.conf</itemPath>
-    <itemPath>HiggsKi.conf</itemPath>
-    <itemPath>HiggsKvKf.conf</itemPath>
     <itemPath>MFV.conf</itemPath>
     <itemPath>Model.conf</itemPath>
     <itemPath>MonteCarlo.conf</itemPath>
-    <itemPath>NPEffectiveGIMR.conf</itemPath>
-    <itemPath>NPEffectiveGIMR_LFU_QFU.conf</itemPath>
-    <itemPath>NPEffectiveGIMRprime_LFU_QFU.conf</itemPath>
-    <itemPath>NPSMEFTd6.conf</itemPath>
-    <itemPath>NPSMEFTd6_LFU_QFU.conf</itemPath>
     <itemPath>SUSYMassInsertion.conf</itemPath>
     <itemPath>StandardModel.conf</itemPath>
     <itemPath>pMSSM.conf</itemPath>
@@ -426,25 +419,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -868,25 +847,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -1306,25 +1271,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -1746,25 +1697,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -2211,25 +2148,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -2657,25 +2580,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -3120,25 +3029,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -3554,25 +3449,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -4004,25 +3885,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -4457,25 +4324,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -4931,25 +4784,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -5377,25 +5216,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
@@ -5822,25 +5647,11 @@
       </item>
       <item path="GeneralSUSY.conf" ex="false" tool="3" flavor2="0">
       </item>
-      <item path="HiggsKi.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="HiggsKvKf.conf" ex="false" tool="3" flavor2="0">
-      </item>
       <item path="MFV.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="Model.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="MonteCarlo.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMR_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPEffectiveGIMRprime_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6.conf" ex="false" tool="3" flavor2="0">
-      </item>
-      <item path="NPSMEFTd6_LFU_QFU.conf" ex="false" tool="3" flavor2="0">
       </item>
       <item path="SUSYMassInsertion.conf" ex="false" tool="3" flavor2="0">
       </item>
