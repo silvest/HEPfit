@@ -397,20 +397,6 @@ void MonteCarloEngine::DefineParameters() {
     checkDerivedInput(Mod->getFlagDMdParametrization(), "BBsoBBd", "DMdTh");
     checkDerivedInput(Mod->getFlagEpsilonKParametrization(), "BK1", "EpsilonKTh");
     checkDerivedInput(Mod->getFlagPmunuParametrization(), "fK", "PmunuTh");
-    if (Mod->getFlagPmunuParametrization()) {
-        // Moving an independent Gaussian from ModelParameter to Observable
-        // would otherwise drop the original five-sigma BAT bounds.
-        for (const auto& obs : Obs_ALL) {
-            if (!obs.isTMCMC() || obs.getThname() != "fK" || obs.getDistr() != "weight"
-                    || obs.getErrg() <= 0. || obs.getErrf() != 0. || obs.getObsType() == "AsyGausObservable")
-                continue;
-            if (fKMin < fKMax)
-                throw std::runtime_error("Duplicate Gaussian lattice constraint for derived fK");
-            const ModelParameter original("fK", obs.getAve(), obs.getErrg(), 0.);
-            fKMin = original.getmin();
-            fKMax = original.getmax();
-        }
-    }
     const auto oneSided = [&](const std::string& coordinate) -> std::string {
         for (unsigned int i = 0; i < GetNParameters(); i++) {
             const BCParameter& par = GetParameter(i);
@@ -694,8 +680,7 @@ double MonteCarloEngine::ComputeLogLikelihood(const std::vector<double>& paramet
     setDParsFromParameters(parameters, DPars);
 
     // if update false set probability equal zero
-    if (!Mod->Update(DPars) || (fKMin < fKMax &&
-            (Mod->getOptionalParameter("fK") < fKMin || Mod->getOptionalParameter("fK") > fKMax))) {
+    if (!Mod->Update(DPars)) {
 #ifdef _MCDEBUG
         std::cout << "event discarded" << std::endl;
 

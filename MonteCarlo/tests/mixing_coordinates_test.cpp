@@ -220,16 +220,11 @@ void pionChecks(const Inputs& inputs)
         engine.Initialize(&model);
         const double fk = center + pull * sigma;
         const double x = width * std::pow(fk / center, 2);
-        const double result = engine.LogLikelihood({x});
-        if (std::abs(pull) <= 5.) {
-            const double expected = obs[0].computeWeight(x) + obs[1].computeWeight(fk) + std::log(fk / (2. * x));
-            equal(result, expected, "pion likelihood with lattice weight and Jacobian");
-        }
-        return result;
+        const double expected = obs[0].computeWeight(x) + obs[1].computeWeight(fk) + std::log(fk / (2. * x));
+        equal(engine.LogLikelihood({x}), expected, "pion likelihood with lattice weight and Jacobian");
     };
-    evaluate(converted, false, 1.5);
-    for (double pull : {-5.1, 5.1})
-        require(evaluate(converted, false, pull) == -std::numeric_limits<double>::infinity(), "lost fK bounds");
+    // The derived fK keeps the Gaussian tails of its lattice weight beyond the five-sigma limits of a sampled input.
+    for (double pull : {-7., 1.5, 7.}) evaluate(converted, false, pull);
     for (bool varyFK : {false, true}) {
         caught = false;
         try {
