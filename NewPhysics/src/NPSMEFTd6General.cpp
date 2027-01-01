@@ -330,6 +330,22 @@ const std::string NPSMEFTd6General::NPSMEFTd6GeneralVars[NNPSMEFTd6GeneralVars]
     "eVBFHinv", "eVHinv"
 };
 
+namespace {
+// RGESolver::SetLoopOrder exists only in the versions of RGESolver with the two-loop beta functions.
+// With the older ones the second overload is chosen, which only accepts one loop.
+template<typename Solver>
+auto setLoopOrder(Solver& solver, int order, int) -> decltype(solver.SetLoopOrder(order), true)
+{
+    solver.SetLoopOrder(order);
+    return true;
+}
+template<typename Solver>
+bool setLoopOrder(Solver&, int order, long)
+{
+    return order == 1;
+}
+}
+
 NPSMEFTd6General::NPSMEFTd6General()
 :
 NPbase(), NPSMEFTd6GM(*this),
@@ -358,6 +374,9 @@ NPbase(), NPSMEFTd6GM(*this),
     FlagHiggsExch = true;
     FlagQuadraticWC = false;
     SMEFTBasisFlag = "UP";
+    // twoLoopRGE false by default, whatever the default of RGESolver is
+    setLoopOrder(SMEFTEvolEW, 1, 0);
+    for (auto& solver : scaleSolvers) setLoopOrder(solver, 1, 0);
     setModelLinearized();
 
     w_WW = gsl_integration_cquad_workspace_alloc(100);
@@ -11724,6 +11743,10 @@ bool NPSMEFTd6General::setFlag(const std::string name, const bool value) {
     } else if (name.compare("multiScaleRGE") == 0) {
         FlagmultiScaleRGE = value;
         res = true;
+    } else if (name.compare("twoLoopRGE") == 0) {
+        res = setLoopOrder(SMEFTEvolEW, value ? 2 : 1, 0);
+        for (auto& solver : scaleSolvers) res = res && setLoopOrder(solver, value ? 2 : 1, 0);
+        if (!res) std::cout << "ERROR: twoLoopRGE can only be set to true if HEPfit is compiled with a version of RGESolver that has the two-loop beta functions" << std::endl;
     } else if (name.compare("finiteNLO") == 0) {
         FlagfiniteNLO = value;
         res = true;

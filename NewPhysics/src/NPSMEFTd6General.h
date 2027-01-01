@@ -578,6 +578,12 @@
  *   The default value is TRUE.</td>
  * </tr>
  * <tr>
+ *   <td class="mod_name">%twoLoopRGE</td>
+ *   <td class="mod_valu">TRUE&nbsp;/&nbsp;<b>FALSE</b></td>
+ *   <td class="mod_desc">This flag is set to TRUE if adding the two-loop beta functions to the RGE (SM parameters and SMEFT coefficients, scheme "NDR" of RGESolver).
+ *   It needs a version of RGESolver with the two-loop beta functions (with an older one TRUE gives an error), and it has no effect if RGEci is false. The default value is FALSE.</td>
+ * </tr>
+ * <tr>
  *   <td class="mod_name">%finiteNLO</td>
  *   <td class="mod_valu">TRUE&nbsp;/&nbsp;<b>FALSE</b></td>
  *   <td class="mod_desc">This flag is set to TRUE if including SMEFT finite NLO terms (where available).
